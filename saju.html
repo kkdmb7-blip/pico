@@ -35,7 +35,7 @@
     }
     * { box-sizing: border-box; }
     body { font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif; background: #f4ede0; color: #1a120a; }
-    .hanja { font-family: 'Noto Serif KR', serif; }
+    .hanja { font-family: 'PicoSerif','Noto Serif KR', serif; }
 
     /* glassmorphism (ivory) */
     .glass {
@@ -76,7 +76,7 @@
     }
     .pillar-card.is-day { border-color: rgba(122,36,24,0.45); background: rgba(122,36,24,0.06); }
     .hanja-box {
-      font-family: 'Noto Serif KR', serif;
+      font-family: 'PicoSerif','Noto Serif KR', serif;
       font-size: 1.6rem;
       font-weight: 700;
       width: 44px; height: 44px;
@@ -197,16 +197,17 @@
     .cal-day-num { font-size: 11px; color: #4a3a2a; margin-bottom: 3px; }
     .cal-day-num.sun { color: #b01a1a; }
     .cal-day-num.sat { color: #0d47a1; }
-    .cal-hanja { font-family:'Noto Serif KR',serif; font-size:13px; font-weight:700; line-height:1.2; }
+    .cal-hanja { font-family:'PicoSerif','Noto Serif KR',serif; font-size:13px; font-weight:700; line-height:1.2; }
     /* ── 사주 AI 분석 ── */
   </style>
 <script src="analytics.js" defer></script>
+<link rel="stylesheet" href="/pico-calm.css?v=1">
 </head>
 <body class="min-h-screen pb-24">
 
 <!-- nav -->
 <nav style="display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid rgba(80,55,30,0.08)">
-  <a href="/" style="display:flex;align-items:center;gap:8px;text-decoration:none"><img src="img/goddess/goddess.png" style="height:40px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(60,30,10,0.35)) brightness(0.78)" alt="FORTUNA"><span style="font-family:'Noto Serif KR',serif;font-weight:700;font-size:15px;letter-spacing:2px;color:#7a2418;">FORTUNA</span></a>
+  <a href="/" style="display:flex;align-items:center;gap:8px;text-decoration:none"><img src="img/goddess/goddess.png" style="height:40px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(60,30,10,0.35)) brightness(0.78)" alt="FORTUNA"><span style="font-family:'PicoSerif','Noto Serif KR',serif;font-weight:700;font-size:15px;letter-spacing:2px;color:#7a2418;">FORTUNA</span></a>
   <span style="margin-left:auto;font-size:13px;color:rgba(80,55,30,0.45)">四柱 分析</span>
 </nav>
 
@@ -379,7 +380,7 @@
 <!-- 사주 핵심 티저 -->
 <div id="sajuTeaserWrap" style="display:none;padding:4px 20px 8px;max-width:440px;margin:0 auto;">
   <div class="glass" style="padding:20px 18px;">
-    <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;color:rgba(74,58,42,0.6);margin-bottom:16px;"><i class="pi pi-sparkle"></i> 나의 사주 핵심</div>
+    <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;color:rgba(74,58,42,0.6);margin-bottom:16px;">나의 사주 핵심</div>
     <div id="sajuTeaserText"></div>
   </div>
 </div>
@@ -437,7 +438,7 @@
 
 <!-- 사주 기반 정밀 리포트 추천 -->
 <div id="sajuReportSuggestWrap" style="display:none;padding:24px 20px 16px;max-width:520px;margin:0 auto;">
-  <div style="font-family:'Noto Serif KR',serif;font-size:16px;font-weight:800;color:var(--gold,#9a6e10);margin-bottom:4px;">이 사주로 깊이 있는 리포트 받기</div>
+  <div style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:16px;font-weight:800;color:var(--gold,#9a6e10);margin-bottom:4px;">이 사주로 깊이 있는 리포트 받기</div>
   <div style="font-size:11px;color:var(--muted,#8a7a5a);margin-bottom:14px;">분석 데이터 기반 — AI가 풀어주는 정밀 리포트 5섹션</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
     <a href="report.html?type=character" style="display:block;text-decoration:none;background:linear-gradient(135deg,rgba(212,175,55,0.10),rgba(212,175,55,0.05));border:1px solid rgba(212,175,55,0.30);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(212,175,55,0.6)'" onmouseout="this.style.borderColor='rgba(212,175,55,0.30)'">
@@ -480,17 +481,17 @@
 
 <!-- 사주 공유 버튼 -->
 <div id="sajuShareBtnWrap" style="display:none;padding:0 20px 36px;flex-direction:column;align-items:center;gap:10px;max-width:440px;margin:0 auto;">
-  <button id="sajuShareBtn" onclick="shareSajuKakao()" style="display:block;width:100%;padding:16px 20px;background:linear-gradient(135deg,rgba(200,160,50,0.13),rgba(180,130,30,0.07));border:1px solid rgba(200,160,50,0.38);border-radius:14px;text-align:center;cursor:pointer;font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;transition:all 0.3s;box-sizing:border-box;" onmouseover="this.style.borderColor='rgba(200,160,50,0.72)';this.style.background='linear-gradient(135deg,rgba(200,160,50,0.22),rgba(180,130,30,0.14))'" onmouseout="this.style.borderColor='rgba(200,160,50,0.38)';this.style.background='linear-gradient(135deg,rgba(200,160,50,0.13),rgba(180,130,30,0.07))'">
-    <div style="font-size:15px;font-weight:700;color:#9a6e10;margin-bottom:4px;"><i class="pi pi-chat"></i> <span id="saju_share_kakao_title">카카오톡 공유 →</span></div>
-    <div id="saju_share_kakao_desc" style="font-size:11px;color:rgba(154,110,16,0.65);">친구에게 내 사주 결과 보내기</div>
+  <button id="sajuShareBtn" onclick="shareSajuKakao()" style="display:block;width:100%;padding:16px 20px;background:#fbf7ee;border:1px solid rgba(36,26,16,0.18);border-radius:14px;text-align:center;cursor:pointer;font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;transition:all 0.3s;box-sizing:border-box;" onmouseover="this.style.borderColor='rgba(36,26,16,0.4)';this.style.background='#f4ecdb'" onmouseout="this.style.borderColor='rgba(36,26,16,0.18)';this.style.background='#fbf7ee'">
+    <div style="font-size:15px;font-weight:700;color:#241a10;margin-bottom:4px;"><i class="pi pi-chat"></i> <span id="saju_share_kakao_title">카카오톡 공유 →</span></div>
+    <div id="saju_share_kakao_desc" style="font-size:11px;color:#6b5a44;">친구에게 내 사주 결과 보내기</div>
   </button>
-  <a href="https://kkdmb7-blip.github.io/memox/" target="_blank" style="display:block;width:100%;padding:16px 20px;background:linear-gradient(135deg,rgba(140,90,210,0.13),rgba(110,70,180,0.07));border:1px solid rgba(140,90,210,0.38);border-radius:14px;text-decoration:none;text-align:center;box-sizing:border-box;transition:all 0.3s;" onmouseover="this.style.borderColor='rgba(140,90,210,0.72)';this.style.background='linear-gradient(135deg,rgba(140,90,210,0.22),rgba(110,70,180,0.14))'" onmouseout="this.style.borderColor='rgba(140,90,210,0.38)';this.style.background='linear-gradient(135deg,rgba(140,90,210,0.13),rgba(110,70,180,0.07))'">
-    <div style="font-size:15px;font-weight:700;color:#7a3fc0;margin-bottom:4px;"><i class="pi pi-sparkle"></i> <span id="saju_share_ai_title">AI 운세 상담 →</span></div>
-    <div id="saju_share_ai_desc" style="font-size:11px;color:rgba(122,63,192,0.65);">대화로 풀어보는 나만의 운세</div>
+  <a href="https://kkdmb7-blip.github.io/memox/" target="_blank" style="display:block;width:100%;padding:16px 20px;background:#fbf7ee;border:1px solid rgba(36,26,16,0.18);border-radius:14px;text-decoration:none;text-align:center;box-sizing:border-box;transition:all 0.3s;" onmouseover="this.style.borderColor='rgba(36,26,16,0.4)';this.style.background='#f4ecdb'" onmouseout="this.style.borderColor='rgba(36,26,16,0.18)';this.style.background='#fbf7ee'">
+    <div style="font-size:15px;font-weight:700;color:#241a10;margin-bottom:4px;"><span id="saju_share_ai_title">AI 운세 상담 →</span></div>
+    <div id="saju_share_ai_desc" style="font-size:11px;color:#6b5a44;">대화로 풀어보는 나만의 운세</div>
   </a>
-  <a href="counselor.html" style="display:block;width:100%;padding:16px 20px;background:linear-gradient(135deg,rgba(60,120,200,0.13),rgba(40,100,180,0.07));border:1px solid rgba(60,120,200,0.38);border-radius:14px;text-decoration:none;text-align:center;box-sizing:border-box;transition:all 0.3s;" onmouseover="this.style.borderColor='rgba(60,120,200,0.72)';this.style.background='linear-gradient(135deg,rgba(60,120,200,0.22),rgba(40,100,180,0.14))'" onmouseout="this.style.borderColor='rgba(60,120,200,0.38)';this.style.background='linear-gradient(135deg,rgba(60,120,200,0.13),rgba(40,100,180,0.07))'">
-    <div style="font-size:15px;font-weight:700;color:#1a5fa0;margin-bottom:4px;"><i class="pi pi-people"></i> <span id="saju_share_pro_title">전문 상담사 연결 →</span></div>
-    <div id="saju_share_pro_desc" style="font-size:11px;color:rgba(26,95,160,0.65);">사주 전문가와 1:1 깊은 상담</div>
+  <a href="counselor.html" style="display:block;width:100%;padding:16px 20px;background:#fbf7ee;border:1px solid rgba(36,26,16,0.18);border-radius:14px;text-decoration:none;text-align:center;box-sizing:border-box;transition:all 0.3s;" onmouseover="this.style.borderColor='rgba(36,26,16,0.4)';this.style.background='#f4ecdb'" onmouseout="this.style.borderColor='rgba(36,26,16,0.18)';this.style.background='#fbf7ee'">
+    <div style="font-size:15px;font-weight:700;color:#241a10;margin-bottom:4px;"><i class="pi pi-people"></i> <span id="saju_share_pro_title">전문 상담사 연결 →</span></div>
+    <div id="saju_share_pro_desc" style="font-size:11px;color:#6b5a44;">사주 전문가와 1:1 깊은 상담</div>
   </a>
 </div>
 
@@ -1761,7 +1762,7 @@ function openSajuShareCard(cb) {
     var SC = 2;          // HiDPI scale
     var W  = 400;        // 논리 너비 px
     var PAD = 20;
-    var TAG_H = 24, TAG_PX = 10, TAG_GAP = 5, TAG_FONT = '11px "Noto Sans KR"';
+    var TAG_H = 24, TAG_PX = 10, TAG_GAP = 5, TAG_FONT = '11px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     var HBOX = 48;       // 한자 박스 크기
     var COL_GAP = 6;
     var colW = Math.floor((W - PAD*2 - COL_GAP*3) / 4);
@@ -1813,7 +1814,7 @@ function openSajuShareCard(cb) {
 
     // ── 헤더: FORTUNA ──
     ctx.fillStyle = '#7a2418';
-    ctx.font = 'bold 12px "Noto Sans KR"';
+    ctx.font = 'bold 12px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('● F O R T U N A', W/2, y+18);
@@ -1825,24 +1826,24 @@ function openSajuShareCard(cb) {
     // ── 프로필 ──
     var name = pName || '이름 미입력';
     ctx.fillStyle = '#1a120a';
-    ctx.font = 'bold 20px "Noto Sans KR"';
+    ctx.font = 'bold 20px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(name, PAD, y+12);
 
     var byear = parseInt((pBirth||'2000-01-01').split('-')[0]);
-    ctx.font = 'bold 16px "Noto Sans KR"';
+    ctx.font = 'bold 16px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     ctx.textAlign = 'right';
     ctx.fillText((new Date().getFullYear()-byear+1)+'세', W-PAD, y+12);
 
     ctx.fillStyle = 'rgba(74,58,42,0.85)';
-    ctx.font = '11px "Noto Sans KR"';
+    ctx.font = '11px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     ctx.textAlign = 'left';
     ctx.fillText('양력 '+(pBirth||'')+'  ·  '+pHour+'시 '+(pMinute||0)+'분  ·  '+(pGender==='male'?'남성':'여성'), PAD, y+32);
 
     // 배지 (띠, 신강/신약)
     var badges = [(d.summary.zodiac||'')+'띠', d.summary.strength||''].filter(function(s){return s && s!=='띠';});
     var bx = PAD;
-    ctx.font = '10px "Noto Sans KR"';
+    ctx.font = '10px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     badges.forEach(function(txt){
       var tw = ctx.measureText(txt).width + 14;
       ctx.fillStyle = 'rgba(80,55,30,0.12)';
@@ -1870,7 +1871,7 @@ function openSajuShareCard(cb) {
 
       // 레이블
       ctx.fillStyle = 'rgba(80,55,30,0.82)';
-      ctx.font = '9px "Noto Sans KR"';
+      ctx.font = '9px "Pretendard Variable",Pretendard,"Noto Sans KR"';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(LABELS[i], mx, iy+7);
       iy += 14;
@@ -1880,7 +1881,7 @@ function openSajuShareCard(cb) {
       ctx.fillStyle = EL_BG[pl.sEl]||'#333';
       rr(hx, iy, HBOX, HBOX, 7); ctx.fill();
       ctx.fillStyle = EL_TC[pl.sEl]||'#fff';
-      ctx.font = 'bold 26px "Noto Serif KR"';
+      ctx.font = 'bold 26px "PicoSerif","Noto Serif KR"';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(STEM_H[pl.si]||'?', mx, iy+HBOX/2);
       iy += HBOX+6;
@@ -1889,7 +1890,7 @@ function openSajuShareCard(cb) {
       ctx.fillStyle = EL_BG[pl.bEl]||'#333';
       rr(hx, iy, HBOX, HBOX, 7); ctx.fill();
       ctx.fillStyle = EL_TC[pl.bEl]||'#fff';
-      ctx.font = 'bold 26px "Noto Serif KR"';
+      ctx.font = 'bold 26px "PicoSerif","Noto Serif KR"';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(BRANCH_H[pl.bi]||'?', mx, iy+HBOX/2);
     });
@@ -1899,7 +1900,7 @@ function openSajuShareCard(cb) {
     if(allTags.length > 0){
       y += SECTION_GAP;
       ctx.fillStyle = 'rgba(80,55,30,0.82)';
-      ctx.font = '10px "Noto Sans KR"';
+      ctx.font = '10px "Pretendard Variable",Pretendard,"Noto Sans KR"';
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText('형충회합해파', PAD, y+9);
       y += 18;
@@ -1924,7 +1925,7 @@ function openSajuShareCard(cb) {
     // ── 푸터 ──
     y += SECTION_GAP;
     ctx.fillStyle = 'rgba(80,55,30,0.78)';
-    ctx.font = '10px "Noto Sans KR"';
+    ctx.font = '10px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('picolab.kr에서 무료로 확인하세요', W/2, y+16);
 
@@ -2014,14 +2015,14 @@ function openSajuStoryCard(cb) {
 
     // ── 헤더 ──
     ctx.fillStyle = '#7a2418';
-    ctx.font = 'bold 11px "Noto Sans KR"';
+    ctx.font = 'bold 11px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('● F O R T U N A', W/2, y+14);
     ctx.strokeStyle = 'rgba(80,55,30,0.18)';
     ctx.lineWidth = 0.5;
     ctx.beginPath(); ctx.moveTo(PAD,y+26); ctx.lineTo(W-PAD,y+26); ctx.stroke();
     ctx.fillStyle = 'rgba(74,58,42,0.55)';
-    ctx.font = '9px "Noto Sans KR"';
+    ctx.font = '9px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     ctx.fillText('나의 사주 원국', W/2, y+40);
     y += 56;
 
@@ -2038,12 +2039,12 @@ function openSajuStoryCard(cb) {
     ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 50px "Noto Serif KR"';
+    ctx.font = 'bold 50px "PicoSerif","Noto Serif KR"';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(dayHanja, W/2, y+52);
 
     ctx.fillStyle = 'rgba(74,58,42,0.65)';
-    ctx.font = '9px "Noto Sans KR"';
+    ctx.font = '9px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     ctx.fillText('일간 · ' + dayEl + '(' + dayKor + ')', W/2, y+104);
     y += 118;
 
@@ -2052,21 +2053,21 @@ function openSajuStoryCard(cb) {
     // ── 프로필 ──
     var name = pName || '이름 미입력';
     ctx.fillStyle = '#1a120a';
-    ctx.font = 'bold 18px "Noto Sans KR"';
+    ctx.font = 'bold 18px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(name, PAD, y+10);
     var byear = parseInt((pBirth||'2000-01-01').split('-')[0]);
-    ctx.font = 'bold 14px "Noto Sans KR"';
+    ctx.font = 'bold 14px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(26,18,10,0.65)';
     ctx.fillText((new Date().getFullYear()-byear+1)+'세', W-PAD, y+10);
     ctx.fillStyle = 'rgba(74,58,42,0.65)';
-    ctx.font = '10px "Noto Sans KR"';
+    ctx.font = '10px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     ctx.textAlign = 'left';
     ctx.fillText('양력 '+(pBirth||'')+'  ·  '+pHour+'시 '+(pMinute||0)+'분  ·  '+(pGender==='male'?'남성':'여성'), PAD, y+27);
     var badges = [(d.summary.zodiac||'')+'띠', d.summary.strength||''].filter(function(s){return s && s!=='띠';});
     var bx = PAD;
-    ctx.font = '9px "Noto Sans KR"';
+    ctx.font = '9px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     badges.forEach(function(txt){
       var tw = ctx.measureText(txt).width + 12;
       ctx.fillStyle = 'rgba(80,55,30,0.12)'; ctx.strokeStyle = 'rgba(80,55,30,0.22)'; ctx.lineWidth = 0.5;
@@ -2089,17 +2090,17 @@ function openSajuStoryCard(cb) {
       var mx = cx + colW/2;
       var iy = y + 8;
       ctx.fillStyle = 'rgba(80,55,30,0.70)';
-      ctx.font = '9px "Noto Sans KR"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '9px "Pretendard Variable",Pretendard,"Noto Sans KR"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(LABELS[i], mx, iy+7); iy += 14;
       var hx = mx - HBOX/2;
       ctx.fillStyle = EL_BG_D[pl.sEl]||'#333';
       rr(hx, iy, HBOX, HBOX, 6); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 22px "Noto Serif KR"';
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 22px "PicoSerif","Noto Serif KR"';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(STEM_H[pl.si]||'?', mx, iy+HBOX/2); iy += HBOX+6;
       ctx.fillStyle = EL_BG_D[pl.bEl]||'#333';
       rr(hx, iy, HBOX, HBOX, 6); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 22px "Noto Serif KR"';
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 22px "PicoSerif","Noto Serif KR"';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(BRANCH_H[pl.bi]||'?', mx, iy+HBOX/2);
     });
@@ -2109,11 +2110,11 @@ function openSajuStoryCard(cb) {
 
     // ── 오행 분포 ──
     ctx.fillStyle = 'rgba(74,58,42,0.65)';
-    ctx.font = '9px "Noto Sans KR"'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = '9px "Pretendard Variable",Pretendard,"Noto Sans KR"'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText('오행 분포', PAD, y+8);
     if (ysStr) {
       var ysColD = EL_BG_D[ysStr]||'#555';
-      ctx.font = '9px "Noto Sans KR"';
+      ctx.font = '9px "Pretendard Variable",Pretendard,"Noto Sans KR"';
       var ysW = ctx.measureText('용신 ' + ysStr).width + 14;
       ctx.fillStyle = ysColD;
       rr(W-PAD-ysW, y+1, ysW, 15, 7); ctx.fill();
@@ -2128,14 +2129,14 @@ function openSajuStoryCard(cb) {
       var eng = elEngKeys[i];
       var pct = fp[eng] || 0;
       ctx.fillStyle = elCols[i];
-      ctx.font = 'bold 9px "Noto Sans KR"'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.font = 'bold 9px "Pretendard Variable",Pretendard,"Noto Sans KR"'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(el, PAD, y + i*(barH+barGap) + barH/2);
       ctx.fillStyle = 'rgba(80,55,30,0.10)';
       rr(PAD+14, y + i*(barH+barGap), barMaxW-14-28, barH, barH/2); ctx.fill();
       var barW = Math.max(0, (barMaxW-14-28) * pct / 100);
       if (barW > 0) { ctx.fillStyle = elCols[i]; rr(PAD+14, y + i*(barH+barGap), barW, barH, barH/2); ctx.fill(); }
       ctx.fillStyle = 'rgba(74,58,42,0.60)';
-      ctx.font = '9px "Noto Sans KR"'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.font = '9px "Pretendard Variable",Pretendard,"Noto Sans KR"'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.fillText(Math.round(pct)+'%', W-PAD, y + i*(barH+barGap) + barH/2);
     });
     y += elKeys.length * (barH+barGap) + 6;
@@ -2144,7 +2145,7 @@ function openSajuStoryCard(cb) {
     if (allTags.length > 0) {
       y += 12;
       var TAG_H2 = 19, TAG_PX2 = 7, TAG_GAP2 = 4;
-      ctx.font = '10px "Noto Sans KR"';
+      ctx.font = '10px "Pretendard Variable",Pretendard,"Noto Sans KR"';
       var tx = PAD, ty = y;
       allTags.forEach(function(tag){
         var tw = ctx.measureText(tag.t).width + TAG_PX2*2;
@@ -2162,7 +2163,7 @@ function openSajuStoryCard(cb) {
     ctx.strokeStyle = 'rgba(80,55,30,0.14)'; ctx.lineWidth = 0.5;
     ctx.beginPath(); ctx.moveTo(PAD, footerY-10); ctx.lineTo(W-PAD, footerY-10); ctx.stroke();
     ctx.fillStyle = 'rgba(74,58,42,0.65)';
-    ctx.font = '10px "Noto Sans KR"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '10px "Pretendard Variable",Pretendard,"Noto Sans KR"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('picolab.kr에서 무료로 확인하세요', W/2, footerY);
 
     _sajuStoryCanvas = cv;
@@ -2204,7 +2205,7 @@ function _sajuLoadCard(mode) {
     _sajuShowPreview(cached);
     return;
   }
-  preview.innerHTML = '<div style="padding:40px 0;text-align:center;color:rgba(74,58,42,0.6);font-family:\'Noto Sans KR\',sans-serif;">카드 생성 중…</div>';
+  preview.innerHTML = '<div style="padding:40px 0;text-align:center;color:rgba(74,58,42,0.6);font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;">카드 생성 중…</div>';
   var cb = function(cv) {
     if (!cv) { preview.innerHTML = '<div style="color:#b01a1a;padding:20px;text-align:center;">카드 생성 실패</div>'; return; }
     _sajuShowPreview(cv);

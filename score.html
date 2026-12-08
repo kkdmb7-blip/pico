@@ -56,7 +56,7 @@ nav {
 }
 .logo { display:flex; align-items:center; gap:8px; text-decoration:none; }
 .logo img { height:56px; object-fit:contain; }
-.logo-text { font-family:'Cinzel','Noto Serif KR',serif; font-weight:600; font-size:16px; letter-spacing:4px; color:var(--gold-deep); }
+.logo-text { font-family:'PicoSerif','Cinzel','Noto Serif KR',serif; font-weight:600; font-size:16px; letter-spacing:4px; color:var(--gold-deep); }
 .nav-back {
   display:flex; align-items:center; gap:6px;
   color:var(--muted); font-size:13px; text-decoration:none;
@@ -213,16 +213,15 @@ nav {
   text-align:center; padding:60px 20px;
 }
 .no-profile-icon { font-size:56px; margin-bottom:20px; }
-.no-profile h2 { font-family:'Noto Serif KR',serif; font-size:22px; margin-bottom:10px; color: var(--ink); }
+.no-profile h2 { font-family:'PicoSerif','Noto Serif KR',serif; font-size:22px; margin-bottom:10px; color: var(--ink); }
 .no-profile p  { font-size:14px; color:var(--muted); margin-bottom:28px; line-height:1.7; }
 .btn-go {
   display:inline-block; padding:13px 32px;
-  background:linear-gradient(135deg,#7a2418,#5a1810);
-  color:#fff; border-radius:12px; text-decoration:none;
+  background:rgba(138,42,28,0.07);
+  color:#8a2a1c; border-radius:12px; text-decoration:none;
   font-size:14px; font-weight:700; font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;
   transition:all 0.2s;
-  box-shadow: var(--shadow-soft);
-}
+  box-shadow:none;border:1px solid rgba(138,42,28,0.42);}
 .btn-go:hover { transform:translateY(-2px); box-shadow: var(--shadow-lift); }
 
 /* WEIGHT INFO */
@@ -276,11 +275,11 @@ nav {
 .btn-share-card {
   display:inline-flex; align-items:center; gap:8px;
   padding:13px 32px; border-radius:100px;
-  background:linear-gradient(135deg,#7a2418,#5a1810);
-  color:#fff; font-size:14px; font-weight:700;
+  background:rgba(138,42,28,0.07);
+  color:#8a2a1c; font-size:14px; font-weight:700;
   font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;
-  border:none; cursor:pointer; transition:all 0.2s;
-  box-shadow: var(--shadow-soft);
+  border:1px solid rgba(138,42,28,0.42); cursor:pointer; transition:all 0.2s;
+  box-shadow:none;
 }
 .btn-share-card:hover { transform:translateY(-2px); box-shadow: var(--shadow-lift); }
 
@@ -313,7 +312,7 @@ nav {
   cursor:pointer; border:none; transition:all 0.2s;
 }
 #scoreShareModal .ssm-kakao { background:#fee500; color:#3c1e1e; }
-#scoreShareModal .ssm-dl { background:linear-gradient(135deg,#7a2418,#5a1810); color:#fff; }
+#scoreShareModal .ssm-dl { background:rgba(138,42,28,0.07); color:#8a2a1c;border:1px solid rgba(138,42,28,0.42);}
 #scoreShareModal .ssm-link { background:rgba(252,247,234,0.95); color:var(--ink); border:1px solid var(--border); }
 #scoreShareModal .ssm-x { background:rgba(252,247,234,0.6); color:var(--muted); border:1px solid var(--border-soft); font-size:12px; }
 
@@ -329,6 +328,7 @@ nav {
 </style>
   <link rel="stylesheet" href="pico-icons.css">
 <script src="analytics.js" defer></script>
+<link rel="stylesheet" href="/pico-calm.css?v=1">
 </head>
 <body>
 
@@ -418,7 +418,7 @@ nav {
     <!-- 로그인 넛지 -->
     <div class="login-nudge" id="loginNudge">
       <p><i class="pi pi-save"></i> 이 결과를 저장하고 매일 받아보려면?</p>
-      <a href="/" style="display:inline-block;padding:8px 20px;background:linear-gradient(135deg,#7a2418,#5a1810);color:#fff;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif">카카오로 저장하기</a>
+      <a href="/" style="display:inline-block;padding:8px 20px;background:rgba(138,42,28,0.07);color:#8a2a1c;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;border:1px solid rgba(138,42,28,0.42)">카카오로 저장하기</a>
     </div>
 
   </div><!-- /resultWrap -->
@@ -675,7 +675,7 @@ function openScoreShareCard() {
     'background:linear-gradient(160deg,#fcf7ea 0%,#f4ede0 55%,#ede4cf 100%)',
     'display:flex','flex-direction:column','align-items:center',
     'padding:80px 56px 60px','box-sizing:border-box',
-    'font-family:\'Noto Sans KR\',sans-serif','overflow:hidden'
+    'font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif','overflow:hidden'
   ].join(';');
 
   // 은은한 장식 점
@@ -709,7 +709,7 @@ function openScoreShareCard() {
     '<div style="position:relative;z-index:1;text-align:center;margin-bottom:36px;">' +
       (name ? '<div style="font-size:13px;color:#5a4830;margin-bottom:6px;">'+escapeHtml(name)+'</div>' : '') +
       '<div style="font-size:11px;letter-spacing:0.2em;color:#6a4f0c;margin-bottom:14px;">'+today+' 운세 점수</div>' +
-      '<div style="font-family:\'Playfair Display\',\'Noto Serif KR\',serif;font-size:88px;font-weight:700;color:'+overallColor+';line-height:1;">'+overall+'</div>' +
+      '<div style="font-family:\'PicoSerif\',\'Playfair Display\',\'Noto Serif KR\',serif;font-size:88px;font-weight:700;color:'+overallColor+';line-height:1;">'+overall+'</div>' +
       '<div style="font-size:13px;color:#5a4830;margin-top:6px;">/ 100점</div>' +
     '</div>' +
     '<div style="position:relative;z-index:1;width:100%;padding:0 8px;box-sizing:border-box;flex:1;">' + barsHtml + '</div>' +

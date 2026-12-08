@@ -25,7 +25,7 @@ body{ background:var(--bg); color:var(--text); font-family:'Pretendard Variable'
 /* NAV */
 nav{ position:sticky; top:0; z-index:100; background:rgba(244,237,224,0.92); backdrop-filter:blur(20px); border-bottom:1px solid var(--border-soft); padding:0 16px; height:56px; display:flex; align-items:center; gap:10px; }
 .nav-back{ background:none; border:none; color:var(--muted); font-size:26px; cursor:pointer; padding:0 6px 0 0; line-height:1; }
-.nav-title{ font-family:'Noto Serif KR',serif; font-weight:700; font-size:16px; color:var(--gold-deep); flex:1; }
+.nav-title{ font-family:'PicoSerif','Noto Serif KR',serif; font-weight:700; font-size:16px; color:var(--gold-deep); flex:1; }
 .nav-tabs{ display:flex; gap:4px; }
 .nav-tab{ background:none; border:none; cursor:pointer; font-size:12px; font-weight:600; color:var(--muted); padding:5px 10px; border-radius:20px; transition:all 0.2s; font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif; }
 .nav-tab.active{ background:rgba(122,36,24,0.10); color:var(--accent); }
@@ -33,8 +33,8 @@ nav{ position:sticky; top:0; z-index:100; background:rgba(244,237,224,0.92); bac
 /* ILGAN CARD */
 .ilgan-card{ margin:14px 16px 0; background:linear-gradient(135deg,rgba(122,36,24,0.06),rgba(154,122,38,0.05)); border:1px solid var(--border-soft); border-radius:var(--radius); padding:14px 16px; display:flex; align-items:center; gap:14px; box-shadow:var(--shadow-soft); }
 .ilgan-pillar{ text-align:center; flex-shrink:0; width:44px; }
-.ilgan-stem-h{ font-family:'Noto Serif KR',serif; font-size:22px; font-weight:700; line-height:1.1; color:var(--ink); }
-.ilgan-branch-h{ font-family:'Noto Serif KR',serif; font-size:22px; font-weight:700; line-height:1.1; color:var(--ink); }
+.ilgan-stem-h{ font-family:'PicoSerif','Noto Serif KR',serif; font-size:22px; font-weight:700; line-height:1.1; color:var(--ink); }
+.ilgan-branch-h{ font-family:'PicoSerif','Noto Serif KR',serif; font-size:22px; font-weight:700; line-height:1.1; color:var(--ink); }
 .ilgan-info{ flex:1; }
 .ilgan-date{ font-size:11px; color:var(--muted); margin-bottom:2px; }
 .ilgan-title{ font-size:14px; font-weight:600; margin-bottom:3px; color:var(--ink); }
@@ -121,6 +121,7 @@ nav{ position:sticky; top:0; z-index:100; background:rgba(244,237,224,0.92); bac
 </style>
   <link rel="stylesheet" href="pico-icons.css">
 <script src="analytics.js" defer></script>
+<link rel="stylesheet" href="/pico-calm.css?v=1">
 </head>
 <body>
 
@@ -165,7 +166,7 @@ nav{ position:sticky; top:0; z-index:100; background:rgba(244,237,224,0.92); bac
       <div class="completed-mood" id="completedMoodEmoji"></div>
       <div class="ev-tags" id="completedEventTags"></div>
       <div id="completedMemo" style="font-size:13px;color:var(--muted);margin-bottom:12px;font-style:italic;"></div>
-      <div class="card-title" style="margin-bottom:6px;"><i class="pi pi-sparkle"></i> 우주의 코멘트</div>
+      <div class="card-title" style="margin-bottom:6px;">우주의 코멘트</div>
       <div class="feedback-box" id="completedFeedback"></div>
       <button class="btn-ghost" style="margin-top:12px;" onclick="resetTodayDiary()">다시 기록하기</button>
     </div>
@@ -220,7 +221,7 @@ nav{ position:sticky; top:0; z-index:100; background:rgba(244,237,224,0.92); bac
 
     <!-- STEP 4: AI 피드백 -->
     <div class="card" id="step4" style="display:none;">
-      <div class="card-title"><i class="pi pi-sparkle"></i> 우주의 코멘트</div>
+      <div class="card-title">우주의 코멘트</div>
       <div class="card-sub">오늘 일진과 하루를 연결해서</div>
       <div id="feedbackContent"><div class="spinner"></div></div>
     </div>
@@ -642,7 +643,7 @@ async function showDetail(ds) {
       +'<div style="font-size:15px;font-weight:600;margin-bottom:10px;">'+MOOD_LABEL[row.mood]+'</div>'
       +'<div class="ev-tags" style="margin-bottom:10px;">'+(row.events||[]).map(function(ev){return '<span class="ev-tag">'+ev+'</span>';}).join('')+'</div>'
       +(row.memo?'<div style="font-size:13px;color:var(--muted);margin-bottom:12px;font-style:italic;">"'+esc(row.memo)+'"</div>':'')
-      +'<div style="font-size:13px;color:var(--gold-deep);margin-bottom:6px;"><i class="pi pi-sparkle"></i> 우주의 코멘트</div>'
+      +'<div style="font-size:13px;color:var(--gold-deep);margin-bottom:6px;">우주의 코멘트</div>'
       +'<div class="feedback-box" style="font-size:13px;">'+esc(row.ai_feedback||'기록 없음')+'</div>';
     document.getElementById('detailOverlay').style.display='flex';
   } catch(e) {}

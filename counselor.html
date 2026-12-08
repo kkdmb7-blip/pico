@@ -58,7 +58,7 @@
     position: relative; z-index: 1;
   }
   .page-title { text-align: center; margin-bottom: 32px; }
-  .page-title h1 { font-family: 'Noto Serif KR', serif; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .page-title h1 { font-family: 'PicoSerif','Noto Serif KR', serif; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
   .page-title p { font-size: 13px; color: var(--muted); line-height: 1.6; }
   .profile-card {
     background: var(--surface); border: 1px solid var(--border);
@@ -70,13 +70,13 @@
   }
   .profile-avatar {
     width: 88px; height: 88px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent), #5a1810);
+    background: #7a2418;
     display: flex; align-items: center; justify-content: center;
     color: #fcf7ea;
     font-size: 36px; margin: 0 auto 16px;
     box-shadow: 0 4px 18px rgba(122,36,24,0.25);
   }
-  .profile-name { font-family: 'Noto Serif KR', serif; font-size: 22px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+  .profile-name { font-family: 'PicoSerif','Noto Serif KR', serif; font-size: 22px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
   .profile-title { font-size: 13px; color: var(--accent); font-weight: 600; }
   .profile-body { padding: 24px; }
   .info-section { margin-bottom: 24px; }
@@ -98,8 +98,8 @@
   .btn-counselor {
     display: flex; align-items: center; justify-content: center; gap: 8px;
     width: 100%; padding: 16px;
-    background: linear-gradient(135deg, var(--accent), #5a1810);
-    color: #fff; border: none; border-radius: 14px; font-size: 16px; font-weight: 700;
+    background: rgba(138,42,28,0.07);
+    color:#8a2a1c; border:1px solid rgba(138,42,28,0.42); border-radius: 14px; font-size: 16px; font-weight: 700;
     font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif; cursor: pointer; text-decoration: none;
     letter-spacing: -0.3px; transition: transform 0.2s, box-shadow 0.2s;
   }
@@ -120,10 +120,10 @@
   /* 수정 버튼 */
   .btn-edit {
     display: none; position: fixed; bottom: 20px; right: 20px; z-index: 100;
-    padding: 12px 20px; border-radius: 30px; border: none;
-    background: linear-gradient(135deg, var(--accent), #5a1810); color: #fff;
+    padding: 12px 20px; border-radius: 30px; border:1px solid rgba(138,42,28,0.42);
+    background: rgba(138,42,28,0.07); color:#8a2a1c;
     font-size: 14px; font-weight: 700; font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;
-    cursor: pointer; box-shadow: var(--shadow-lift);
+    cursor: pointer; box-shadow:none;
   }
   .btn-edit:hover { transform: translateY(-2px); }
 
@@ -164,6 +164,7 @@
   .btn-cancel { background: var(--surface2); color: var(--text2); border: 1px solid var(--border) !important; }
 </style>
 <script src="analytics.js" defer></script>
+<link rel="stylesheet" href="/pico-calm.css?v=1">
 </head>
 <body>
 

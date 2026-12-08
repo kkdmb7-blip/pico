@@ -41,7 +41,7 @@ nav{
 }
 .nav-brand{display:flex;align-items:center;gap:8px;text-decoration:none;}
 .nav-brand img{height:40px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(60,30,10,0.35)) brightness(0.78);}
-.nav-brand span{font-family:'Noto Serif KR',serif;font-size:15px;font-weight:700;letter-spacing:2px;color:var(--ink);}
+.nav-brand span{font-family:'PicoSerif','Noto Serif KR',serif;font-size:15px;font-weight:700;letter-spacing:2px;color:var(--ink);}
 .nav-back{font-size:13px;color:var(--muted);text-decoration:none;background:none;border:none;cursor:pointer;font-family:var(--fn);}
 .nav-back:hover{color:var(--ink);}
 
@@ -54,7 +54,7 @@ nav{
   border-radius:16px;padding:5px 14px;margin-bottom:16px;text-transform:uppercase;font-weight:700;
 }
 .hero-title{
-  font-family:'Noto Serif KR',serif;font-size:26px;font-weight:500;
+  font-family:'PicoSerif','Noto Serif KR',serif;font-size:26px;font-weight:500;
   line-height:1.5;margin-bottom:10px;color:var(--ink);letter-spacing:-0.01em;
 }
 .hero-sub{font-size:13px;color:var(--muted);line-height:1.85;}
@@ -212,7 +212,7 @@ select.input option{background:#fff;color:var(--text);}
 }
 .result-planet{
   position:relative;z-index:1;
-  font-family:'Noto Serif KR',serif;font-size:42px;font-weight:700;
+  font-family:'PicoSerif','Noto Serif KR',serif;font-size:42px;font-weight:700;
   background:linear-gradient(135deg, var(--planet) 0%, rgba(var(--planet-rgb),0.72) 100%);
   -webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;color:transparent;
@@ -222,7 +222,7 @@ select.input option{background:#fff;color:var(--text);}
 }
 .result-planet-en{
   position:relative;z-index:1;
-  font-family:'Noto Serif KR',serif;font-size:11px;
+  font-family:'PicoSerif','Noto Serif KR',serif;font-size:11px;
   color:var(--muted);letter-spacing:0.42em;
   margin-bottom:14px;font-weight:500;text-transform:uppercase;
 }
@@ -258,7 +258,7 @@ select.input option{background:#fff;color:var(--text);}
   border-bottom:1px solid var(--border-hair);
 }
 .traits-header-title{
-  font-family:'Noto Serif KR',serif;font-size:17px;font-weight:700;
+  font-family:'PicoSerif','Noto Serif KR',serif;font-size:17px;font-weight:700;
   color:var(--planet);margin-bottom:4px;transition:color 0.5s;
 }
 .traits-header-title::before,.traits-header-title::after{
@@ -357,6 +357,7 @@ select.input option{background:#fff;color:var(--text);}
 }
 </style>
 <script src="analytics.js" defer></script>
+<link rel="stylesheet" href="/pico-calm.css?v=1">
 </head>
 <body>
 <div class="toast" id="toast"></div>
@@ -631,7 +632,7 @@ function _drawDominantCard(cb) {
   ctx.font='500 28px sans-serif';
   ctx.fillStyle='rgba(122,76,24,0.75)'; ctx.fillText('F O R T U N A',W/2,y);
   y+=46;
-  ctx.font='400 24px "Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(74,58,42,0.45)';
+  ctx.font='400 24px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(74,58,42,0.45)';
   ctx.fillText('도미넌트 행성 무료 진단',W/2,y);
 
   // 구분 라인
@@ -666,7 +667,7 @@ function _drawDominantCard(cb) {
   y+=110;
 
   // 행성 한글명 (초대형)
-  ctx.font='800 120px "Noto Serif KR",serif';
+  ctx.font='800 120px "PicoSerif","Noto Serif KR",serif';
   ctx.fillStyle=pHex; ctx.fillText(info.name,W/2,y);
   y+=65;
 
@@ -676,7 +677,7 @@ function _drawDominantCard(cb) {
   y+=58;
 
   // 키워드 라인
-  ctx.font='600 30px "Noto Sans KR",sans-serif';
+  ctx.font='600 30px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif';
   ctx.fillStyle=pHex; ctx.fillText('✦  '+info.keyword+'  ✦',W/2,y);
   y+=50;
 
@@ -687,7 +688,7 @@ function _drawDominantCard(cb) {
 
   // 설명 (2~3줄 wrap)
   y+=52;
-  ctx.font='400 28px "Noto Sans KR",sans-serif';
+  ctx.font='400 28px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif';
   ctx.fillStyle='rgba(74,58,42,0.82)';
   var desc=info.desc||'';
   var maxW=W-160, words=desc.split(''), line='', lines=[];
@@ -714,7 +715,7 @@ function _drawDominantCard(cb) {
     ctx.textAlign='center'; ctx.font='700 22px sans-serif'; ctx.fillStyle='#fff';
     ctx.fillText(String(i+1),tX+38,ty+tH/2+8);
     // 키워드 제목
-    ctx.textAlign='left'; ctx.font='700 26px "Noto Sans KR",sans-serif'; ctx.fillStyle=pHex;
+    ctx.textAlign='left'; ctx.font='700 26px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; ctx.fillStyle=pHex;
     ctx.fillText(t[0],tX+78,ty+tH/2+10);
   });
   ctx.textAlign='center';
@@ -726,7 +727,7 @@ function _drawDominantCard(cb) {
   ctx.strokeStyle=fl; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(W/2-260,fy); ctx.lineTo(W/2+260,fy); ctx.stroke();
   ctx.font='600 28px sans-serif';
   ctx.fillStyle='rgba(122,76,24,0.75)'; ctx.fillText('picolab.kr',W/2,fy+50);
-  ctx.font='400 22px "Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(74,58,42,0.42)';
+  ctx.font='400 22px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(74,58,42,0.42)';
   ctx.fillText('나만의 핵심 행성 무료로 찾기 →',W/2,fy+84);
 
   cb(canvas);

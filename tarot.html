@@ -53,7 +53,7 @@
     font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif; padding: 6px 0;
   }
   .nav-title {
-    font-family: 'Noto Serif KR', serif;
+    font-family: 'PicoSerif','Noto Serif KR', serif;
     font-size: 16px; font-weight: 700; color: var(--gold-deep);
   }
 
@@ -66,7 +66,7 @@
 
   /* STEP 1 — question */
   .step-title {
-    font-family: 'Noto Serif KR', serif;
+    font-family: 'PicoSerif','Noto Serif KR', serif;
     font-size: 22px; font-weight: 700;
     text-align: center; margin-bottom: 8px;
     color: var(--gold-deep);
@@ -87,12 +87,12 @@
   .question-input:focus { border-color: var(--gold-deep); }
   .draw-btn {
     width: 100%; padding: 15px;
-    background: linear-gradient(135deg, #7a2418, #5a1810);
-    border: none; border-radius: 12px;
-    color: #fff; font-size: 16px; font-weight: 700;
+    background: rgba(138,42,28,0.07);
+    border:1px solid rgba(138,42,28,0.42); border-radius: 12px;
+    color:#8a2a1c; font-size: 16px; font-weight: 700;
     cursor: pointer; font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;
     transition: opacity 0.2s, transform 0.15s;
-    box-shadow: var(--shadow-soft);
+    box-shadow:none;
   }
   .draw-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .draw-btn:not(:disabled):hover { opacity: 0.9; transform: translateY(-1px); }
@@ -193,11 +193,12 @@
 </style>
   <link rel="stylesheet" href="pico-icons.css">
 <script src="analytics.js" defer></script>
+<link rel="stylesheet" href="/pico-calm.css?v=1">
 </head>
 <body>
 
 <nav>
-  <a href="/" style="display:flex;align-items:center;gap:8px;text-decoration:none"><img src="img/goddess/goddess.png" style="height:56px;object-fit:contain" alt="FORTUNA"><span style="font-family:'Cinzel','Noto Serif KR',serif;font-weight:600;font-size:16px;letter-spacing:4px;color:#7a5e1c;">FORTUNA</span></a>
+  <a href="/" style="display:flex;align-items:center;gap:8px;text-decoration:none"><img src="img/goddess/goddess.png" style="height:56px;object-fit:contain" alt="FORTUNA"><span style="font-family:'PicoSerif','Cinzel','Noto Serif KR',serif;font-weight:600;font-size:16px;letter-spacing:4px;color:#7a5e1c;">FORTUNA</span></a>
   <span class="nav-title">🃏 타로 카드</span>
   <div style="width:60px"></div>
 </nav>
@@ -210,7 +211,7 @@
     <p class="step-sub">카드를 고르기 전, 질문을 적어주세요<br>질문이 구체적일수록 정확한 해석이 나옵니다</p>
     <textarea class="question-input" id="tarotQuestion" rows="3"
       placeholder="예: 이 관계는 어떻게 될까요?" oninput="onQuestionInput()"></textarea>
-    <button class="draw-btn" id="drawBtn" onclick="goSelect()" disabled><i class="pi pi-sparkle"></i> 카드 고르기</button>
+    <button class="draw-btn" id="drawBtn" onclick="goSelect()" disabled>카드 고르기</button>
   </div>
 
   <!-- STEP 2: 카드 선택 -->
@@ -415,7 +416,7 @@ async function interpretWithAI() {
   }
   resultBox.style.display = 'block';
   resultBox.className = 'result-box loading';
-  var waitMsgs = ['<i class="pi pi-star"></i> 타로가 메시지를 읽는 중...','<i class="pi pi-sparkle"></i> 별자리와 연결 중...','<i class="pi pi-crystal"></i> 운명을 살펴보는 중...','<i class="pi pi-sparkle"></i> 해석하는 중...'];
+  var waitMsgs = ['<i class="pi pi-star"></i> 타로가 메시지를 읽는 중...','별자리와 연결 중...','<i class="pi pi-crystal"></i> 운명을 살펴보는 중...','해석하는 중...'];
   var msgIdx = 0;
   resultBox.innerHTML = waitMsgs[0];
   var waitTimer = setInterval(function() {

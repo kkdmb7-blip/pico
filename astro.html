@@ -67,12 +67,12 @@
   }
   .logo { display:flex; align-items:center; gap:8px; text-decoration:none; }
   .logo img { height:40px; object-fit:contain; filter:drop-shadow(0 2px 6px rgba(60,30,10,0.35)) brightness(0.78); }
-  .logo-text { font-family:'Noto Serif KR',serif; font-weight:700; font-size:15px; letter-spacing:2px; color:var(--accent); }
+  .logo-text { font-family:'PicoSerif','Noto Serif KR',serif; font-weight:700; font-size:15px; letter-spacing:2px; color:var(--accent); }
   .nav-btn {
     padding: 8px 18px; border-radius: 10px;
     font-size: 14px; font-weight: 600; cursor: pointer;
-    background: linear-gradient(135deg, var(--accent), #5a1810);
-    color: #fcf7ea; border: none; font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;
+    background: rgba(138,42,28,0.07);
+    color:#8a2a1c; border:1px solid rgba(138,42,28,0.42); font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;
     text-decoration: none; transition: all 0.2s; white-space: nowrap;
   }
   .nav-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
@@ -84,7 +84,7 @@
     padding: 40px 20px 80px;
   }
   .page-title {
-    font-family: 'Noto Serif KR', serif;
+    font-family: 'PicoSerif','Noto Serif KR', serif;
     font-size: clamp(26px, 5vw, 40px);
     font-weight: 700; text-align: center;
     margin-bottom: 6px; letter-spacing: -0.5px;
@@ -135,7 +135,7 @@
   .big3-role { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
   .big3-sym { font-size: 28px; line-height: 1; }
   .big3-sign {
-    font-family: 'Noto Serif KR', serif;
+    font-family: 'PicoSerif','Noto Serif KR', serif;
     font-size: 14px; font-weight: 700; line-height: 1.2;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     max-width: 100%;
@@ -198,9 +198,8 @@
     background: transparent; color: var(--muted); transition: all 0.2s; white-space: nowrap;
   }
   .interp-tab.active {
-    background: linear-gradient(135deg, var(--accent), #5a1810);
-    color: #fcf7ea; box-shadow: 0 2px 8px rgba(122,36,24,0.28);
-  }
+    background: rgba(138,42,28,0.07);
+    color:#8a2a1c; box-shadow:none;border:1px solid rgba(138,42,28,0.42);}
   .interp-tab:hover:not(.active) { color: var(--text); }
   .interp-panel { display: none; }
   .interp-panel.active { display: block; }
@@ -213,7 +212,7 @@
     border-radius: 12px; border: 1.5px solid; flex-shrink: 0;
   }
   .interp-sign-name {
-    font-family: 'Noto Serif KR', serif;
+    font-family: 'PicoSerif','Noto Serif KR', serif;
     font-size: 20px; font-weight: 700; margin-bottom: 2px;
   }
   .interp-sign-role { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
@@ -274,6 +273,7 @@
   }
 </style>
 <script src="analytics.js" defer></script>
+<link rel="stylesheet" href="/pico-calm.css?v=1">
 </head>
 <body>
 <div id="starCanvas"></div>
@@ -345,7 +345,7 @@
 
   <!-- 서양 점성 정밀 리포트 추천 -->
   <div id="astroReportSuggestWrap" style="display:none;padding:24px 20px 16px;max-width:520px;margin:0 auto;">
-    <div style="font-family:'Noto Serif KR',serif;font-size:16px;font-weight:800;color:#a16d1f;margin-bottom:4px;">이 차트로 정밀 리포트 받기</div>
+    <div style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:16px;font-weight:800;color:#a16d1f;margin-bottom:4px;">이 차트로 정밀 리포트 받기</div>
     <div style="font-size:11px;color:#8a7a5a;margin-bottom:14px;">행성 배치 + 사주 정밀 데이터 교차 — 동서양 통합 분석</div>
     <div style="display:grid;grid-template-columns:1fr;gap:8px;">
       <a href="report.html?type=astro_full" style="display:block;text-decoration:none;background:linear-gradient(135deg,rgba(255,220,100,0.12),rgba(161,109,31,0.06));border:1px solid rgba(255,220,100,0.30);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:12px;" onmouseover="this.style.borderColor='rgba(255,220,100,0.6)'" onmouseout="this.style.borderColor='rgba(255,220,100,0.30)'">
@@ -357,12 +357,12 @@
         <div style="font-size:10px;font-weight:700;color:#a16d1f;flex-shrink:0;">490 Orb</div>
       </a>
       <a href="report.html?type=triple" style="display:block;text-decoration:none;background:linear-gradient(135deg,rgba(100,130,220,0.15),rgba(220,130,100,0.15));border:1px solid rgba(180,160,240,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:12px;" onmouseover="this.style.borderColor='rgba(180,160,240,0.7)'" onmouseout="this.style.borderColor='rgba(180,160,240,0.3)'">
-        <div style="font-size:24px;color:#6a4aa0;"><i class="pi pi-eye"></i></div>
+        <div style="font-size:24px;color:#8a2a1c;"><i class="pi pi-eye"></i></div>
         <div style="flex:1;">
-          <div style="font-size:12px;font-weight:700;color:#6a4aa0;margin-bottom:3px;">동서양 통합 분석 <span style="font-size:9px;color:#9a6dd0;">PREMIUM</span></div>
+          <div style="font-size:12px;font-weight:700;color:#8a2a1c;margin-bottom:3px;">동서양 통합 분석 <span style="font-size:9px;color:#9a6dd0;">PREMIUM</span></div>
           <div style="font-size:10px;color:#8a7a5a;line-height:1.4;">사주·베딕·서양·자미두수 4시스템 동시 교차</div>
         </div>
-        <div style="font-size:10px;font-weight:700;color:#6a4aa0;flex-shrink:0;">790 Orb</div>
+        <div style="font-size:10px;font-weight:700;color:#8a2a1c;flex-shrink:0;">790 Orb</div>
       </a>
     </div>
     <a href="index.html#tabReport" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;padding:12px;background:rgba(161,109,31,0.05);border:1px dashed rgba(161,109,31,0.3);border-radius:12px;text-decoration:none;color:#a16d1f;font-size:12px;font-weight:700;transition:all 0.2s;" onmouseover="this.style.borderStyle='solid';this.style.background='rgba(161,109,31,0.1)'" onmouseout="this.style.borderStyle='dashed';this.style.background='rgba(161,109,31,0.05)'">
@@ -371,17 +371,17 @@
   </div>
 
   <div id="astroShareBtnWrap" style="display:none;padding:0 20px 36px;flex-direction:column;gap:10px;max-width:440px;margin:0 auto;">
-    <button id="astroKakaoBtn" onclick="shareAstroKakao()" style="display:block;width:100%;padding:16px 20px;background:linear-gradient(135deg,rgba(200,160,50,0.13),rgba(180,130,30,0.07));border:1px solid rgba(200,160,50,0.38);border-radius:14px;text-align:center;cursor:pointer;box-shadow:none;font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;transition:all 0.3s;box-sizing:border-box;" onmouseover="this.style.borderColor='rgba(200,160,50,0.72)';this.style.background='linear-gradient(135deg,rgba(200,160,50,0.22),rgba(180,130,30,0.14))'" onmouseout="this.style.borderColor='rgba(200,160,50,0.38)';this.style.background='linear-gradient(135deg,rgba(200,160,50,0.13),rgba(180,130,30,0.07))'">
-      <div style="font-size:15px;font-weight:700;color:#9a6e10;margin-bottom:4px;"><i class="pi pi-chat"></i> 카카오톡 공유 →</div>
-      <div style="font-size:11px;color:rgba(154,110,16,0.65);">내 점성술 결과를 친구에게 보내기</div>
+    <button id="astroKakaoBtn" onclick="shareAstroKakao()" style="display:block;width:100%;padding:16px 20px;background:#fbf7ee;border:1px solid rgba(36,26,16,0.18);border-radius:14px;text-align:center;cursor:pointer;box-shadow:none;font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;transition:all 0.3s;box-sizing:border-box;" onmouseover="this.style.borderColor='rgba(36,26,16,0.4)';this.style.background='#f4ecdb'" onmouseout="this.style.borderColor='rgba(36,26,16,0.18)';this.style.background='#fbf7ee'">
+      <div style="font-size:15px;font-weight:700;color:#241a10;margin-bottom:4px;"><i class="pi pi-chat"></i> 카카오톡 공유 →</div>
+      <div style="font-size:11px;color:#6b5a44;">내 점성술 결과를 친구에게 보내기</div>
     </button>
-    <a href="https://kkdmb7-blip.github.io/memox/?mode=astro" target="_blank" style="display:block;width:100%;padding:16px 20px;background:linear-gradient(135deg,rgba(140,90,210,0.13),rgba(110,70,180,0.07));border:1px solid rgba(140,90,210,0.38);border-radius:14px;text-decoration:none;text-align:center;box-sizing:border-box;transition:all 0.3s;" onmouseover="this.style.borderColor='rgba(140,90,210,0.72)';this.style.background='linear-gradient(135deg,rgba(140,90,210,0.22),rgba(110,70,180,0.14))'" onmouseout="this.style.borderColor='rgba(140,90,210,0.38)';this.style.background='linear-gradient(135deg,rgba(140,90,210,0.13),rgba(110,70,180,0.07))'">
-      <div style="font-size:15px;font-weight:700;color:#7a3fc0;margin-bottom:4px;"><i class="pi pi-sparkle"></i> AI 점성 상담 →</div>
-      <div style="font-size:11px;color:rgba(122,63,192,0.65);">대화로 풀어보는 나만의 별자리 이야기</div>
+    <a href="https://kkdmb7-blip.github.io/memox/?mode=astro" target="_blank" style="display:block;width:100%;padding:16px 20px;background:#fbf7ee;border:1px solid rgba(36,26,16,0.18);border-radius:14px;text-decoration:none;text-align:center;box-sizing:border-box;transition:all 0.3s;" onmouseover="this.style.borderColor='rgba(36,26,16,0.4)';this.style.background='#f4ecdb'" onmouseout="this.style.borderColor='rgba(36,26,16,0.18)';this.style.background='#fbf7ee'">
+      <div style="font-size:15px;font-weight:700;color:#241a10;margin-bottom:4px;">AI 점성 상담 →</div>
+      <div style="font-size:11px;color:#6b5a44;">대화로 풀어보는 나만의 별자리 이야기</div>
     </a>
-    <a href="counselor.html" style="display:block;width:100%;padding:16px 20px;background:linear-gradient(135deg,rgba(60,120,200,0.13),rgba(40,100,180,0.07));border:1px solid rgba(60,120,200,0.38);border-radius:14px;text-decoration:none;text-align:center;box-sizing:border-box;transition:all 0.3s;" onmouseover="this.style.borderColor='rgba(60,120,200,0.72)';this.style.background='linear-gradient(135deg,rgba(60,120,200,0.22),rgba(40,100,180,0.14))'" onmouseout="this.style.borderColor='rgba(60,120,200,0.38)';this.style.background='linear-gradient(135deg,rgba(60,120,200,0.13),rgba(40,100,180,0.07))'">
-      <div style="font-size:15px;font-weight:700;color:#1a5fa0;margin-bottom:4px;"><i class="pi pi-person"></i> 전문 상담사 연결 →</div>
-      <div style="font-size:11px;color:rgba(26,95,160,0.65);">점성술 전문가와 1:1 깊은 상담</div>
+    <a href="counselor.html" style="display:block;width:100%;padding:16px 20px;background:#fbf7ee;border:1px solid rgba(36,26,16,0.18);border-radius:14px;text-decoration:none;text-align:center;box-sizing:border-box;transition:all 0.3s;" onmouseover="this.style.borderColor='rgba(36,26,16,0.4)';this.style.background='#f4ecdb'" onmouseout="this.style.borderColor='rgba(36,26,16,0.18)';this.style.background='#fbf7ee'">
+      <div style="font-size:15px;font-weight:700;color:#241a10;margin-bottom:4px;"><i class="pi pi-person"></i> 전문 상담사 연결 →</div>
+      <div style="font-size:11px;color:#6b5a44;">점성술 전문가와 1:1 깊은 상담</div>
     </a>
   </div>
   <div class="action-row" id="action-row"></div>
@@ -519,7 +519,7 @@ function applyAstroI18n() {
   const kakaoBtn = _qs('#astroShareBtnWrap button');
   if (kakaoBtn) { kakaoBtn.querySelector('div')?.innerHTML && (kakaoBtn.querySelector('div').innerHTML = '<i class="pi pi-chat"></i> カカオトークで共有 →'); }
   const shareLinks = _qsa('#astroShareBtnWrap a');
-  if (shareLinks[0]) shareLinks[0].querySelector('div')?.innerHTML && (shareLinks[0].querySelector('div').innerHTML = '<i class="pi pi-sparkle"></i> AI占星相談 →');
+  if (shareLinks[0]) shareLinks[0].querySelector('div')?.innerHTML && (shareLinks[0].querySelector('div').innerHTML = 'AI占星相談 →');
   if (shareLinks[1]) shareLinks[1].querySelector('div')?.innerHTML && (shareLinks[1].querySelector('div').innerHTML = '<i class="pi pi-person"></i> 専門鑑定士に相談 →');
 }
 // ── 데이터 ────────────────────────────────────────────────
@@ -826,7 +826,7 @@ function _astroShowToast(msg) {
   var t = document.getElementById('_astroToast');
   if (!t) {
     t = document.createElement('div'); t.id = '_astroToast';
-    t.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(30,30,50,0.95);color:#6a4aa0;padding:11px 22px;border-radius:22px;font-size:13px;font-weight:600;z-index:9999;pointer-events:none;transition:opacity 0.4s;white-space:nowrap;';
+    t.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(30,30,50,0.95);color:#8a2a1c;padding:11px 22px;border-radius:22px;font-size:13px;font-weight:600;z-index:9999;pointer-events:none;transition:opacity 0.4s;white-space:nowrap;';
     document.body.appendChild(t);
   }
   t.textContent = msg; t.style.opacity = '1';
@@ -902,13 +902,13 @@ function _drawAstroCard(cb) {
   ctx.letterSpacing='0px';
   y+=42;
   if(userName){
-    ctx.font='700 38px "Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(255,255,255,0.90)';
+    ctx.font='700 38px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(255,255,255,0.90)';
     ctx.fillText(userName+'의 별자리 차트',W/2,y);
     y+=36;
-    ctx.font='400 22px "Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(255,255,255,0.35)';
+    ctx.font='400 22px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(255,255,255,0.35)';
     ctx.fillText(dateStr,W/2,y);
   } else {
-    ctx.font='400 24px "Noto Sans KR",sans-serif';
+    ctx.font='400 24px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif';
     ctx.fillStyle='rgba(255,255,255,0.35)'; ctx.fillText('서양 점성술 차트'+(dateStr?'  ·  '+dateStr:''),W/2,y);
   }
 
@@ -938,7 +938,7 @@ function _drawAstroCard(cb) {
   y+=400;
 
   // 별자리 이름 (대형)
-  ctx.font='800 104px "Noto Sans KR",sans-serif'; ctx.fillStyle='#ffffff';
+  ctx.font='800 104px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; ctx.fillStyle='#ffffff';
   ctx.fillText(sunSign||'—',W/2,y);
   y+=64;
 
@@ -973,8 +973,8 @@ function _drawAstroCard(cb) {
 
     ctx.textAlign='center';
     ctx.font='30px serif'; ctx.fillStyle='rgba(255,255,255,0.75)'; ctx.fillText(b.ico,bx+bW/2,y+44);
-    ctx.font='400 20px "Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(255,255,255,0.42)'; ctx.fillText(b.lbl,bx+bW/2,y+74);
-    ctx.font='700 32px "Noto Sans KR",sans-serif'; ctx.fillStyle=b.sign?bhex:'rgba(255,255,255,0.2)'; ctx.fillText(b.sign||'—',bx+bW/2,y+114);
+    ctx.font='400 20px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(255,255,255,0.42)'; ctx.fillText(b.lbl,bx+bW/2,y+74);
+    ctx.font='700 32px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; ctx.fillStyle=b.sign?bhex:'rgba(255,255,255,0.2)'; ctx.fillText(b.sign||'—',bx+bW/2,y+114);
     ctx.font='20px serif'; ctx.fillStyle='rgba(255,255,255,0.32)'; ctx.fillText(SIGN_SYM[b.sign]||'',bx+bW/2,y+143);
   });
 
@@ -1004,9 +1004,9 @@ function _drawAstroCard(cb) {
     ctx.strokeStyle='rgba(255,255,255,0.09)'; ctx.lineWidth=1; sRR(px,py,colW,50,12);
     ctx.textAlign='left';
     ctx.font='22px serif'; ctx.fillStyle='rgba(255,255,255,0.65)'; ctx.fillText(PLANET_IC[nm]||'',px+14,py+33);
-    ctx.font='400 20px "Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.fillText(PLANET_KO[nm]||nm,px+50,py+33);
+    ctx.font='400 20px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.fillText(PLANET_KO[nm]||nm,px+50,py+33);
     ctx.textAlign='right';
-    ctx.font='600 21px "Noto Sans KR",sans-serif'; ctx.fillStyle=phex;
+    ctx.font='600 21px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; ctx.fillStyle=phex;
     ctx.fillText((SIGN_SYM[p.sign]||'')+' '+(p.sign||''),px+colW-14,py+33);
   });
 
@@ -1022,7 +1022,7 @@ function _drawAstroCard(cb) {
   ctx.font='400 24px sans-serif'; ctx.letterSpacing='2px'; ctx.fillStyle='rgba(255,215,120,0.50)';
   ctx.fillText('picolab.kr',W/2,fy+46);
   ctx.letterSpacing='0px';
-  ctx.font='400 19px "Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(255,255,255,0.20)';
+  ctx.font='400 19px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; ctx.fillStyle='rgba(255,255,255,0.20)';
   ctx.fillText('AI 점성술 · 사주 · 운세',W/2,fy+76);
 
   cb(canvas);
@@ -1031,7 +1031,7 @@ function _drawAstroCard(cb) {
 function shareAstroKakao() {
   var modal = document.getElementById('astroShareModal');
   var preview = document.getElementById('astroPreviewArea');
-  preview.innerHTML = '<div style="color:rgba(74,58,42,0.7);font-family:\'Noto Sans KR\',sans-serif;padding:40px 0;">카드 생성 중... <i class="pi pi-sparkle"></i></div>';
+  preview.innerHTML = '<div style="color:rgba(74,58,42,0.7);font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;padding:40px 0;">카드 생성 중... <i class="pi pi-sparkle"></i></div>';
   modal.style.display = 'flex';
   _drawAstroCard(function(canvas){
     if(!canvas){ preview.innerHTML='<div style="color:#b02a1a;padding:20px;">카드 생성 실패 <i class="pi pi-sad"></i></div>'; return; }

@@ -79,7 +79,7 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
 #freeSection{display:none;}
 .type-hero{text-align:center;padding:32px 20px 20px;}
 .type-label{font-size:11px;font-weight:700;letter-spacing:0.12em;margin-bottom:10px;opacity:.65;}
-.type-name{font-size:36px;font-weight:900;line-height:1.2;margin-bottom:14px;font-family:'Noto Serif KR',serif;}
+.type-name{font-size:36px;font-weight:900;line-height:1.2;margin-bottom:14px;font-family:'PicoSerif','Noto Serif KR',serif;}
 .type-summary{font-size:15px;line-height:1.7;color:var(--text2);max-width:340px;margin:0 auto;word-break:keep-all;}
 .type-reason{font-size:12.5px;line-height:1.6;color:var(--gold-deep,#9a7a26);max-width:320px;margin:8px auto 0;word-break:keep-all;background:rgba(154,122,38,0.08);border-radius:10px;padding:8px 12px;}
 /* type colors */
@@ -143,6 +143,7 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
 }
 </style>
 <script src="analytics.js" defer></script>
+<link rel="stylesheet" href="/pico-calm.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -823,7 +824,7 @@ function drawShareCard(cb) {
     ctx.fillText('FORTUNA', W/2, 36);
 
     // Type name
-    ctx.font = '900 48px "Noto Serif KR", serif'; ctx.fillStyle = '#ffffff';
+    ctx.font = '900 48px "PicoSerif","Noto Serif KR", serif'; ctx.fillStyle = '#ffffff';
     ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 12;
     ctx.fillText(r.type || '', W/2, H/2 - 40);
 
@@ -850,7 +851,7 @@ function drawShareCard(cb) {
     g.addColorStop(0, '#1a120a'); g.addColorStop(1, '#2d1e10');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
-    ctx.font = '900 48px "Noto Serif KR", serif'; ctx.fillStyle = '#f4ede0';
+    ctx.font = '900 48px "PicoSerif","Noto Serif KR", serif'; ctx.fillStyle = '#f4ede0';
     ctx.fillText(r.type || '', W/2, H/2 - 30);
     ctx.font = '400 18px "Pretendard Variable", sans-serif'; ctx.fillStyle = 'rgba(244,237,224,0.8)';
     wrapTextCenter(ctx, r.summary || '', W/2, H/2 + 20, W - 120, 28);
