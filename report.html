@@ -4050,8 +4050,8 @@ ${tgTable}
 자평진전 격국: ${sd?.geokguk?.geok_zpjj||sd?.geokguk?.geok_kor||'미확인'}
 격국 판정 근거: ${sd?.geokguk?.geok_basis||'미확인'}
 격국 성패: ${sd?.geokguk?.geok_status||'미판정'}${(Array.isArray(sd?.geokguk?.sangsin_match)&&sd.geokguk.sangsin_match.length)?` (상신: ${sd.geokguk.sangsin_match.join('·')})`:''}${(Array.isArray(sd?.geokguk?.gisin_present)&&sd.geokguk.gisin_present.length)?` (기신: ${sd.geokguk.gisin_present.join('·')})`:''}
-통합 용신: ${sd?.yongshin?.final_kor||sd?.yongshin?.primary_kor||'미확인'}${sd?.yongshin?.final_basis?` (${sd.yongshin.final_basis})`:''}
-부용신: ${sd?.yongshin?.final_secondary_kor||sd?.yongshin?.secondary_kor||'미확인'}${sd?.yongshin?.final_secondary_basis?` (${sd.yongshin.final_secondary_basis})`:''}
+특수격 참고(적천수 양신성상 등, 용신으로 쓰지 말 것): ${sd?.yongshin?.final_kor||'없음'}${sd?.yongshin?.final_basis?` (${sd.yongshin.final_basis})`:''}
+부용신: ${sd?.yongshin?.secondary_kor||sd?.yongshin?.final_secondary_kor||'미확인'}${sd?.yongshin?.final_secondary_basis?` (${sd.yongshin.final_secondary_basis})`:''}
 일간 통근: ${sd?.tonggeun?.day_stem_strength?.strength||'미확인'}${sd?.tonggeun?.day_stem_strength?.total_score!=null?` (${sd.tonggeun.day_stem_strength.total_score}점, 뿌리 ${(sd.tonggeun.day_stem_strength.roots||[]).map(r=>r.position+r.branch+r.type).join('·')})`:''}
 
 ★ 자평진전·적천수 표현 가이드 (위 데이터를 그대로 인용):
@@ -4760,12 +4760,14 @@ function buildAccuracyLayerBlock() {
   // 해석지침은 AI 규칙이므로 항상 전문 유지
   return (detailSentences ? '\n【사주 정밀분석 (서버 계산 완료, 아래 문장을 그대로 활용)】' + detailSentences : '') + compressed + buildLuckFactsBlock() + buildInterpretGuideBlock();
 }
-// ── 통합 용신 하나로 (2026-12-08) ──
-// 적천수·자평진전 기준 통합 용신(final)을 모든 리포트·미리보기에서 같이 쓴다. 예전엔 리포트마다
-// 억부 용신(primary)과 통합 용신을 섞어 써서 첫 화면 '목', 본문 '금' 처럼 어긋났다.
+// ── 용신 하나로 (2026-12-08) ──
+// 모든 리포트·미리보기에서 같은 용신을 쓴다. 기준은 억부·정격 용신(primary) — 사장님이 본인 사주
+// (갑인일주, 목5·수3)를 실제 삶에 맞춰 보고 '금'이 맞다고 정함. 워커의 통합 용신(final)은 양신성상 같은
+// 특수격을 먼저 잡아 이 사주를 '목'으로 봐서, 첫 화면 '목'·본문 '금' 처럼 어긋났었다.
+// final 은 '특수격 참고'로만 프롬프트에 남긴다.
 function _finalYongsin() {
   const y = _sdFull && _sdFull.yongshin;
-  return (y && (y.final_kor || y.primary_kor)) || _yongsin || '미확인';
+  return (y && y.primary_kor) || _yongsin || (y && y.final_kor) || '미확인';
 }
 
 // ── 운 글자 확정표 (2026-12-08) ──
@@ -4822,7 +4824,7 @@ function buildLuckFactsBlock() {
     if (!rows.length) return '';
     return '\n【운 글자 확정표 — 계산값, 그대로 쓸 것. 십신 이름·생극 방향을 바꾸거나 같은 글자를 다른 십신으로 부르면 사실 오류】\n'
       + '일간: ' + dm + '(' + dEl + ', ' + (dYang ? '양' : '음') + ')\n' + rows.join('\n') + '\n'
-      + '- 통합 용신: ' + _finalYongsin() + ' — 리포트 전체에서 이 오행을 용신으로 쓸 것. 데이터 안에 다른 용신 표기(억부 기준 등)가 있어도 참고일 뿐이고, 용신·보완 조언(색·방위·음식)은 통합 용신 기준으로.\n';
+      + '- 용신: ' + _finalYongsin() + ' — 리포트 전체에서 이 오행을 용신으로 쓸 것. 특수격 참고 용신 등 다른 표기는 쓰지 말고, 용신·보완 조언(색·방위·음식)은 이 용신 기준으로.\n';
   } catch (e) { return ''; }
 }
 
@@ -7287,7 +7289,7 @@ function renderIntro() {
     const ilju = _ilju || _sdFull?.summary?.pillars?.day || '미확인';
     const geokguk = _geokguk || _sdFull?.geokguk?.geok_kor || '미확인';
     const sgsy = _singang || _sdFull?.strength_level_5 || '미확인';
-    const yongsinKor = _sdFull?.yongshin?.final_kor || _sdFull?.yongshin?.primary_kor || _yongsin || '미확인';
+    const yongsinKor = _finalYongsin();
     const cellCss = 'background:rgba(255,255,255,0.5);padding:8px 10px;border-radius:8px;';
     gtWrap.innerHTML = `<div style="padding:14px;border:1px solid rgba(154,122,38,0.30);border-radius:14px;background:linear-gradient(135deg,rgba(154,122,38,0.06),rgba(123,94,167,0.04));">
       <div style="font-size:10px;font-weight:800;letter-spacing:0.18em;color:#7a5a08;margin-bottom:10px;">YOUR SAJU PREVIEW · 본인 정보 미리 공개</div>
@@ -7835,7 +7837,7 @@ async function generateCharacterReport() {
   const stemHanja = STEM_H_MAP[dayStem] || dayStem;
   const ilju = rpt['일주'] || dayS || '미확인';
   const geokguk = sd?.geokguk?.geok_kor || rpt['격국'] || '미확인';
-  const yongshin = rpt['용신'] || sd?.yongshin?.final_kor || sd?.yongshin?.primary || '미확인';
+  const yongshin = _finalYongsin();
   const strengthLevel = sd?.strength_level_5 || '미확인';
   const fiveCount = sd?.five_count || {};
   const fivePct = sd?.five_pct || {};
