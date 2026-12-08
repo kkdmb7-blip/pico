@@ -1172,53 +1172,138 @@
 
 
 <div id="tabHome">
-<!-- 첫 방문 온보딩 (비로그인 + 프로필 없음) -->
-<div id="picoOnboardStrip" style="display:none;padding:14px 16px 0;">
-  <div style="position:relative;background:linear-gradient(135deg,rgba(212,175,55,0.10),rgba(139,36,71,0.06));border:1px solid rgba(212,175,55,0.32);border-radius:16px;padding:14px 14px 12px;">
-    <button id="picoOnboardClose" aria-label="닫기" style="position:absolute;top:8px;right:8px;background:transparent;border:0;color:var(--muted);font-size:18px;line-height:1;padding:4px 6px;cursor:pointer;">×</button>
-    <div data-i18n="ob_welcome" style="font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gold);margin-bottom:8px;">처음 오신 분께</div>
-    <div data-i18n="ob_title" style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px;line-height:1.45;">결정 부담 없이, 천천히 들여다봐 주세요</div>
-    <div data-i18n="ob_desc" style="font-size:11.5px;color:var(--muted);margin-bottom:12px;line-height:1.55;">운세는 점치는 답이 아니라, 오늘 마음의 결을 알아두는 작은 도구예요. 안 따라도 괜찮아요.</div>
-    <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <div style="flex:1;background:rgba(255,255,255,0.55);border:1px solid rgba(212,175,55,0.22);border-radius:10px;padding:8px 6px;text-align:center;">
-        <div data-i18n="ob_step1_num" style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:2px;">하나</div>
-        <div data-i18n-html="ob_step1_text" style="font-size:11px;color:var(--text);line-height:1.3;">생년월일을<br>가볍게 입력</div>
-      </div>
-      <div style="flex:1;background:rgba(255,255,255,0.55);border:1px solid rgba(212,175,55,0.22);border-radius:10px;padding:8px 6px;text-align:center;">
-        <div data-i18n="ob_step2_num" style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:2px;">둘</div>
-        <div data-i18n-html="ob_step2_text" style="font-size:11px;color:var(--text);line-height:1.3;">오늘의 결을<br>한 번 살펴보기</div>
-      </div>
-      <div style="flex:1;background:rgba(255,255,255,0.55);border:1px solid rgba(212,175,55,0.22);border-radius:10px;padding:8px 6px;text-align:center;">
-        <div data-i18n="ob_step3_num" style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:2px;">셋</div>
-        <div data-i18n-html="ob_step3_text" style="font-size:11px;color:var(--text);line-height:1.3;">필요하면 AI<br>리포트와 동행</div>
+<style>
+/* 2026-12-08 홈 간소화 */
+.home-sec-h{display:flex;align-items:baseline;justify-content:space-between;max-width:640px;margin:0 auto;padding:8px 20px 10px;}
+.home-sec-h b{font-family:'Noto Serif KR',serif;font-size:16px;font-weight:700;color:var(--text);}
+.home-sec-h span{font-size:11px;color:var(--muted);}
+.today-swipe{display:flex;align-items:stretch;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 16px 16px;max-width:640px;margin:0 auto;box-sizing:border-box;}
+.today-swipe::-webkit-scrollbar{display:none;}
+.today-swipe>*{flex:0 0 calc(100% - 34px);min-width:0;overflow:hidden;scroll-snap-align:center;padding:0 !important;margin:0 !important;max-width:none !important;box-sizing:border-box;}
+.today-swipe.one>*{flex-basis:100%;}
+.today-swipe>*>*{height:100%;box-sizing:border-box;}
+.fun-row{display:flex;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 16px 4px;max-width:640px;margin:0 auto;box-sizing:border-box;}
+.fun-row::-webkit-scrollbar{display:none;}
+.fun-card{flex:0 0 122px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 12px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:4px;}
+.fun-card .fun-ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.35);color:var(--gold);font-size:16px;font-weight:800;font-family:'Noto Serif KR',serif;margin-bottom:4px;}
+.fun-card .fun-t{font-size:13px;font-weight:700;line-height:1.3;}
+.fun-card .fun-d{font-size:11px;color:var(--muted);line-height:1.4;}
+.gh-chip{flex:1;min-width:0;background:rgba(184,82,110,0.10);border:1px solid rgba(184,82,110,0.35);color:#8b2447;border-radius:10px;padding:8px 4px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+</style>
+<!-- HERO (비로그인 전용) — 2026-12-08 간소화: 문구 한 줄 + 입력 한 곳 -->
+<script>(function(){try{if(localStorage.getItem('pico_user')){document.write('<style>.hero,#heroInputWrap{display:none}</style>');}}catch(e){}})();</script>
+<section class="hero" style="padding:44px 20px 4px;">
+  <div class="hero-glow"></div>
+  <h1 style="margin-bottom:14px;">
+    오늘 당신의 결은<br><em>어디로 흐르고 있을까요?</em>
+  </h1>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:6px;line-height:1.7;position:relative;">
+    사주 · 서양점성술 · 베딕 · 자미두수 · 기문둔갑<br>다섯 가지로 함께 살펴봐요
+  </p>
+</section>
+
+<!-- 히어로 빠른 입력 -->
+<section style="padding:16px 16px;max-width:500px;margin:0 auto;position:relative;z-index:1;" id="heroInputWrap">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;">
+    <div class="saju-form-group">
+      <label>이름</label>
+      <input type="text" id="heroName" placeholder="이름을 입력해주세요" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:#1a120a;font-size:14px;outline:none;">
+    </div>
+    <div class="saju-form-group">
+      <label>생년월일</label>
+      <div class="saju-date-row">
+        <select id="heroYear"><option value="">년</option></select>
+        <select id="heroMonth"><option value="">월</option></select>
+        <select id="heroDay"><option value="">일</option></select>
       </div>
     </div>
-    <button id="picoOnboardStart" data-i18n="ob_start_btn" style="width:100%;background:rgba(123,94,167,0.13);color:#5a3f87;border:1px solid rgba(123,94,167,0.4);border-radius:10px;padding:11px 0;font-size:13px;font-weight:700;cursor:pointer;">가볍게 시작해보기 →</button>
+    <div class="saju-form-group">
+      <label>태어난 시간</label>
+      <div style="display:flex;gap:8px;">
+        <select id="heroHour" style="flex:1.1;">
+          <option value="unknown">시 모름</option>
+          <option value="0">0시</option><option value="1">1시</option><option value="2">2시</option>
+          <option value="3">3시</option><option value="4">4시</option><option value="5">5시</option>
+          <option value="6">6시</option><option value="7">7시</option><option value="8">8시</option>
+          <option value="9">9시</option><option value="10">10시</option><option value="11">11시</option>
+          <option value="12" selected>12시</option><option value="13">13시</option><option value="14">14시</option>
+          <option value="15">15시</option><option value="16">16시</option><option value="17">17시</option>
+          <option value="18">18시</option><option value="19">19시</option><option value="20">20시</option>
+          <option value="21">21시</option><option value="22">22시</option><option value="23">23시</option>
+        </select>
+        <select id="heroMinute" style="flex:1;"></select>
+      </div>
+    </div>
+    <div class="saju-form-group">
+      <label>성별</label>
+      <div class="saju-gender-row">
+        <button class="saju-gender-btn active" id="heroGenderM" onclick="selectHeroGender('M')">남성 ♂</button>
+        <button class="saju-gender-btn" id="heroGenderF" onclick="selectHeroGender('F')">여성 ♀</button>
+      </div>
+    </div>
+    <button class="saju-submit-btn" onclick="goScoreHero()" data-event="hero_submit">오늘 내 결 살펴보기 <i class="pi pi-sparkle"></i></button>
   </div>
-</div>
-<script>(function(){
-  try{
-    var hasUser = !!localStorage.getItem('pico_user');
-    var hasProfile = !!localStorage.getItem('pico_profile');
-    var dismissed = localStorage.getItem('pico_onboarded') === '1';
-    if(!hasUser && !hasProfile && !dismissed){
-      var el = document.getElementById('picoOnboardStrip');
-      if(el) el.style.display = 'block';
-    }
-    var closeBtn = document.getElementById('picoOnboardClose');
-    if(closeBtn) closeBtn.addEventListener('click', function(){
-      try{ localStorage.setItem('pico_onboarded','1'); }catch(e){}
-      var s = document.getElementById('picoOnboardStrip'); if(s) s.style.display='none';
-    });
-    var startBtn = document.getElementById('picoOnboardStart');
-    if(startBtn) startBtn.addEventListener('click', function(){
-      try{ localStorage.setItem('pico_onboarded','1'); }catch(e){}
-      var target = document.getElementById('heroInputWrap') || document.getElementById('heroName');
-      if(target && target.scrollIntoView) target.scrollIntoView({behavior:'smooth', block:'start'});
-      setTimeout(function(){ var n = document.getElementById('heroName'); if(n) n.focus(); }, 500);
-    });
-  }catch(e){}
-})();</script>
+</section>
+
+<!-- TODAY COSMIC ENERGY -->
+<section id="todayCosmicWrap" style="padding:16px 16px;max-width:960px;margin:0 auto;position:relative;z-index:1;display:none;">
+  <div style="text-align:center;margin-bottom:24px;font-family:'Noto Serif KR',serif;font-size:22px;font-weight:700;color:#8b2a1e;letter-spacing:1px;">
+    <i class="pi pi-sparkle"></i> <span id="cosmicTitleName">당신의</span> 우주 에너지
+  </div>
+  <div id="cosmicGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;"></div>
+</section>
+<style>
+@media(max-width:600px){
+  #cosmicGrid { grid-template-columns: 1fr !important; }
+  #cosmicGrid > div { min-height:unset !important; }
+}
+</style>
+
+<!-- TODAY SCORE -->
+<section style="padding:16px 16px;max-width:640px;margin:0 auto;position:relative;z-index:1;" id="scoreSectionWrap">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 20px 16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div>
+        <div data-i18n="score_label" style="font-size:10px;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">5대 운세 교차 분석</div>
+        <h2 id="mainScoreTitle" style="font-size:20px;font-weight:700;margin:0;color:var(--text);"><span data-i18n="score_today" style="color:var(--gold);">오늘의 운세</span> <span data-i18n="score_score">점수</span></h2>
+      </div>
+      <p id="scoreTodayDate" style="font-size:11px;color:var(--muted);margin:0;text-align:right;"></p>
+    </div>
+    <script>
+      (function(){
+        var d = new Date();
+        var _l = localStorage.getItem('pico_lang') || 'ko';
+        var days = _l === 'ja' ? ['日','月','火','水','木','金','土'] : ['일','월','화','수','목','금','토'];
+        document.getElementById('scoreTodayDate').textContent =
+          (d.getMonth()+1) + '/' + d.getDate() + ' (' + days[d.getDay()] + ')';
+      })();
+    </script>
+
+    <!-- 로그인 전 -->
+    <div id="scoreLoginPrompt" class="score-login-prompt"></div>
+
+    <!-- 로딩 -->
+    <div id="scoreLoadingRow" class="score-loading-row" style="display:none;">
+      <div class="score-loading-spinner"></div>
+      <span data-i18n="score_loading">운세 점수 계산 중…</span>
+    </div>
+
+    <!-- 결과 -->
+    <div id="scoreMiniResult" style="display:none;">
+      <div class="score-mini-grid" id="scoreMiniGrid" style="gap:8px;margin-bottom:8px;"></div>
+      <div id="scoreMiniDesc"></div>
+      <div class="score-summary-text" id="scoreSummaryText" style="margin-bottom:8px;font-size:12px;display:none;"></div>
+      <div class="score-bottom-row" style="margin-top:0;">
+        <div class="score-overall-chip">
+          <span data-i18n="score_total">종합</span>
+          <span class="score-overall-num" id="scoreOverallNum">–</span>
+          <span data-i18n="score_unit" style="font-size:12px;color:var(--muted);">점</span>
+          <a class="score-detail-btn" data-i18n="score_detail_link" id="scoreDetailLink" href="score.html" style="margin-left:10px;">자세히 보기 →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 <!-- 오늘의 추천 리포트 (로그인 + 프로필 있을 때만) -->
 <section id="todayRecoSection" style="display:none;padding:20px 16px 0;max-width:640px;margin:0 auto;">
   <div style="background:linear-gradient(135deg,rgba(212,175,55,0.10),rgba(123,94,167,0.06));border:1px solid rgba(212,175,55,0.32);border-radius:18px;padding:18px 16px 14px;">
@@ -1342,683 +1427,9 @@
   } catch(e) { console.warn('[reco] init fail', e); }
 })();
 </script>
-
-<!-- HERO (비로그인 전용) -->
-<script>(function(){try{if(localStorage.getItem('pico_user')){document.write('<style>.hero,#heroInputWrap{display:none}</style>');}}catch(e){}})();</script>
-<section class="hero">
-  <div class="hero-glow"></div>
-  <div style="font-size:11px;font-weight:700;letter-spacing:3px;color:var(--accent2);margin-bottom:20px;text-transform:uppercase;position:relative;">
-    5,000년 × AI × 실시간
-  </div>
-  <h1>
-    오늘 당신의 결은<br><em>어디로 흐르고 있을까요?</em>
-  </h1>
-  <p style="color:var(--muted);font-size:16px;margin-bottom:18px;line-height:1.7;position:relative;">
-    사주 · 서양점성술 · 베딕 · 자미두수 · 기문둔갑<br>
-    5개 엔진이 교차 분석해 오늘의 결을 살짝 보여드려요
-  </p>
-  <p style="color:var(--muted);font-size:12.5px;margin-bottom:30px;line-height:1.65;position:relative;opacity:0.85;">
-    점치는 답이 아니라, 마음의 결을 알아두는 작은 도구예요 · 안 따라도 괜찮아요
-  </p>
-  <div style="margin-top:0;font-size:12px;color:var(--muted);display:flex;gap:20px;justify-content:center;flex-wrap:wrap;position:relative;">
-    <span><i class="pi pi-star"></i> 사주 + 점성 + 베딕 통합</span>
-    <span><i class="pi pi-bolt"></i> 실시간 기문둔갑</span>
-    <span><i class="pi pi-crystal"></i> AI 1:1 해석</span>
-  </div>
-</section>
-
-<!-- 히어로 빠른 입력 -->
-<section style="padding:16px 16px;max-width:500px;margin:0 auto;position:relative;z-index:1;" id="heroInputWrap">
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;">
-    <div class="saju-form-group">
-      <label>이름</label>
-      <input type="text" id="heroName" placeholder="이름을 입력해주세요" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:#1a120a;font-size:14px;outline:none;">
-    </div>
-    <div class="saju-form-group">
-      <label>생년월일</label>
-      <div class="saju-date-row">
-        <select id="heroYear"><option value="">년</option></select>
-        <select id="heroMonth"><option value="">월</option></select>
-        <select id="heroDay"><option value="">일</option></select>
-      </div>
-    </div>
-    <div class="saju-form-group">
-      <label>태어난 시간</label>
-      <div style="display:flex;gap:8px;">
-        <select id="heroHour" style="flex:1.1;">
-          <option value="unknown">시 모름</option>
-          <option value="0">0시</option><option value="1">1시</option><option value="2">2시</option>
-          <option value="3">3시</option><option value="4">4시</option><option value="5">5시</option>
-          <option value="6">6시</option><option value="7">7시</option><option value="8">8시</option>
-          <option value="9">9시</option><option value="10">10시</option><option value="11">11시</option>
-          <option value="12" selected>12시</option><option value="13">13시</option><option value="14">14시</option>
-          <option value="15">15시</option><option value="16">16시</option><option value="17">17시</option>
-          <option value="18">18시</option><option value="19">19시</option><option value="20">20시</option>
-          <option value="21">21시</option><option value="22">22시</option><option value="23">23시</option>
-        </select>
-        <select id="heroMinute" style="flex:1;"></select>
-      </div>
-    </div>
-    <div class="saju-form-group">
-      <label>성별</label>
-      <div class="saju-gender-row">
-        <button class="saju-gender-btn active" id="heroGenderM" onclick="selectHeroGender('M')">남성 ♂</button>
-        <button class="saju-gender-btn" id="heroGenderF" onclick="selectHeroGender('F')">여성 ♀</button>
-      </div>
-    </div>
-    <button class="saju-submit-btn" onclick="goScoreHero()" data-event="hero_submit">오늘 내 결 살펴보기 <i class="pi pi-sparkle"></i></button>
-  </div>
-</section>
-
-<!-- 사주 MBTI 16유형 (바이럴 히어로) -->
-<div style="padding:16px 16px 16px;">
-  <div onclick="window.location.href='mbti-saju.html'" style="position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(212,175,55,0.13),rgba(123,94,167,0.10));border:1px solid rgba(212,175,55,0.35);border-radius:18px;padding:16px 18px;cursor:pointer;transition:all 0.2s;box-shadow:var(--shadow-soft);" onmouseover="this.style.borderColor='rgba(212,175,55,0.6)';this.style.transform='translateY(-1px)'" onmouseout="this.style.borderColor='rgba(212,175,55,0.35)';this.style.transform=''">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
-      <div style="flex:1;min-width:0;">
-        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(212,175,55,0.18);border:1px solid rgba(212,175,55,0.4);border-radius:14px;padding:3px 10px;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:1px;margin-bottom:8px;">NEW · 무료</div>
-        <div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:4px;line-height:1.3;">사주 MBTI 16유형</div>
-        <div style="font-size:12px;color:var(--muted);line-height:1.5;">4축 오행 판정으로 나오는 나의 한 글자 상징</div>
-      </div>
-      <div style="flex-shrink:0;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,0.25),rgba(123,94,167,0.15));border:1px solid rgba(212,175,55,0.45);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:var(--gold);font-family:'Noto Serif KR',serif;letter-spacing:-2px;">象</div>
-    </div>
-    <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;">
-      <div style="font-size:10px;color:var(--muted);letter-spacing:0.5px;">陽光 · 野花 · 朱雀 · 玄雨 · 孤王 …</div>
-      <div style="font-size:11px;color:var(--gold);font-weight:700;">무료 진단 →</div>
-    </div>
-  </div>
-</div>
-
-<!-- TODAY COSMIC ENERGY -->
-<section id="todayCosmicWrap" style="padding:16px 16px;max-width:960px;margin:0 auto;position:relative;z-index:1;display:none;">
-  <div style="text-align:center;margin-bottom:24px;font-family:'Noto Serif KR',serif;font-size:22px;font-weight:700;color:#8b2a1e;letter-spacing:1px;">
-    <i class="pi pi-sparkle"></i> <span id="cosmicTitleName">당신의</span> 우주 에너지
-  </div>
-  <div id="cosmicGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;"></div>
-</section>
-<style>
-@media(max-width:600px){
-  #cosmicGrid { grid-template-columns: 1fr !important; }
-  #cosmicGrid > div { min-height:unset !important; }
-}
-</style>
-
-<!-- TODAY SCORE -->
-<section style="padding:16px 16px;max-width:640px;margin:0 auto;position:relative;z-index:1;" id="scoreSectionWrap">
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 20px 16px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-      <div>
-        <div data-i18n="score_label" style="font-size:10px;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">5대 운세 교차 분석</div>
-        <h2 id="mainScoreTitle" style="font-size:20px;font-weight:700;margin:0;color:var(--text);"><span data-i18n="score_today" style="color:var(--gold);">오늘의 운세</span> <span data-i18n="score_score">점수</span></h2>
-      </div>
-      <p id="scoreTodayDate" style="font-size:11px;color:var(--muted);margin:0;text-align:right;"></p>
-    </div>
-    <script>
-      (function(){
-        var d = new Date();
-        var _l = localStorage.getItem('pico_lang') || 'ko';
-        var days = _l === 'ja' ? ['日','月','火','水','木','金','土'] : ['일','월','화','수','목','금','토'];
-        document.getElementById('scoreTodayDate').textContent =
-          (d.getMonth()+1) + '/' + d.getDate() + ' (' + days[d.getDay()] + ')';
-      })();
-    </script>
-
-    <!-- 로그인 전 -->
-    <div id="scoreLoginPrompt" class="score-login-prompt"></div>
-
-    <!-- 로딩 -->
-    <div id="scoreLoadingRow" class="score-loading-row" style="display:none;">
-      <div class="score-loading-spinner"></div>
-      <span data-i18n="score_loading">운세 점수 계산 중…</span>
-    </div>
-
-    <!-- 결과 -->
-    <div id="scoreMiniResult" style="display:none;">
-      <div class="score-mini-grid" id="scoreMiniGrid" style="gap:8px;margin-bottom:8px;"></div>
-      <div id="scoreMiniDesc"></div>
-      <div class="score-summary-text" id="scoreSummaryText" style="margin-bottom:8px;font-size:12px;display:none;"></div>
-      <div class="score-bottom-row" style="margin-top:0;">
-        <div class="score-overall-chip">
-          <span data-i18n="score_total">종합</span>
-          <span class="score-overall-num" id="scoreOverallNum">–</span>
-          <span data-i18n="score_unit" style="font-size:12px;color:var(--muted);">점</span>
-          <a class="score-detail-btn" data-i18n="score_detail_link" id="scoreDetailLink" href="score.html" style="margin-left:10px;">자세히 보기 →</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- RECOMMENDED JOURNEY (프로필 있는 사용자용 추천 경로) -->
-<section id="picoJourneyWrap" style="display:none;padding:16px 16px;max-width:640px;margin:0 auto;position:relative;z-index:1;">
-  <div style="background:linear-gradient(135deg,rgba(123,94,167,0.06),rgba(212,175,55,0.04));border:1px solid rgba(123,94,167,0.22);border-radius:16px;padding:16px 16px 14px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-      <div>
-        <div style="font-size:10px;letter-spacing:0.18em;color:rgba(123,94,167,0.85);font-weight:700;margin-bottom:3px;">RECOMMENDED PATH</div>
-        <div data-i18n="journey_title" style="font-size:15px;font-weight:700;color:var(--text);">오늘 이렇게 활용해보세요</div>
-      </div>
-      <button id="picoJourneyDismiss" aria-label="숨기기" style="background:transparent;border:0;color:var(--muted);font-size:16px;cursor:pointer;padding:4px 6px;line-height:1;">×</button>
-    </div>
-    <div id="picoJourneySteps" style="display:flex;flex-direction:column;gap:8px;"></div>
-  </div>
-</section>
-<script>
-(function(){
-  // 디버그: ?resetjourney=1 로 진입하면 추천경로 상태 초기화 후 재표시
-  try {
-    if (new URLSearchParams(location.search).get('resetjourney') === '1') {
-      ['pico_saju_viewed','pico_report_viewed','pico_consult_viewed','pico_journey_dismissed'].forEach(function(k){
-        localStorage.removeItem(k);
-      });
-    }
-  } catch(e) {}
-  function getJourneyState(){
-    return {
-      step1: !!localStorage.getItem('pico_saju_viewed'),
-      step2: !!localStorage.getItem('pico_report_viewed'),
-      step3: !!localStorage.getItem('pico_consult_viewed')
-    };
-  }
-  function renderJourney(){
-    var wrap = document.getElementById('picoJourneyWrap');
-    if(!wrap) return;
-    var hasProfile = !!localStorage.getItem('pico_profile');
-    var dismissed = localStorage.getItem('pico_journey_dismissed') === '1';
-    if(!hasProfile || dismissed){ wrap.style.display='none'; return; }
-    var s = getJourneyState();
-    if(s.step1 && s.step2 && s.step3){ wrap.style.display='none'; return; }
-    var _jl = localStorage.getItem('pico_lang') || 'ko';
-    var steps = _jl === 'ja' ? [
-      {k:'step1', title:'四柱推命 詳細分析', desc:'日柱·格局·用神まで生まれながらの構造を確認', href:'saju.html', flag:'pico_saju_viewed'},
-      {k:'step2', title:'AI 맞춤 레포트 생성', desc:'財運·恋愛·大運などの深い解釈', href:'index.html?tab=report', flag:'pico_report_viewed'},
-      {k:'step3', title:'AI相談師に質問', desc:'四柱推命ベースの1:1リアルタイムアドバイス', href:'https://kkdmb7-blip.github.io/memox/', flag:'pico_consult_viewed', external:true}
-    ] : [
-      {k:'step1', title:'내 사주 상세 분석', desc:'일주·격국·용신까지 내 타고난 구조 보기', href:'saju.html', flag:'pico_saju_viewed'},
-      {k:'step2', title:'AI 맞춤 리포트 생성', desc:'재물·연애·대운 등 깊이 있는 해석', href:'index.html?tab=report', flag:'pico_report_viewed'},
-      {k:'step3', title:'AI 상담사에게 질문', desc:'내 사주 기반 1:1 실시간 조언', href:'https://kkdmb7-blip.github.io/memox/', flag:'pico_consult_viewed', external:true}
-    ];
-    var html = '';
-    steps.forEach(function(st, i){
-      var done = s[st.k];
-      var num = i+1;
-      html += '<a href="'+st.href+'"'+(st.external?' target="_blank" rel="noopener"':'')+' onclick="try{localStorage.setItem(\''+st.flag+'\',\'1\');}catch(e){}"'
-        +' style="display:flex;align-items:center;gap:10px;background:'+(done?'rgba(123,94,167,0.06)':'rgba(255,255,255,0.55)')+';border:1px solid '+(done?'rgba(123,94,167,0.25)':'var(--border)')+';border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--text);">'
-        +'<div style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:'+(done?'linear-gradient(135deg,#7b5ea7,#a07fd4)':'var(--surface2)')+';color:'+(done?'#fff':'var(--muted)')+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">'+(done?'✓':num)+'</div>'
-        +'<div style="flex:1;min-width:0;">'
-          +'<div style="font-size:13px;font-weight:700;color:var(--text);line-height:1.35;'+(done?'text-decoration:line-through;opacity:0.65;':'')+'">'+st.title+'</div>'
-          +'<div style="font-size:11px;color:var(--muted);line-height:1.4;margin-top:1px;">'+st.desc+'</div>'
-        +'</div>'
-        +'<div style="flex-shrink:0;color:var(--muted);font-size:14px;">›</div>'
-        +'</a>';
-    });
-    document.getElementById('picoJourneySteps').innerHTML = html;
-    wrap.style.display = 'block';
-  }
-  window._picoRenderJourney = renderJourney;
-  document.addEventListener('DOMContentLoaded', function(){
-    renderJourney();
-    var d = document.getElementById('picoJourneyDismiss');
-    if(d) d.addEventListener('click', function(){ try{localStorage.setItem('pico_journey_dismissed','1');}catch(e){} var w=document.getElementById('picoJourneyWrap'); if(w)w.style.display='none'; });
-  });
-})();
-</script>
-
-
-<div class="section-divider"></div>
-
-<style>
-@keyframes lifeShimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(200%); }
-}
-@keyframes lifeGlow {
-  0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 0.9; transform: scale(1.04); }
-}
-@keyframes lifeStar {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 0.85; }
-}
-@keyframes lifeFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
-}
-.life-hero-wrap { padding: 16px 16px 16px; max-width: 640px; margin: 0 auto; }
-.life-hero {
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 25% 0%, rgba(212,175,55,0.13) 0%, transparent 60%),
-    linear-gradient(160deg, #fdf8ef 0%, #f8f0df 45%, #f2e8d4 100%);
-  border: 1px solid rgba(154,122,38,0.38);
-  border-radius: 22px;
-  padding: 22px 22px 20px;
-  box-shadow:
-    0 4px 18px rgba(60,40,20,0.09),
-    inset 0 1px 0 rgba(255,245,200,0.60);
-  color: #1a120a;
-}
-.life-hero-glow {
-  position: absolute;
-  top: -70px; right: -60px;
-  width: 230px; height: 230px;
-  background: radial-gradient(circle, rgba(212,175,55,0.18) 0%, rgba(212,175,55,0) 60%);
-  animation: lifeGlow 4.5s ease-in-out infinite;
-  pointer-events: none;
-}
-.life-hero-glow2 {
-  position: absolute;
-  bottom: -80px; left: -60px;
-  width: 210px; height: 210px;
-  background: radial-gradient(circle, rgba(180,140,60,0.10) 0%, rgba(180,140,60,0) 65%);
-  animation: lifeGlow 5.5s ease-in-out infinite 1s;
-  pointer-events: none;
-}
-.life-hero-shimmer {
-  position: absolute;
-  top: 0; left: 0;
-  width: 50%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,240,180,0.18), transparent);
-  animation: lifeShimmer 4s ease-in-out infinite;
-  pointer-events: none;
-}
-.life-hero-star {
-  position: absolute;
-  color: rgba(154,122,38,0.45);
-  animation: lifeStar 2.4s ease-in-out infinite;
-  pointer-events: none;
-  font-size: 10px;
-}
-.life-hero-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 3px;
-  color: #8a6a15;
-  margin-bottom: 8px;
-  position: relative;
-  z-index: 1;
-}
-.life-hero-who {
-  font-size: 13px;
-  color: rgba(26,18,10,0.68);
-  margin-bottom: 10px;
-  position: relative;
-  z-index: 1;
-  font-weight: 500;
-  font-family: 'Gowun Batang','Noto Serif KR',serif;
-}
-.life-hero-num {
-  font-family: 'Noto Serif KR','Georgia',serif;
-  font-size: 48px;
-  font-weight: 900;
-  line-height: 1;
-  background: linear-gradient(135deg,#9a7a1a 0%,#c49a20 45%,#6a4f0c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 6px rgba(154,122,38,0.22));
-  letter-spacing: -1px;
-  position: relative;
-  z-index: 1;
-  animation: lifeFloat 4s ease-in-out infinite;
-}
-.life-hero-unit {
-  font-size: 16px;
-  font-weight: 700;
-  color: #8a6a15;
-  margin-left: 4px;
-  vertical-align: baseline;
-}
-.life-hero-msg {
-  font-size: 14px;
-  color: rgba(26,18,10,0.82);
-  margin-top: 10px;
-  line-height: 1.5;
-  font-weight: 600;
-  font-family: 'Gowun Batang','Noto Serif KR',serif;
-  position: relative;
-  z-index: 1;
-}
-.life-hero-stats {
-  display: flex;
-  gap: 8px;
-  margin-top: 14px;
-  position: relative;
-  z-index: 1;
-}
-.life-hero-stat {
-  flex: 1;
-  background: rgba(212,175,55,0.08);
-  border: 1px solid rgba(154,122,38,0.20);
-  border-radius: 10px;
-  padding: 7px 6px;
-  text-align: center;
-}
-.life-hero-stat-v {
-  font-size: 13px;
-  font-weight: 800;
-  color: #7a5e1c;
-  line-height: 1.2;
-}
-.life-hero-stat-l {
-  font-size: 9px;
-  letter-spacing: 1px;
-  color: rgba(106,79,12,0.58);
-  margin-top: 2px;
-  font-weight: 600;
-}
-.life-hero-sec {
-  margin-top: 10px;
-  font-size: 11px;
-  color: rgba(106,79,12,0.65);
-  letter-spacing: 0.5px;
-  position: relative;
-  z-index: 1;
-  font-variant-numeric: tabular-nums;
-}
-.life-hero-sec b {
-  color: #8a6a15;
-  font-weight: 800;
-}
-</style>
-<div id="lifeDaysWrap" class="life-hero-wrap" style="display:none;">
-  <div class="life-hero">
-    <div class="life-hero-glow"></div>
-    <div class="life-hero-glow2"></div>
-    <div class="life-hero-shimmer"></div>
-    <span class="life-hero-star" style="top:14px;left:48%;">✦</span>
-    <span class="life-hero-star" style="top:32px;left:28%;animation-delay:0.6s;">·</span>
-    <span class="life-hero-star" style="top:56px;right:22%;animation-delay:1.2s;">✦</span>
-    <span class="life-hero-star" style="bottom:40px;right:14%;animation-delay:1.8s;">·</span>
-    <span class="life-hero-star" style="bottom:22px;left:18%;animation-delay:0.9s;">✦</span>
-    <div class="life-hero-label"><span>✦</span> LIFE DAYS <span>✦</span></div>
-    <div class="life-hero-who" id="lifeHeroWho"></div>
-    <div>
-      <span class="life-hero-num" id="lifeHeroNum">0</span><span class="life-hero-unit">일</span>
-    </div>
-    <div class="life-hero-msg" id="lifeHeroMsg"></div>
-    <div class="life-hero-stats">
-      <div class="life-hero-stat">
-        <div class="life-hero-stat-v" id="lifeHeroY">0</div>
-        <div class="life-hero-stat-l">YEARS</div>
-      </div>
-      <div class="life-hero-stat">
-        <div class="life-hero-stat-v" id="lifeHeroW">0</div>
-        <div class="life-hero-stat-l">WEEKS</div>
-      </div>
-      <div class="life-hero-stat">
-        <div class="life-hero-stat-v" id="lifeHeroH">0</div>
-        <div class="life-hero-stat-l">HOURS</div>
-      </div>
-      <div class="life-hero-stat">
-        <div class="life-hero-stat-v" id="lifeHeroMoon">0</div>
-        <div class="life-hero-stat-l">MOONS</div>
-      </div>
-    </div>
-    <div class="life-hero-sec">살아있는 매 순간 · <b id="lifeHeroSec">0</b> 초째</div>
-    <button onclick="shareLifeDays()" style="position:absolute;bottom:16px;right:16px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:6px 13px;background:rgba(254,229,0,0.30);border:1px solid rgba(254,229,0,0.55);border-radius:20px;color:#6b4c00;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:0.03em;font-family:inherit;"><i class="pi pi-send"></i> 공유</button>
-  </div>
-</div>
-<script>(function(){
-  try {
-    var raw = localStorage.getItem('pico_profile');
-    if (!raw) return;
-    var p = JSON.parse(raw);
-    if (!p || !p.year || !p.month || !p.day) return;
-    var hh = Number(p.hour || 0);
-    var bd = new Date(Number(p.year), Number(p.month)-1, Number(p.day), hh, 0, 0);
-    if (isNaN(bd.getTime())) return;
-    var now = new Date();
-    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    var bday0 = new Date(bd.getFullYear(), bd.getMonth(), bd.getDate());
-    var d = Math.floor((today - bday0) / 86400000);
-    if (d < 0) return;
-
-    var who = p.name ? (p.name + '님') : '당신';
-    var msg;
-    if (d === 0)       msg = '오늘 세상에 나왔어요 🐣';
-    else if (d === 100) msg = '100일 축하해요 🌸';
-    else if (d === 365) msg = '1년이 되었어요 💖';
-    else if (d === 1000) msg = '천 일의 이정표 ✦';
-    else if (d === 10000) msg = '만일의 하루 🎉';
-    else if (d > 0 && d % 1000 === 0) msg = d.toLocaleString() + '일째 — 의미 있는 하루';
-    else if (d > 0 && d % 365 === 0)  msg = (d/365) + '주년 되는 날 🌿';
-    else {
-      var yrs = (d / 365.25).toFixed(1);
-      msg = '지금까지 약 ' + yrs + '년의 시간이 쌓였어요';
-    }
-
-    document.getElementById('lifeHeroWho').textContent = who + '이 세상에 나온 지';
-    document.getElementById('lifeHeroMsg').textContent = msg;
-
-    // 카운트업 애니메이션
-    var numEl = document.getElementById('lifeHeroNum');
-    var start = performance.now();
-    var dur = 1400;
-    function tick(t) {
-      var k = Math.min(1, (t - start) / dur);
-      var e = 1 - Math.pow(1 - k, 3);
-      numEl.textContent = Math.floor(d * e).toLocaleString();
-      if (k < 1) requestAnimationFrame(tick);
-      else numEl.textContent = d.toLocaleString();
-    }
-    requestAnimationFrame(tick);
-
-    // 보조 통계
-    var yearsF = (d / 365.25);
-    document.getElementById('lifeHeroY').textContent = yearsF.toFixed(1);
-    document.getElementById('lifeHeroW').textContent = Math.floor(d / 7).toLocaleString();
-    document.getElementById('lifeHeroH').textContent = Math.floor(((Date.now() - bd.getTime()) / 3600000)).toLocaleString();
-    document.getElementById('lifeHeroMoon').textContent = Math.floor(d / 29.53).toLocaleString();
-
-    // 라이브 초 카운터
-    var secEl = document.getElementById('lifeHeroSec');
-    function updateSec() {
-      var sec = Math.floor((Date.now() - bd.getTime()) / 1000);
-      secEl.textContent = sec.toLocaleString();
-    }
-    updateSec();
-    setInterval(updateSec, 1000);
-
-    document.getElementById('lifeDaysWrap').style.display = 'block';
-  } catch(e) {}
-})();
-function _drawLifeDaysCard(cb) {
-  var who   = (document.getElementById('lifeHeroWho').textContent || '').replace('이 세상에 나온 지','').trim();
-  var days  = document.getElementById('lifeHeroNum').textContent || '0';
-  var msg   = document.getElementById('lifeHeroMsg').textContent || '';
-  var years = document.getElementById('lifeHeroY').textContent || '0';
-  var weeks = document.getElementById('lifeHeroW').textContent || '0';
-  var hours = document.getElementById('lifeHeroH').textContent || '0';
-  var moons = document.getElementById('lifeHeroMoon').textContent || '0';
-  var secs  = document.getElementById('lifeHeroSec').textContent || '0';
-
-  document.fonts.ready.then(function() {
-    var W = 1080, H = 1350, PAD = 80;
-    var cv = document.createElement('canvas');
-    cv.width = W; cv.height = H;
-    var ctx = cv.getContext('2d');
-    if (!ctx.roundRect) { ctx.roundRect = function(x,y,w,h,r){ this.rect(x,y,w,h); }; }
-    var cx = W / 2;
-
-    // ── 배경 ──
-    var bg = ctx.createLinearGradient(W*0.3, 0, 0, H);
-    bg.addColorStop(0, '#fdf8ef'); bg.addColorStop(0.5, '#f8f0df'); bg.addColorStop(1, '#eee0c6');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    var gl = ctx.createRadialGradient(W*0.22, H*0.08, 0, W*0.22, H*0.08, W*0.65);
-    gl.addColorStop(0, 'rgba(212,175,55,0.13)'); gl.addColorStop(1, 'rgba(212,175,55,0)');
-    ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
-
-    // ── 상단 레이블 ──
-    var y = 150;
-    ctx.textAlign = 'center';
-    ctx.font = '700 30px "Noto Sans KR", sans-serif';
-    ctx.fillStyle = 'rgba(138,106,21,0.60)';
-    ctx.fillText('✦   LIFE  DAYS   ✦', cx, y);
-
-    // ── 이름 ──
-    y += 90;
-    ctx.font = '400 46px "Noto Serif KR", serif';
-    ctx.fillStyle = 'rgba(26,18,10,0.68)';
-    ctx.fillText(who + '이 세상에 나온 지', cx, y);
-
-    // ── 큰 숫자 + 일 단위 (함께 중앙 정렬) ──
-    y += 50;
-    ctx.font = '900 168px "Noto Serif KR", serif';
-    var numW = ctx.measureText(days).width;
-    ctx.font = '700 64px "Noto Serif KR", serif';
-    var unitW = ctx.measureText('일').width;
-    var totalW = numW + 16 + unitW;
-    var numX = cx - totalW / 2;
-    var numGrad = ctx.createLinearGradient(numX, 0, numX + numW, 0);
-    numGrad.addColorStop(0, '#9a7a1a'); numGrad.addColorStop(0.5, '#c49a20'); numGrad.addColorStop(1, '#6a4f0c');
-    ctx.font = '900 168px "Noto Serif KR", serif';
-    ctx.fillStyle = numGrad;
-    ctx.textAlign = 'left';
-    ctx.fillText(days, numX, y + 140);
-    ctx.font = '700 64px "Noto Serif KR", serif';
-    ctx.fillStyle = '#8a6a15';
-    ctx.fillText('일', numX + numW + 16, y + 120);
-    y += 180;
-
-    // ── 메시지 ──
-    y += 24;
-    ctx.textAlign = 'center';
-    ctx.font = '600 46px "Noto Serif KR", serif';
-    ctx.fillStyle = 'rgba(26,18,10,0.78)';
-    ctx.fillText(msg, cx, y);
-
-    // ── 구분선 ──
-    y += 80;
-    var lg = ctx.createLinearGradient(PAD, 0, W - PAD, 0);
-    lg.addColorStop(0,'rgba(154,122,38,0)'); lg.addColorStop(0.5,'rgba(154,122,38,0.32)'); lg.addColorStop(1,'rgba(154,122,38,0)');
-    ctx.beginPath(); ctx.strokeStyle = lg; ctx.lineWidth = 2;
-    ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
-
-    // ── 스탯 2×2 ──
-    y += 60;
-    var stats = [['YEARS',years],['WEEKS',weeks],['HOURS',hours],['MOONS',moons]];
-    var sW = (W - PAD*2 - 20) / 2, sH = 136, sGap = 20;
-    [[0,1],[2,3]].forEach(function(row, ri) {
-      row.forEach(function(idx, ci) {
-        var sx = PAD + ci*(sW+sGap), sy = y + ri*(sH+sGap);
-        ctx.fillStyle = 'rgba(212,175,55,0.07)';
-        ctx.beginPath(); ctx.roundRect(sx, sy, sW, sH, 18); ctx.fill();
-        ctx.strokeStyle = 'rgba(154,122,38,0.18)'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(sx, sy, sW, sH, 18); ctx.stroke();
-        ctx.textAlign = 'center';
-        ctx.font = '800 54px "Noto Sans KR", sans-serif';
-        ctx.fillStyle = '#7a5e1c';
-        ctx.fillText(stats[idx][1], sx + sW/2, sy + 70);
-        ctx.font = '600 24px "Noto Sans KR", sans-serif';
-        ctx.fillStyle = 'rgba(106,79,12,0.52)';
-        ctx.fillText(stats[idx][0], sx + sW/2, sy + 108);
-      });
-    });
-    y += 2*sH + sGap + 64;
-
-    // ── 초 카운터 ──
-    ctx.textAlign = 'center';
-    ctx.font = '400 34px "Noto Sans KR", sans-serif';
-    ctx.fillStyle = 'rgba(106,79,12,0.58)';
-    ctx.fillText('살아있는 매 순간  ·  ' + secs + ' 초째', cx, y);
-
-    // ── 하단 브랜딩 ──
-    ctx.textAlign = 'center';
-    ctx.font = '400 28px "Cinzel", "Noto Serif KR", serif';
-    ctx.fillStyle = 'rgba(138,106,21,0.38)';
-    ctx.fillText('FORTUNA  ·  picolab.kr', cx, H - 70);
-
-    if (cb) cb(cv);
-  });
-}
-
-window.shareLifeDays = function() {
-  var who   = (document.getElementById('lifeHeroWho').textContent || '').replace('이 세상에 나온 지','').trim();
-  var days  = document.getElementById('lifeHeroNum').textContent || '0';
-  var msg   = document.getElementById('lifeHeroMsg').textContent || '';
-  var pageUrl = 'https://picolab.kr';
-  var text = '✦ LIFE DAYS ✦\n\n' + who + '이 세상에 나온 지 ' + days + '일\n' + msg + '\n\n' + pageUrl;
-
-  _drawLifeDaysCard(function(cv) {
-    if (!cv) {
-      if (navigator.share) navigator.share({ title: '내 인생 시간 기록 · FORTUNA', text: text }).catch(function(){});
-      return;
-    }
-    cv.toBlob(function(blob) {
-      var file = new File([blob], 'fortuna_lifedays.png', { type: 'image/png' });
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], text: text }).catch(function(){});
-      } else if (navigator.share) {
-        navigator.share({ title: '내 인생 시간 기록', text: text, url: pageUrl }).catch(function(){});
-      } else {
-        var a = document.createElement('a');
-        a.href = cv.toDataURL('image/png');
-        a.download = 'fortuna_lifedays.png';
-        a.click();
-        _showToast('이미지가 저장됐어요!');
-      }
-    }, 'image/png');
-  });
-};</script>
-<!-- 오늘의 행운 뽑기 + 도미넌트 행성 -->
-<div style="padding:16px 16px;display:flex;gap:10px;">
-  <div onclick="window.location.href='game-luck.html'" style="flex:1;min-width:0;background:linear-gradient(135deg,#fdf4f1 0%,#f9e8e0 100%);border:1px solid var(--border-soft);border-radius:16px;padding:14px 14px;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;box-shadow:var(--shadow-soft);" onmouseover="this.style.borderColor='rgba(140,74,48,0.5)';this.style.transform='translateY(-1px)'" onmouseout="this.style.borderColor='var(--border-soft)';this.style.transform=''">
-    <div>
-      <div style="font-size:12px;font-weight:700;color:#8c4a30;margin-bottom:4px;"><i class="pi pi-sparkle"></i> 오늘의 행운</div>
-      <div style="font-size:11px;color:var(--muted);line-height:1.4;">오행 구슬로 오늘 운 뽑기</div>
-    </div>
-    <div style="font-size:11px;color:#8c4a30;font-weight:600;margin-top:8px;">뽑기 →</div>
-  </div>
-  <div onclick="window.location.href='dominant.html'" style="flex:1;min-width:0;background:linear-gradient(135deg,rgba(180,140,255,0.12),rgba(140,100,220,0.07));border:1px solid rgba(180,140,255,0.3);border-radius:16px;padding:14px 14px;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;justify-content:space-between;" onmouseover="this.style.borderColor='rgba(180,140,255,0.65)';this.style.transform='translateY(-1px)'" onmouseout="this.style.borderColor='rgba(180,140,255,0.3)';this.style.transform=''">
-    <div>
-      <div style="font-size:12px;font-weight:700;color:#9b6fe0;margin-bottom:4px;">♅ 도미넌트 행성</div>
-      <div style="font-size:11px;color:var(--muted);line-height:1.4;">나를 움직이는 핵심 행성</div>
-    </div>
-    <div style="font-size:11px;color:#9b6fe0;font-weight:600;margin-top:8px;">무료 확인 →</div>
-  </div>
-</div>
-<!-- 오늘의 명언 카드 -->
-<div id="picoQuoteCardWrap" style="padding:16px 16px;display:none;"></div>
-<!-- 사주일기 CTA -->
-<div id="diaryCtaWrap" style="padding:16px 16px;display:none;">
-  <div id="diaryCta" onclick="window.location.href='diary.html'" style="background:linear-gradient(135deg,rgba(212,175,55,0.09),rgba(123,94,167,0.09));border:1px solid rgba(212,175,55,0.28);border-radius:16px;padding:16px 18px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;" onmouseover="this.style.borderColor='rgba(212,175,55,0.55)';this.style.transform='translateY(-1px)'" onmouseout="this.style.borderColor='rgba(212,175,55,0.28)';this.style.transform=''">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <div style="font-size:10px;font-weight:700;color:var(--gold);letter-spacing:0.8px;opacity:0.75;">사주일기</div>
-        <div id="diaryCtaBadge" style="display:none;background:rgba(212,175,55,0.15);border:1px solid rgba(212,175,55,0.3);border-radius:20px;padding:1px 8px;font-size:10px;color:var(--gold);">오늘 완료 ✓</div>
-      </div>
-      <div style="font-size:26px;line-height:1;" id="diaryCtaEmoji"><i class="pi pi-book"></i></div>
-    </div>
-    <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px;line-height:1.3;" id="diaryCtaTitle">오늘 하루 어땠어? <i class="pi pi-pencil"></i>️</div>
-    <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px;" id="diaryCtaSub">일진 기운과 하루를 기록하면 AI가 오늘을 해석해줘</div>
-    <div style="display:flex;align-items:center;justify-content:space-between;">
-      <div style="background:rgba(123,94,167,0.15);border:1px solid rgba(123,94,167,0.3);border-radius:8px;padding:4px 10px;font-size:12px;color:#6a4aa0;" id="diaryCtaIlganText">오늘의 일진…</div>
-      <div style="font-size:11px;color:var(--gold);font-weight:600;">기록하러 가기 ›</div>
-    </div>
-  </div>
-</div>
-
-<div class="section-divider"></div>
-
-<div style="padding:16px 16px;">
-  <div class="memox-banner" onclick="window.location.href='https://kkdmb7-blip.github.io/memox/'" >
-    <div class="memox-banner-left">
-      <div class="memox-banner-title"><i class="pi pi-sparkle"></i> AI 사주 상담</div>
-      <div data-i18n="memox_desc" class="memox-banner-desc">사주+베딕+기문+자미두수 융합 실시간 채팅</div>
-    </div>
-    <div data-i18n="memox_btn" class="memox-banner-btn">상담 시작 →</div>
-  </div>
-</div>
-<div style="text-align:center;padding:0 16px 14px;">
-  <span id="visitCountChip" style="display:inline-flex;align-items:center;gap:5px;background:rgba(212,175,55,0.10);border:1px solid rgba(212,175,55,0.22);border-radius:20px;padding:4px 14px;font-size:11px;color:var(--muted);opacity:0;transition:opacity 0.4s;">
-    <span style="color:var(--gold);font-size:10px;">✦</span>
-    <span id="visitCountText"></span>
-  </span>
-</div>
-
+<!-- 오늘 — 오늘의 결 · 이번 주 기문 · 오늘의 메시지를 옆으로 넘겨 본다 (2026-12-08) -->
+<div class="home-sec-h"><b>오늘</b><span id="todaySwipeHint">옆으로 넘겨 보세요 ›</span></div>
+<div class="today-swipe" id="todaySwipe">
 <!-- 오늘 일진 hook — 비로그인 첫인상 + 로그인 사용자 일일 무드 가이드 -->
 <div id="todayGanjiHook" style="display:none;padding:0 16px 16px;max-width:640px;margin:0 auto;">
   <div style="background:linear-gradient(135deg,rgba(154,122,38,0.07),rgba(212,175,55,0.04));border:1px solid rgba(154,122,38,0.22);border-radius:18px;padding:16px 18px;">
@@ -2038,7 +1449,6 @@ window.shareLifeDays = function() {
   </div>
 </div>
 
-
 <!-- QIMEN WEEKLY -->
 <section style="display:none;padding:16px 16px;max-width:640px;margin:0 auto;position:relative;z-index:1;" id="qimenWeeklyWrap">
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;">
@@ -2054,40 +1464,36 @@ window.shareLifeDays = function() {
     <div style="padding:0 0 13px;text-align:center;font-size:10px;color:rgba(107,107,133,0.38);">탭하면 상세 · 기문둔갑 페이지에서 전체 포국 확인</div>
   </div>
 </section>
-
-<!-- NAME SCORE ENTRY -->
-<section style="padding:16px 16px;max-width:640px;margin:0 auto;position:relative;z-index:1;" id="nameScoreWrap">
-  <a href="/name-score.html" style="display:block;text-decoration:none;color:inherit;">
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px 20px;transition:all 0.2s;"
-      onmouseover="this.style.borderColor='rgba(212,175,55,0.5)';this.style.transform='translateY(-1px)'"
-      onmouseout="this.style.borderColor='var(--border)';this.style.transform=''">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-        <div>
-          <div data-i18n="name_label" style="font-size:10px;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">이름 수리 · 작명</div>
-          <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:4px;line-height:1.3;"><span data-i18n="name_title_prefix">내 이름은 </span><span style="color:var(--gold);"><span data-i18n="name_title_score">몇 점</span></span><span data-i18n="name_title_suffix">일까?</span></div>
-          <div data-i18n="name_sub" style="font-size:12px;color:var(--muted);line-height:1.5;">81수리 4격 · 음오행 · 용신 궁합 · 아이 작명</div>
-        </div>
-        <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-          <div data-i18n="name_free" style="font-size:10px;color:#3a8f4d;font-weight:700;background:rgba(58,143,77,0.1);border:1px solid rgba(58,143,77,0.3);border-radius:12px;padding:3px 10px;">진단 무료</div>
-          <div style="font-size:13px;color:var(--muted);">›</div>
-        </div>
-      </div>
+<!-- 오늘의 명언 카드 -->
+<div id="picoQuoteCardWrap" style="padding:16px 16px;display:none;"></div>
+</div>
+<script>(function(){
+  // 보이는 카드가 하나뿐이면 꽉 채우고 '넘겨 보세요'를 숨긴다 — 카드는 각자 늦게 뜨므로 몇 번 다시 본다
+  function fit(){
+    var w=document.getElementById('todaySwipe'); if(!w) return;
+    var n=0; for(var i=0;i<w.children.length;i++){ if(getComputedStyle(w.children[i]).display!=='none') n++; }
+    w.classList.toggle('one', n<=1);
+    if (!w._touched) w.scrollLeft = 0;   // 카드가 늦게 뜨면서 처음 카드가 왼쪽으로 밀리는 것 — 손님이 넘기기 전까지는 맨 앞
+    var h=document.getElementById('todaySwipeHint'); if(h) h.style.visibility = n>1 ? '' : 'hidden';
+    var hd=w.previousElementSibling; if(hd) hd.style.display = n ? '' : 'none';
+  }
+  var w0=document.getElementById('todaySwipe'); if(w0) ['touchstart','pointerdown','wheel'].forEach(function(ev){ w0.addEventListener(ev, function(){ w0._touched=true; }, {passive:true}); });
+  fit(); [800,2000,4000,8000].forEach(function(t){ setTimeout(fit,t); });
+  document.addEventListener('click', function(){ setTimeout(fit,50); });
+})();</script>
+<div style="padding:16px 16px;">
+  <div class="memox-banner" onclick="window.location.href='https://kkdmb7-blip.github.io/memox/'" >
+    <div class="memox-banner-left">
+      <div class="memox-banner-title"><i class="pi pi-sparkle"></i> AI 사주 상담</div>
+      <div data-i18n="memox_desc" class="memox-banner-desc">사주+베딕+기문+자미두수 융합 실시간 채팅</div>
     </div>
-  </a>
-</section>
-
-<!-- name-score 스크립트 이동됨 (name-score.html 전용) -->
-<script>window.nsCalc=function(){window.location.href='/name-score.html';};
-</script>
-
-<div class="section-divider"></div>
-
-<!-- WHY PICOLAB -->
+    <div data-i18n="memox_btn" class="memox-banner-btn">상담 시작 →</div>
+  </div>
+</div>
+<!-- 분석 바로가기 (2026-12-08 간소화: 궁합 세 칸 → 한 칸) -->
 <section class="section-why">
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 16px 16px;">
-    <div data-i18n="why_sys_label" style="font-size:11px;font-weight:600;letter-spacing:1.5px;color:var(--muted);text-align:center;margin-bottom:8px;text-transform:uppercase;">PICO Lab의 6중 교차검증 시스템</div>
-    <h2 style="font-family:'Noto Serif KR',serif;font-size:clamp(16px,3.2vw,22px);font-weight:700;text-align:center;margin-bottom:6px;line-height:1.5;"><span data-i18n-html="why_sys_title">5,000년 인류의 지혜를<br><span style="color:var(--gold);">AI가 함께 살펴봐요</span></span></h2>
-    <div data-i18n="why_sys_sub" style="font-size:11.5px;color:var(--muted);text-align:center;margin-bottom:16px;line-height:1.6;opacity:0.85;">결정은 천천히 · 안 따라도 괜찮아요 · 마음의 결을 알아두는 도구로</div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px 16px 16px;">
+    <div style="font-family:'Noto Serif KR',serif;font-size:16px;font-weight:700;color:var(--text);margin:0 2px 12px;">분석 바로가기</div>
     <div class="why-grid">
       <div class="why-card" onclick="openSajuModal()" style="cursor:pointer;">
         <h3 data-i18n="why_saju_title">사주 (四柱)</h3>
@@ -2119,32 +1525,35 @@ window.shareLifeDays = function() {
         <p data-i18n="why_tarot_desc">당신의 직관 신호</p>
         <div data-i18n="why_tarot_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#6a4aa0;background:rgba(106,74,160,0.1);border:1px solid rgba(106,74,160,0.35);border-radius:8px;padding:4px 10px;">카드 뽑기</div>
       </div>
-      <div class="why-card why-card-full" onclick="openGunghapModal()" style="cursor:pointer;">
+      <div class="why-card why-card-full" style="cursor:default;flex-direction:column;align-items:stretch;gap:10px;">
         <div class="why-card-body">
-          <h3 data-i18n="why_gunghap_title">궁합 · 사주 기반</h3>
-          <p data-i18n-html="why_gunghap_desc">천간합·일지·오행·계절 조화를 <b>규칙 기반 즉시 점수화</b> + AI 심층 분석 (80 Orb)</p>
+          <h3>궁합</h3>
+          <p>두 사람의 흐름이 얼마나 잘 맞는지 살펴봐요</p>
         </div>
-        <div data-i18n="why_gunghap_btn" class="why-card-link" style="background:rgba(184,82,110,0.14);border:1px solid rgba(184,82,110,0.35);border-radius:8px;padding:6px 12px;">궁합 보기</div>
-      </div>
-      <div class="why-card why-card-full" onclick="location.href='/gunghap2.html'" style="cursor:pointer;border-color:rgba(138,106,21,0.45);background:linear-gradient(135deg,var(--surface),rgba(138,106,21,0.06));">
-        <div class="why-card-body">
-          <h3 data-i18n="why_gunghap2_title" style="color:#7a5800;">궁합 2.0 NEW</h3>
-          <p data-i18n-html="why_gunghap2_desc">두 사람 모두 직접 입력 · <b>사주·서양점성·베딕 3엔진</b> AI 종합 분석 (기본 무료 / 심층 300 Orb)</p>
+        <div style="display:flex;gap:6px;">
+          <button class="gh-chip" onclick="openGunghapModal()">사주 궁합</button>
+          <button class="gh-chip" onclick="location.href='/gunghap2.html'">3엔진 궁합</button>
+          <button class="gh-chip" onclick="location.href='/vedic-match.html'">베딕 궁합</button>
         </div>
-        <div data-i18n="why_gunghap2_btn" class="why-card-link" style="color:#7a5800;background:rgba(138,106,21,0.14);border:1.5px solid rgba(138,106,21,0.55);border-radius:8px;padding:6px 12px;">3엔진 분석</div>
-      </div>
-      <div class="why-card why-card-full" onclick="location.href='/vedic-match.html'" style="cursor:pointer;border-color:rgba(140,90,210,0.45);background:linear-gradient(135deg,var(--surface),rgba(140,90,210,0.06));">
-        <div class="why-card-body">
-          <h3 data-i18n-html="why_vedic_match_title" style="color:#4a3280;"><i class="pi pi-sparkle"></i> 베딕 궁합 NEW</h3>
-          <p data-i18n-html="why_vedic_match_desc">인도 전통 <b>36굿 쿤달리 밀란</b> · 8쿠타 × 4.5점 정밀 점수 + 낙샤트라·도샤 체크 (심층 300 Orb)</p>
-        </div>
-        <div data-i18n="why_vedic_match_btn" class="why-card-link" style="color:#4a3280;background:rgba(140,90,210,0.14);border:1.5px solid rgba(140,90,210,0.55);border-radius:8px;padding:6px 12px;">쿤달리 밀란</div>
       </div>
     </div>
-    <p data-i18n-html="why_tagline" class="why-tagline">6가지가 같은 방향을 가리킬 때,<br>그 결을 한 번 들여다볼 만합니다.</p>
   </div>
 </section>
-
+<!-- 재미로 보기 (2026-12-08: MBTI·이름·도미넌트·행운·일기를 한 줄로) -->
+<section style="padding:0 0 24px;">
+  <div class="home-sec-h"><b>재미로 보기</b><span>옆으로 넘겨 보세요 ›</span></div>
+  <div class="fun-row">
+    <a class="fun-card" href="mbti-saju.html"><div class="fun-ic">象</div><div class="fun-t">사주 MBTI</div><div class="fun-d">나의 16유형 상징</div></a>
+    <a class="fun-card" href="/name-score.html"><div class="fun-ic"><i class="pi pi-pencil"></i></div><div class="fun-t">이름 점수</div><div class="fun-d">내 이름은 몇 점일까</div></a>
+    <a class="fun-card" href="dominant.html"><div class="fun-ic">♅</div><div class="fun-t">도미넌트 행성</div><div class="fun-d">나를 움직이는 행성</div></a>
+    <a class="fun-card" href="game-luck.html"><div class="fun-ic"><i class="pi pi-sparkle"></i></div><div class="fun-t">오늘의 행운</div><div class="fun-d">오행 구슬 뽑기</div></a>
+    <a class="fun-card" href="diary.html" id="funDiary" style="display:none;"><div class="fun-ic"><i class="pi pi-book"></i></div><div class="fun-t">사주일기</div><div class="fun-d">오늘 하루 기록하기</div></a>
+  </div>
+</section>
+<script>try{if(localStorage.getItem('pico_user'))document.getElementById('funDiary').style.display='';}catch(e){}</script>
+<!-- name-score 스크립트 이동됨 (name-score.html 전용) -->
+<script>window.nsCalc=function(){window.location.href='/name-score.html';};
+</script>
 
 </div><!-- /tabHome -->
 
@@ -5823,7 +5232,12 @@ async function loadMiniScore() {
   var profile = null;
   try { profile = JSON.parse(localStorage.getItem('pico_profile')); } catch(e) {}
 
+  var _scoreWrap = document.getElementById('scoreSectionWrap');
   if (!profile || !profile.year) {
+    // 2026-12-08: 비로그인은 맨 위 입력칸 하나로 — 여기 두 번째 입력칸은 숨긴다 (로그인했는데 프로필 없는 분만 여기서 넣는다)
+    var _hasUserS = false; try { _hasUserS = !!localStorage.getItem('pico_user'); } catch(e) {}
+    if (!_hasUserS) { if (_scoreWrap) _scoreWrap.style.display = 'none'; return; }
+    if (_scoreWrap) _scoreWrap.style.display = '';
     var prompt = document.getElementById('scoreLoginPrompt');
     prompt.style.display = '';
     document.getElementById('scoreLoadingRow').style.display = 'none';
@@ -5865,6 +5279,7 @@ async function loadMiniScore() {
   }
 
   // 프로필 있음 → 계산
+  if (_scoreWrap) _scoreWrap.style.display = '';
   document.getElementById('scoreLoginPrompt').style.display = 'none';
   document.getElementById('scoreLoadingRow').style.display  = 'flex';
   document.getElementById('scoreMiniResult').style.display  = 'none';
