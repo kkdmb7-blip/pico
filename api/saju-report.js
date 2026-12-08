@@ -2,7 +2,7 @@
 // Vercel Serverless Function (nodejs) - 사주 리포트 생성
 
 export const config = {
-  maxDuration: 60,
+  maxDuration: 90,
 };
 
 export default async function handler(req, res) {
@@ -113,7 +113,8 @@ ${relationText}`;
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: 'claude-sonnet-5-5', // 돈 받는 리포트는 Sonnet 5.5 (2026-12-08)
+        thinking: { type: 'between_tools' }, // Sonnet 5.5 기본 '생각'을 끔 (토큰을 생각에 다 쓰지 않게)
         max_tokens: 1800,
         system: systemPrompt,
         messages: [{ role: 'user', content: userPrompt }],

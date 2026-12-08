@@ -692,6 +692,7 @@ function navBack() {
       <div class="intro-title" id="introTitle"></div>
       <div class="intro-desc" id="introDesc"></div>
     </div>
+    <div id="introTeaser" style="display:none;margin:0 0 14px;padding:14px 16px;border-radius:14px;background:rgba(212,175,55,0.08);border:1px solid rgba(154,122,38,0.25);"></div>
     <div class="intro-section-list">
       <div class="intro-section-label">포함 내용</div>
       <div id="introSections"></div>
@@ -4757,7 +4758,63 @@ function buildAccuracyLayerBlock() {
   }
 
   // 해석지침은 AI 규칙이므로 항상 전문 유지
-  return (detailSentences ? '\n【사주 정밀분석 (서버 계산 완료, 아래 문장을 그대로 활용)】' + detailSentences : '') + compressed + buildInterpretGuideBlock();
+  return (detailSentences ? '\n【사주 정밀분석 (서버 계산 완료, 아래 문장을 그대로 활용)】' + detailSentences : '') + compressed + buildLuckFactsBlock() + buildInterpretGuideBlock();
+}
+// ── 운 글자 확정표 (2026-12-08) ──
+// 점검 때 AI 가 "병화가 갑목을 생한다"(반대), "대운 신=편관"(정관) 처럼 생극 방향·십신을 틀리고,
+// 같은 리포트 안에서도 편관/정관을 오락가락했다. 계산으로 정해지는 값은 여기서 표로 못 박아
+// 모든 리포트가 같은 답을 쓰게 한다.
+function buildLuckFactsBlock() {
+  try {
+    const STEMS = '갑을병정무기경신임계', BRANCHES = '자축인묘진사오미신유술해';
+    const S_EL = ['목','목','화','화','토','토','금','금','수','수'];
+    const B_MAIN = { 자:'계', 축:'기', 인:'갑', 묘:'을', 진:'무', 사:'병', 오:'정', 미:'기', 신:'경', 유:'신', 술:'무', 해:'임' };
+    const GEN = { 목:'화', 화:'토', 토:'금', 금:'수', 수:'목' }, CTRL = { 목:'토', 토:'수', 수:'화', 화:'금', 금:'목' };
+    const dayPillar = String((_sdFull && _sdFull.summary && _sdFull.summary.pillars && _sdFull.summary.pillars.day) || _ilju || '');
+    const dm = dayPillar[0];
+    const di = STEMS.indexOf(dm);
+    if (di < 0) return '';
+    const dEl = S_EL[di], dYang = di % 2 === 0;
+    const tenGod = (stem) => {
+      const i = STEMS.indexOf(stem); if (i < 0) return '';
+      const el = S_EL[i], same = (i % 2 === 0) === dYang;
+      if (el === dEl) return same ? '비견' : '겁재';
+      if (GEN[dEl] === el) return same ? '식신' : '상관';
+      if (CTRL[dEl] === el) return same ? '편재' : '정재';
+      if (CTRL[el] === dEl) return same ? '편관' : '정관';
+      if (GEN[el] === dEl) return same ? '편인' : '정인';
+      return '';
+    };
+    const rel = (el) => {
+      if (el === dEl) return '일간 ' + dm + dEl + '과 같은 ' + el + ' — 서로 돕거나 경쟁';
+      if (GEN[dEl] === el) return '일간 ' + dm + dEl + '이 ' + el + '을 생함(' + dEl + '생' + el + ') — ' + el + '이 일간을 생하는 것 아님, 일간의 힘이 빠져나감';
+      if (CTRL[dEl] === el) return '일간 ' + dm + dEl + '이 ' + el + '을 극함(' + dEl + '극' + el + ')';
+      if (CTRL[el] === dEl) return el + '이 일간 ' + dm + dEl + '을 극함(' + el + '극' + dEl + ') — 일간을 누름';
+      if (GEN[el] === dEl) return el + '이 일간 ' + dm + dEl + '을 생함(' + el + '생' + dEl + ') — 일간을 도움';
+      return '';
+    };
+    const line = (label, pillar) => {
+      if (!pillar || pillar.length < 2) return '';
+      const st = pillar[0], br = pillar[1];
+      const si = STEMS.indexOf(st), bm = B_MAIN[br];
+      if (si < 0 || !bm) return '';
+      const bEl = S_EL[STEMS.indexOf(bm)];
+      return '- ' + label + ' ' + pillar + ': 천간 ' + st + '(' + S_EL[si] + ') = ' + tenGod(st) + ' · ' + rel(S_EL[si])
+        + ' / 지지 ' + br + '(' + bEl + ', 본기 ' + bm + ') = ' + tenGod(bm) + ' · ' + rel(bEl);
+    };
+    const nowY = new Date().getFullYear();
+    const bl = (_sdFull && _sdFull.big_luck_analysis) || [];
+    const cur = bl.find(function (d) { const r = String(d.year_range || '').split(/[–~-]/); return nowY >= parseInt(r[0]) && nowY <= parseInt(r[1]); });
+    const daeun = cur ? String(cur.pillar_kor || cur.ganjee || '').replace(/[^가-힣]/g, '').slice(0, 2) : '';
+    // 세운: 입춘(2/4) 전이면 전년 간지
+    const now = new Date();
+    const sy = (now.getMonth() === 0 || (now.getMonth() === 1 && now.getDate() < 4)) ? nowY - 1 : nowY;
+    const sewun = STEMS[((sy - 4) % 10 + 10) % 10] + BRANCHES[((sy - 4) % 12 + 12) % 12];
+    const rows = [line('현재 대운' + (cur && cur.year_range ? '(' + cur.year_range + ')' : ''), daeun), line(sy + '년 세운', sewun)].filter(Boolean);
+    if (!rows.length) return '';
+    return '\n【운 글자 확정표 — 계산값, 그대로 쓸 것. 십신 이름·생극 방향을 바꾸거나 같은 글자를 다른 십신으로 부르면 사실 오류】\n'
+      + '일간: ' + dm + '(' + dEl + ', ' + (dYang ? '양' : '음') + ')\n' + rows.join('\n') + '\n';
+  } catch (e) { return ''; }
 }
 
 // ── 공유 수신자용: "나도 해보기" 배너 ──
@@ -4921,7 +4978,7 @@ function proceedAfterProfile() {
   const _bgWithZiwei = ['daeun','year','ziwei_full','triple','career_deep','wealth_lifetime'].includes(_type);
   const _bgWithAstro  = ['love','astro_full','triple','career_deep'].includes(_type);
   loadAllData(_bgWithZiwei, _bgWithAstro)
-    .then(() => { renderCharVisual(); try { renderIntro(); } catch(e){} })
+    .then(() => { renderCharVisual(); try { renderIntro(); } catch(e){} try { renderFreeTeaser(); } catch(e){} })
     .catch(() => {});
 
   renderIntro();
@@ -4931,6 +4988,68 @@ function proceedAfterProfile() {
   if (_oc2 && _config && _config.orb) {
     _oc2.textContent = _config.orb.toLocaleString() + ' Orb 차감';
   }
+}
+
+// ── 무료 미리보기 '맞는 한 줄' (2026-12-08) ──
+// 결제 전에 이 사람 사주에서 계산으로 바로 나오는 구체적인 사실 2~3줄을 보여준다 (AI 아님, 비용 0).
+function renderFreeTeaser() {
+  try {
+    var box = document.getElementById('introTeaser');
+    if (!box || !_sdFull || !_sdFull.summary || !_sdFull.summary.pillars) return;
+    var P = _sdFull.summary.pillars;
+    var name = (_profile && _profile.name) ? escapeHtml(_profile.name) + '님' : '당신';
+    var lines = [];
+    // 1) 일주·강약·오행 쏠림
+    var pct = _sdFull.five_pct || {};
+    var KO = { wood:'목', fire:'화', earth:'토', metal:'금', water:'수', 목:'목', 화:'화', 토:'토', 금:'금', 수:'수' };
+    var ents = Object.keys(pct).map(function (k) { return [KO[k] || k, Number(pct[k]) || 0]; });
+    ents.sort(function (a, b) { return b[1] - a[1]; });
+    var top = ents[0], zero = ents.filter(function (e) { return e[1] === 0; }).map(function (e) { return e[0]; });
+    var sg = String(_singang || _sdFull.strength_level_5 || '');
+    var strong = /강/.test(sg), weak = /약/.test(sg);
+    if (top) {
+      var t1 = name + '은 <b>' + escapeHtml(String(P.day || '')) + '일주</b>' + (sg ? ' · ' + escapeHtml(sg) : '') + ', <b>' + top[0] + ' 기운이 ' + Math.round(top[1]) + '%</b>로 몰려 있어요';
+      t1 += zero.length ? ' (' + zero.join('·') + ' 0%). ' : '. ';
+      t1 += strong ? '남이 정해 준 방식보다 <b>내가 정한 방식으로 움직일 때</b> 힘이 나는 구조예요.'
+          : weak ? '혼자 버티기보다 <b>사람·환경의 도움을 받을 때</b> 일이 풀리는 구조예요.'
+          : '한쪽으로 치우치지 않아 <b>상황에 맞춰 바꾸는 힘</b>이 있는 구조예요.';
+      lines.push(t1);
+    }
+    // 2) 올해 세운과 원국 지지의 충·파·합 (계산값)
+    var BR = '자축인묘진사오미신유술해', ST = '갑을병정무기경신임계';
+    var now = new Date(), y = now.getFullYear();
+    if (now.getMonth() === 0 || (now.getMonth() === 1 && now.getDate() < 4)) y -= 1;
+    var sw = ST[((y - 4) % 10 + 10) % 10] + BR[((y - 4) % 12 + 12) % 12], swb = sw[1];
+    var CHUNG = { 자:'오', 오:'자', 축:'미', 미:'축', 인:'신', 신:'인', 묘:'유', 유:'묘', 진:'술', 술:'진', 사:'해', 해:'사' };
+    var PA = { 자:'유', 유:'자', 오:'묘', 묘:'오', 축:'진', 진:'축', 미:'술', 술:'미', 인:'해', 해:'인', 사:'신', 신:'사' };
+    var HAP = { 자:'축', 축:'자', 인:'해', 해:'인', 묘:'술', 술:'묘', 진:'유', 유:'진', 사:'신', 신:'사', 오:'미', 미:'오' };
+    var POS = [['year', '년지'], ['month', '월지'], ['day', '일지'], ['hour', '시지']];
+    var hits = [];
+    POS.forEach(function (pp) {
+      var b = String(P[pp[0]] || '')[1]; if (!b) return;
+      if (CHUNG[swb] === b) hits.push(pp[1] + ' ' + b + '와 <b>충(沖)</b>');
+      else if (PA[swb] === b) hits.push(pp[1] + ' ' + b + '와 <b>파(破)</b>');
+      else if (HAP[swb] === b) hits.push(pp[1] + ' ' + b + '와 <b>합(合)</b>');
+    });
+    var hasClash = hits.some(function (h) { return /충|파/.test(h); });
+    if (hits.length) {
+      lines.push(y + '년 ' + sw + '년은 ' + name + ' 사주의 ' + hits.join(', ') + ' 관계가 생겨요. '
+        + (hasClash ? '<b>세워 둔 계획이 한 번 틀어지거나 방향이 바뀌기 쉬운 해</b>예요.' : '<b>사람·기회가 붙기 쉬운 해</b>예요.'));
+    } else {
+      lines.push(y + '년 ' + sw + '년은 ' + name + ' 사주와 부딪히는 글자가 없어 <b>흐름이 비교적 고른 해</b>예요.');
+    }
+    // 3) 용신이 원국에 없으면
+    var ys = String((_sdFull.yongshin && _sdFull.yongshin.primary) || _yongsin || '');
+    var ysEl = (ys.match(/[목화토금수]/) || [])[0];
+    if (ysEl && zero.indexOf(ysEl) >= 0) {
+      lines.push('필요한 기운(용신) <b>' + ysEl + '</b>이 원국에 하나도 없어요. 리포트에서 <b>' + ysEl + ' 기운을 채우는 방법</b>을 구체적으로 다뤄요.');
+    }
+    if (!lines.length) return;
+    box.innerHTML = '<div style="font-size:11px;font-weight:800;color:#9a7a26;letter-spacing:.04em;margin-bottom:8px;">무료 미리보기 · 계산으로 바로 나온 내용</div>'
+      + lines.map(function (l) { return '<div style="font-size:13.5px;line-height:1.65;color:var(--text,#2a1a0a);margin-bottom:6px;">· ' + l + '</div>'; }).join('')
+      + '<div style="font-size:11px;color:var(--muted,#8a7a6a);margin-top:4px;">전체 리포트에서 이 내용이 왜 그런지, 어떻게 쓰면 되는지 풀어 드려요.</div>';
+    box.style.display = 'block';
+  } catch (e) { console.warn('[teaser]', e); }
 }
 
 // ── 아이 프로필 입력 모달 (child_career 전용) — 만세력 동일 포맷 ──
@@ -8221,7 +8340,7 @@ async function generateMonthReport() {
   let monthFrame = { month_theme:'미확인', month_ten_god:'미확인', opportunities:[], cautions:[], writing_guidelines:[] };
   try {
     const step1Ctrl = new AbortController();
-    const step1Tid = setTimeout(() => step1Ctrl.abort(), 30000);
+    const step1Tid = setTimeout(() => step1Ctrl.abort(), 60000);
     const r0 = await fetch(CHAT_API, { signal:step1Ctrl.signal, method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ user_id:_user.id, orb_override:_config.orb,
         system_prompt:`당신은 사주 월운 분석 엔진입니다. JSON만 반환. 해설 금지.
@@ -8326,7 +8445,7 @@ async function generateYongsinReport() {
   let ysFrame = { yongsin_element: ysFinal, daily_tips: [], writing_guidelines: [] };
   try {
     const step1Ctrl = new AbortController();
-    const step1Tid = setTimeout(() => step1Ctrl.abort(), 30000);
+    const step1Tid = setTimeout(() => step1Ctrl.abort(), 60000);
     const r0 = await fetch(CHAT_API, { signal: step1Ctrl.signal, method: 'POST', headers: {'Content-Type':'application/json'},
       body: JSON.stringify({ user_id: _user.id, orb_override: _config.orb,
         system_prompt: `당신은 사주 용신 분석 엔진입니다. JSON만 반환. 해설 금지.
@@ -11363,7 +11482,7 @@ async function runSingleSection(secIdx, secName, secChars, sectionPrompt, sysPro
   const apiMode = _mode || 'saju';
   const skipHalluc = !!_skipHalluc;
   const controller = new AbortController();
-  const tid = setTimeout(() => controller.abort(), 45000);
+  const tid = setTimeout(() => controller.abort(), 80000); // Sonnet 5.5 는 Haiku 보다 느려 45초→80초
   const sloadEl = document.getElementById(`sloading-${secIdx}`);
   if (sloadEl) {
     sloadEl.style.display = 'flex';

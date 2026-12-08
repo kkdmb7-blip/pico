@@ -551,7 +551,7 @@ async function callMatchSection(userId, ctx, secIdx) {
   var sec = MATCH_SECTIONS[secIdx];
   var prompt = ctx + '\n\n[작성 지시] 섹션 "' + sec.title + '"만 작성하세요. 다른 섹션 절대 쓰지 마세요.\n' + sec.desc;
   var ctrl = new AbortController();
-  var tid = setTimeout(function(){ ctrl.abort(); }, 45000);
+  var tid = setTimeout(function(){ ctrl.abort(); }, 80000);
   try {
     var res = await fetch(VEDIC_CHAT, {
       signal: ctrl.signal,
