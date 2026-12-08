@@ -18,10 +18,21 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { workerData, selectedThemes = [], mainConcern = '' } = req.body;
+    const { workerData, selectedThemes = [], mainConcern = '', userId, orb_ticket } = req.body;
 
     if (!workerData) {
       return res.status(400).json({ error: 'workerData is required' });
+    }
+
+    // 2026-12-08: Orb 를 먼저 낸 사람만 (차감 때 받은 사용권 확인·소진). 예전엔 누구나 무료로 리포트 생성 가능했음.
+    const TICKET_API = 'https://fortuna.kkdmb7.workers.dev/orb-ticket-use';
+    if (!userId || !orb_ticket) {
+      return res.status(402).json({ error: 'Orb 결제 확인이 필요해요. 페이지를 새로고침해 주세요.' });
+    }
+    const tk = await fetch(TICKET_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: String(userId), orb_ticket: String(orb_ticket) }) })
+      .then(r => r.json()).catch(() => null);
+    if (!tk || !tk.ok) {
+      return res.status(402).json({ error: 'Orb 결제 확인이 만료됐어요. 처음부터 다시 시도해 주세요.' });
     }
 
     const {
@@ -117,6 +128,9 @@ ${relationText}`;
     const data = await claudeRes.json();
     const report = data.content?.[0]?.text || '생성 실패';
 
+    if (report && String(report).trim().length > 50) {
+      await fetch('https://fortuna.kkdmb7.workers.dev/orb-ticket-use', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: String(userId), orb_ticket: String(orb_ticket), mark_ok: true }) }).catch(() => {});
+    }
     return res.status(200).json({ report });
   } catch (e) {
     return res.status(500).json({ error: e.message });

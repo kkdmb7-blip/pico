@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script src="/orb-ticket.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>나만의 사주 리포트 · FORTUNA</title>
@@ -699,8 +700,9 @@ async function deductOrb(amount) {
     var data = await resp.json().catch(function(){ return {}; });
     if (!resp.ok || !data.ok) {
       console.error('[deductOrb] 실패:', data);
-      throw new Error(data.error || ('HTTP ' + resp.status));
+      throw new Error(data.error === 'insufficient' ? 'Orb가 부족해요' : (data.error || ('HTTP ' + resp.status)));
     }
+    return data.orb_ticket || null;
   } catch(e) {
     console.error('orb 차감 실패:', e);
     throw e;
@@ -786,27 +788,40 @@ async function handleGenerate() {
     _workerData = wData;
     setProgress(50);
 
-    // Claude 호출
-    setLoading(true, 'AI 리포트 작성 중...', '1500자 심층 분석 생성 중');
-    setProgress(65);
-    var cRes = await fetch('/api/saju-report', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        workerData: wData,
-        userId: currentUser.id,
-        selectedThemes: selectedThemes,
-        mainConcern: mainConcern
-      })
-    });
-    if (!cRes.ok) throw new Error('API 오류 ' + cRes.status);
-    var cData = await cRes.json();
-    if (cData.error) throw new Error(cData.error);
-    setProgress(85);
-
-    // Orb 차감
-    setLoading(true, '완료!', 'Orb 차감 처리 중...');
-    await deductOrb(REPORT_COST);
+    // Orb 먼저 차감 (2026-12-08: 예전엔 리포트를 받은 뒤 차감 → 차감을 건너뛰면 무료였음)
+    // 차감 때 받은 사용권(orb_ticket)이 있어야 서버가 리포트를 만든다. 실패하면 사용권으로 자동 환불.
+    setLoading(true, 'Orb 확인 중...', '');
+    var orbTicket = await deductOrb(REPORT_COST);
+    try {
+      // Claude 호출
+      setLoading(true, 'AI 리포트 작성 중...', '1500자 심층 분석 생성 중');
+      setProgress(65);
+      var cRes = await fetch('/api/saju-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          workerData: wData,
+          userId: currentUser.id,
+          orb_ticket: orbTicket,
+          selectedThemes: selectedThemes,
+          mainConcern: mainConcern
+        })
+      });
+      if (!cRes.ok) throw new Error('API 오류 ' + cRes.status);
+      var cData = await cRes.json();
+      if (cData.error) throw new Error(cData.error);
+      if (!cData.report || String(cData.report).trim().length < 50) throw new Error('빈 리포트');
+    } catch (genErr) {
+      try {
+        var rf = await fetch('https://fortuna.kkdmb7.workers.dev/me/orb-refund', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: currentUser.id, orb_ticket: orbTicket, reason: '사주 리포트 생성 실패 자동 환불' })
+        });
+        var rfd = await rf.json().catch(function(){ return {}; });
+        if (rfd.ok) showToast('생성에 실패해 ' + REPORT_COST + ' Orb를 돌려드렸어요.');
+      } catch (_) {}
+      throw genErr;
+    }
     setProgress(100);
 
     setTimeout(function() {
