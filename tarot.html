@@ -156,7 +156,6 @@
   }
   .tarot-card-front { transform: rotateY(180deg); background: #fcf7ea; }
   .tarot-card-front img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .reversed-badge { font-size: 9px; color: #a33; background: rgba(180,60,60,0.10); border: 1px solid rgba(180,60,60,0.28); border-radius: 4px; padding: 1px 5px; }
 
   /* fallback card */
   .fb { display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:6px;text-align:center; }
@@ -361,8 +360,7 @@ function makeFallback(card) {
 function revealCards() {
   var labels = ['현재 상황', '핵심 원인', '앞으로의 흐름'];
   var cards = _selectedCards.map(function(s) { return s.card; });
-  var reversals = cards.map(function() { return Math.random() < 0.3; });
-  _drawnCards = cards.map(function(c, i) { return Object.assign({}, c, { reversed: reversals[i] }); });
+  _drawnCards = cards.map(function(c) { return Object.assign({}, c); });
   var area = document.getElementById('cardsArea');
   area.innerHTML = '';
   showStep(3);
@@ -378,7 +376,6 @@ function revealCards() {
     var front = document.createElement('div'); front.className = 'tarot-card-front';
     var img = new Image();
     img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
-    if (card.reversed) img.style.transform = 'rotate(180deg)';
     img.src = card.imgUrl || '';
     img.onerror = (function(cc, f) { return function() { f.innerHTML = makeFallback(cc); }; })(card, front);
     front.appendChild(img);
@@ -389,13 +386,8 @@ function revealCards() {
         if (idx === 2) setTimeout(interpretWithAI, 400);
       }, 600 + idx * 400);
     })(cardEl, i);
-    if (card.reversed) {
-      var badge = document.createElement('div'); badge.className = 'reversed-badge'; badge.textContent = '역방향';
-      wrap.appendChild(badge);
-    } else {
-      var nm = document.createElement('div'); nm.className = 'card-name'; nm.textContent = card.name;
-      wrap.appendChild(nm);
-    }
+    var nm = document.createElement('div'); nm.className = 'card-name'; nm.textContent = card.name;
+    wrap.appendChild(nm);
     wrap.insertBefore(cardEl, wrap.children[1]);
     area.appendChild(wrap);
   }
@@ -434,7 +426,7 @@ async function interpretWithAI() {
   var labels = ['현재 상황', '핵심 원인', '앞으로의 흐름'];
   var question = document.getElementById('tarotQuestion').value.trim();
   var cardLines = _drawnCards.map(function(card, i) {
-    return '카드 ' + (i+1) + ' (' + labels[i] + '): ' + card.name + ' ' + (card.reversed ? '역방향' : '정방향');
+    return '카드 ' + (i+1) + ' (' + labels[i] + '): ' + card.name;
   }).join('\n');
   var userMsg =
     '타로 카드 3장 해석입니다.\n\n' +
