@@ -4038,7 +4038,7 @@ ${tgTable}
 
 신강신약: ${_singang||sd?.strength_level_5||'미확인'} (${sd?.strength_score||''}점)
 격국: ${_geokguk||sd?.geokguk?.geok_kor||'미확인'}
-용신: ${_yongsin||sd?.yongshin?.primary||'미확인'}
+용신: ${_finalYongsin()}
 조후용신: ${Array.isArray(sd?.johu?.needs_kor)?sd.johu.needs_kor.join('/'):(sd?.johu?.needs_kor||'미확인')}
 오행수: 목${sd?.five_count?.wood||0} 화${sd?.five_count?.fire||0} 토${sd?.five_count?.earth||0} 금${sd?.five_count?.metal||0} 수${sd?.five_count?.water||0}
 오행%: ${fivePctToKor(sd?.five_pct)}
@@ -4760,6 +4760,14 @@ function buildAccuracyLayerBlock() {
   // 해석지침은 AI 규칙이므로 항상 전문 유지
   return (detailSentences ? '\n【사주 정밀분석 (서버 계산 완료, 아래 문장을 그대로 활용)】' + detailSentences : '') + compressed + buildLuckFactsBlock() + buildInterpretGuideBlock();
 }
+// ── 통합 용신 하나로 (2026-12-08) ──
+// 적천수·자평진전 기준 통합 용신(final)을 모든 리포트·미리보기에서 같이 쓴다. 예전엔 리포트마다
+// 억부 용신(primary)과 통합 용신을 섞어 써서 첫 화면 '목', 본문 '금' 처럼 어긋났다.
+function _finalYongsin() {
+  const y = _sdFull && _sdFull.yongshin;
+  return (y && (y.final_kor || y.primary_kor)) || _yongsin || '미확인';
+}
+
 // ── 운 글자 확정표 (2026-12-08) ──
 // 점검 때 AI 가 "병화가 갑목을 생한다"(반대), "대운 신=편관"(정관) 처럼 생극 방향·십신을 틀리고,
 // 같은 리포트 안에서도 편관/정관을 오락가락했다. 계산으로 정해지는 값은 여기서 표로 못 박아
@@ -4813,7 +4821,8 @@ function buildLuckFactsBlock() {
     const rows = [line('현재 대운' + (cur && cur.year_range ? '(' + cur.year_range + ')' : ''), daeun), line(sy + '년 세운', sewun)].filter(Boolean);
     if (!rows.length) return '';
     return '\n【운 글자 확정표 — 계산값, 그대로 쓸 것. 십신 이름·생극 방향을 바꾸거나 같은 글자를 다른 십신으로 부르면 사실 오류】\n'
-      + '일간: ' + dm + '(' + dEl + ', ' + (dYang ? '양' : '음') + ')\n' + rows.join('\n') + '\n';
+      + '일간: ' + dm + '(' + dEl + ', ' + (dYang ? '양' : '음') + ')\n' + rows.join('\n') + '\n'
+      + '- 통합 용신: ' + _finalYongsin() + ' — 리포트 전체에서 이 오행을 용신으로 쓸 것. 데이터 안에 다른 용신 표기(억부 기준 등)가 있어도 참고일 뿐이고, 용신·보완 조언(색·방위·음식)은 통합 용신 기준으로.\n';
   } catch (e) { return ''; }
 }
 
@@ -5039,7 +5048,7 @@ function renderFreeTeaser() {
       lines.push(y + '년 ' + sw + '년은 ' + name + ' 사주와 부딪히는 글자가 없어 <b>흐름이 비교적 고른 해</b>예요.');
     }
     // 3) 용신이 원국에 없으면
-    var ys = String((_sdFull.yongshin && _sdFull.yongshin.primary) || _yongsin || '');
+    var ys = String(_finalYongsin() || '');
     var ysEl = (ys.match(/[목화토금수]/) || [])[0];
     if (ysEl && zero.indexOf(ysEl) >= 0) {
       lines.push('필요한 기운(용신) <b>' + ysEl + '</b>이 원국에 하나도 없어요. 리포트에서 <b>' + ysEl + ' 기운을 채우는 방법</b>을 구체적으로 다뤄요.');
@@ -6405,7 +6414,7 @@ function renderCharVisual() {
 
   } else if (_type === 'life_mission') {
     const missionGkV = _geokguk || _sdFull?.geokguk || '미확인';
-    const missionYsV = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+    const missionYsV = _finalYongsin();
     const missionSgV = _singang || _sdFull?.strength_level_5 || '미확인';
     const MISSION_MAP = {'정관격':'질서·책임·완성','편관격':'극복·도전·혁신','정재격':'현실·안정·축적','편재격':'유연·확장·가능성','정인격':'학습·성장·전달','편인격':'직관·탐구·독립','식신격':'창조·표현·나눔','상관격':'자유·혁신·예술','비겁격':'자립·협력·정체성'};
     const MISSION_HOOK_MAP = {'정관격':'질서를 세우고 책임을 완수하는 것 — 이것이 이번 생의 구조적 방향입니다','편관격':'한계를 돌파하고 혁신을 이끄는 도전이 이번 생의 미션입니다','정재격':'현실을 탄탄히 쌓아 안정을 완성하는 것이 이번 생의 과제입니다','편재격':'유연하게 확장하며 가능성을 여는 것이 이번 생의 방향입니다','정인격':'배우고 성장하며 그것을 전달하는 것이 이번 생의 미션입니다','편인격':'직관적 탐구와 독립적 사유가 이번 생의 핵심 방향입니다','식신격':'창조하고 표현하며 나누는 것 — 이번 생의 미션입니다','상관격':'자유롭게 혁신하며 예술적으로 세상을 바꾸는 것이 미션입니다','비겁격':'자립하고 협력하며 자신의 정체성을 완성하는 것입니다'};
@@ -6522,7 +6531,7 @@ function renderCharVisual() {
     const HT_HOOK = {甲:'강점으로 알려진 추진력 이면에 더 정교한 전략 능력이 숨어 있습니다',乙:'드러난 유연함 뒤에 깊은 치유 능력이 잠들어 있습니다',丙:'표현력 너머에 사람을 움직이는 설득력이 아직 발현되지 않았습니다',丁:'감정 공감 능력이 심층 코칭 재능으로 이어질 수 있습니다',戊:'안정성 추구 이면에 자산 감각이 숨겨져 있습니다',己:'꼼꼼함이 데이터 분석·연구 능력으로 발현될 수 있습니다',庚:'결단력 이면에 탁월한 중재·협상 능력이 잠들어 있습니다',辛:'예민한 감각이 미적 디자인 재능으로 이어질 수 있습니다',壬:'넓은 시야 이면에 핵심을 꿰뚫는 직관이 숨어 있습니다',癸:'깊은 감수성이 아직 표현되지 않은 창작 재능을 품고 있습니다'};
     const htTalent = HT_MAP[dayStemHT] || '잠재된 특별한 능력';
     const htHook = HT_HOOK[dayStemHT] || '아직 발현되지 않은 에너지가 사주 구조 안에 숨겨져 있습니다';
-    const htYs = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+    const htYs = _finalYongsin();
     const badgeDataHT = [htYs?('용신 '+htYs):null, _singang||null, _ilju||null].filter(Boolean);
     visualHtml = '<div style="padding:16px 18px 12px;display:flex;flex-direction:column;gap:10px;">'
       + '<div style="background:linear-gradient(140deg,rgba(58,74,90,0.13),rgba(58,74,90,0.04));border:1.5px solid rgba(58,74,90,0.32);border-radius:18px;padding:20px 18px;position:relative;overflow:hidden;">'
@@ -7826,7 +7835,7 @@ async function generateCharacterReport() {
   const stemHanja = STEM_H_MAP[dayStem] || dayStem;
   const ilju = rpt['일주'] || dayS || '미확인';
   const geokguk = sd?.geokguk?.geok_kor || rpt['격국'] || '미확인';
-  const yongshin = rpt['용신'] || sd?.yongshin?.primary || '미확인';
+  const yongshin = rpt['용신'] || sd?.yongshin?.final_kor || sd?.yongshin?.primary || '미확인';
   const strengthLevel = sd?.strength_level_5 || '미확인';
   const fiveCount = sd?.five_count || {};
   const fivePct = sd?.five_pct || {};
@@ -7986,7 +7995,7 @@ async function generateMoneyReport() {
     wrap.appendChild(card);
   });
   const sb2 = buildSajuBlock(), vb = buildVedicBlock(), db = buildDaeunBlock(), profileStr = buildProfileStr();
-  const ysFinal = _sdFull?.yongshin?.primary || _yongsin || '미확인';
+  const ysFinal = _finalYongsin();
   const _nowY = new Date().getFullYear();
   const _bigLuckArr = (_sdFull?.big_luck_analysis) || [];
   const _curDaeunObj = _bigLuckArr.find(d => { const r=(d.year_range||'').split(/[–\-~]/); return _nowY>=parseInt(r[0])&&_nowY<=parseInt(r[1]); }) || _bigLuckArr[0];
@@ -8073,7 +8082,7 @@ async function generateLoveReport() {
     wrap.appendChild(card);
   });
   const sb2 = buildSajuBlock(), vb = buildVedicBlock(), db = buildDaeunBlock(), ab = buildAstroBlock(), profileStr = buildProfileStr();
-  const ysFinal = _sdFull?.yongshin?.primary || _yongsin || '미확인';
+  const ysFinal = _finalYongsin();
   let loveFrame = { love_type:'미확인', partner_element:'미확인', romance_style:'미확인', marriage_timing:'미확인', writing_guidelines:[] };
   try {
     const r0 = await fetch(CHAT_API, { method:'POST', headers:{'Content-Type':'application/json'},
@@ -8153,7 +8162,7 @@ async function generateDaeunReport() {
     wrap.appendChild(card);
   });
   const sb2 = buildSajuBlock(), vb = buildVedicBlock(), db = buildDaeunBlock(), zb = buildZiweiBlock(), profileStr = buildProfileStr();
-  const ysFinal = _sdFull?.yongshin?.primary || _yongsin || '미확인';
+  const ysFinal = _finalYongsin();
   const nowYear = new Date().getFullYear();
   const curDaeun = _daeunList?.find(d=>{const r=(d.year_range||'').split(/[–\-]/);return nowYear>=parseInt(r[0])&&nowYear<=parseInt(r[1]);})||_daeunList?.[0];
   let daeunFrame = { current_phase:'미확인', key_theme:'미확인', opportunities:[], risks:[], writing_guidelines:[] };
@@ -8242,7 +8251,7 @@ async function generateYearReport() {
     wrap.appendChild(card);
   });
   const sb2 = buildSajuBlock(), vb = buildVedicBlock(), db = buildDaeunBlock(), zb = buildZiweiBlock(), profileStr = buildProfileStr();
-  const ysFinal = _sdFull?.yongshin?.primary || _yongsin || '미확인';
+  const ysFinal = _finalYongsin();
   const sewunStr = _sewunFull ? JSON.stringify(_sewunFull) : (_sewun || '미확인');
   let yearFrame = { year_theme:'미확인', strong_areas:[], weak_areas:[], key_months:[], writing_guidelines:[] };
   try {
@@ -8326,7 +8335,7 @@ async function generateMonthReport() {
     wrap.appendChild(card);
   });
   const sb2 = buildSajuBlock(), vb = buildVedicBlock(), db = buildDaeunBlock(), profileStr = buildProfileStr();
-  const ysFinal = _sdFull?.yongshin?.primary || _yongsin || '미확인';
+  const ysFinal = _finalYongsin();
   const monthStr = `${thisYear}년 ${thisMonth}월`;
   // 월건(월주) — Worker API에서 계산된 값 사용
   const currentMonthPillar = _currentMonthPillar || '미확인';
@@ -8436,7 +8445,7 @@ async function generateYongsinReport() {
     wrap.appendChild(card);
   });
   const sb2 = buildSajuBlock(), profileStr = buildProfileStr();
-  const ysFinal = _sdFull?.yongshin?.primary || _yongsin || '미확인';
+  const ysFinal = _finalYongsin();
   const ysBlock = buildYongsinBlock();
   const advBlock = buildAdviceBlock();
   const ageBlock = buildAgeAdviceBlock();
@@ -8563,7 +8572,7 @@ async function generateVedicFullReport() {
   const sb2 = buildSajuBlock();
   const vb = buildVedicBlock();
   const db = buildDaeunBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
 
   const vedicPlanets = _vedicData?.planets ? `행성 배치: ${JSON.stringify(_vedicData.planets).slice(0,800)}` : '';
@@ -8655,7 +8664,7 @@ async function generateVedicPrecisionReport(cfg) {
   const vb = buildVedicBlock();
   const db = buildDaeunBlock();
   const vp = buildVedicPrecisionBlock(cfg.precisionOpts || {});
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
   const sections = _TS(_type);
   const theoryName = cfg.theoryName || '베딕 정밀 분석';
@@ -9276,7 +9285,7 @@ async function generateQimenWonmyongReport() {
   }
   const sb2 = buildSajuBlock();
   const qb = buildQimenBlock(qm);
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
   const customSys = `당신은 기문둔갑+사주 명리(적천수+자평진전) 통합 분석 전문가입니다.
 기문 본명국은 출생 시점의 우주 기운 배치(9궁 포국)로 평생 운명의 청사진입니다.
@@ -9366,7 +9375,7 @@ async function generateQimenTodayReport() {
   }
   const sb2 = buildSajuBlock();
   const qb = buildQimenBlock(qm);
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'}`;
   const today = new Date(Date.now() + 9*3600000).toISOString().slice(0,10);
   const customSys = `당신은 기문둔갑 전문가지만 일반 독자에게 친구처럼 쉬운 한국어로 풀어 설명한다.
@@ -9442,7 +9451,7 @@ async function generateQimenTaegilReport() {
   const sb2 = buildSajuBlock();
   const ilgaBlock = buildQimenBlock(ilga).replace('【기문 본명국 — 출생 시점 9궁 포국 (확정 사실)】', '【오늘의 일가기문 — 일 단위 9궁 포국 (확정 사실)】');
   const wolgaBlock = buildQimenBlock(wolga).replace('【기문 본명국 — 출생 시점 9궁 포국 (확정 사실)】', '【이번달 월가기문 — 월 단위 9궁 포국 (확정 사실)】');
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 일주: ${_ilju||'미확인'}`;
   const today = new Date(Date.now() + 9*3600000);
   const todayStr = today.toISOString().slice(0,10);
@@ -9519,7 +9528,7 @@ async function generateAstroFullReport() {
   const sb2 = buildSajuBlock();
   const ab = buildFullAstroBlock();
   const db = buildDaeunBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
 
   const prompt2A = `${profileStr}
@@ -9691,7 +9700,7 @@ async function generateZiweiFullReport() {
   const zb = buildFullZiweiBlock();
   const cv = buildCrossValidationBlock();
   const db = buildDaeunBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
 
   const prompt2A = `${profileStr}
@@ -9746,7 +9755,7 @@ async function generateTripleReport() {
   const zb = buildFullZiweiBlock();
   const cv = buildCrossValidationBlock();
   const db = buildDaeunBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
 
   const prompt2A = `${profileStr}
@@ -9806,7 +9815,7 @@ async function generateCareerDeepReport() {
   const zb = buildFullZiweiBlock();
   const cv = buildCrossValidationBlock();
   const db = buildDaeunBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
 
   const saturn = _astroData?.planets?.find?.(p=>p.name==='토성'||p.name==='Saturn');
@@ -9863,7 +9872,7 @@ async function generateChildCareerReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
   const db  = buildDaeunBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const name   = _profile?.name || '아이';
   const gender = _profile?.gender === 'F' ? '여아' : '남아';
   const fivePctStr   = fivePctToKor(_sdFull?.five_pct);
@@ -9927,7 +9936,7 @@ async function generateSummaryReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
   const db = buildDaeunBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
   const fivePctStr = fivePctToKor(_sdFull?.five_pct);
   const prompt = profileStr + '\n\n' + sb2 + '\n' + db + '\n올해 세운: ' + (_sewun||'미확인') + '\n' + buildOhangWarningBlock() + buildAccuracyLayerBlock() +
@@ -9947,7 +9956,7 @@ async function generateSummaryReport() {
 async function generateBalanceReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
   const fivePctStr = fivePctToKor(_sdFull?.five_pct);
   const fiveCountStr = fiveCountToKor(_sdFull?.five_count);
@@ -9965,7 +9974,7 @@ async function generateSinsalReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
   const db = buildDaeunBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
   const prompt = `${profileStr}\n\n${sb2}\n${db}\n올해 세운: ${_sewun||'미확인'}\n${buildAccuracyLayerBlock()}\n\n섹션 구성:\n1. 나의 길신 총정리 — 이 사주에 존재하는 모든 길신(천을귀인, 문창귀인, 천덕귀인, 월덕귀인, 학당, 역마 등)을 빠짐없이 정리. 각 길신이 어느 기둥에 있고 실생활에서 어떻게 발현되는지 구체적으로.\n2. 주의 신살과 해소법 — 삼재, 양인살, 원진살, 귀문관살, 백호대살, 겁살, 화개살 등 주의 필요한 신살 총정리. 각 흉신의 실제 영향과 구체적인 해소·완화 방법.\n3. 올해 신살 영향과 전략 — 올해 세운 ${_sewun||''}에서 새로 활성화되거나 해소되는 신살. 올해 특히 주의할 신살과 활용할 길신. 신살 기반 올해 전략.\n\n총 600~900자. 섹션 번호(1. 2. 3.) 붙여 작성. 【사주 정밀분석】 블록의 신살 데이터를 정확히 인용.`;
   await streamToSections(prompt, [0,1,2], '신살 종합 분석', ysFinal, '', true);
@@ -9981,7 +9990,7 @@ async function generateHealthReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
   const db = buildDaeunBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
   const fivePctStr = fivePctToKor(_sdFull?.five_pct);
   const prompt = `${profileStr}\n\n${sb2}\n${db}\n올해 세운: ${_sewun||'미확인'}\n${buildAdviceBlock()}\n${buildOhangWarningBlock()}${buildAccuracyLayerBlock()}\n\n오행↔장기 매핑: 목(간·담·눈·근육), 화(심장·소장·혀·혈관), 토(비위·위장·입·살), 금(폐·대장·코·피부), 수(신장·방광·귀·뼈)\n\n섹션 구성:\n1. 체질 구조와 오행 건강 지도 — 오행 분포(${fivePctStr})와 신강/신약(${_singang||'미확인'})으로 본 체질 유형. 강한 오행이 지배하는 장기(과잉 주의)와 약한 오행이 취약한 장기(보강 필요)를 구체적으로 매핑.\n2. 취약 장기와 건강 주의 시기 — 오행 부족/과잉이 만드는 구체적 건강 위험과 증상. 현재 대운 ${_curDaeunBL||_daeun||'미확인'}과 올해 세운이 건강에 미치는 영향. 특히 조심할 계절과 시기.\n3. 체질 맞춤 건강 관리법 — 용신 오행(${ysFinal}) 기반 보강 음식·운동·생활습관. 부족 오행 보완 식단. 계절별 주의사항. 지금 당장 실천할 건강 전략 3가지.\n\n총 600~900자. 섹션 번호(1. 2. 3.) 붙여 작성.`;
@@ -9997,7 +10006,7 @@ async function generateHealthReport() {
 async function generateFamilyReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
   const pillars = _sdFull?.summary?.pillars || {};
   const prompt = `${profileStr}\n\n${sb2}\n${buildAccuracyLayerBlock()}\n\n사주 기둥: 년주(${pillars.year||'?'}) 월주(${pillars.month||'?'}) 일주(${pillars.day||'?'}) 시주(${pillars.hour||'?'})\n십신궁위 참고: 년주=조상·부모(아버지) 궁, 월주=부모(어머니)·형제 궁, 일지=배우자 궁, 시주=자녀 궁\n\n섹션 구성:\n1. 부모·윗사람 인연 구조 — 년주·월주의 십신과 관계로 본 부모와의 인연. 인성(어머니)·편재/정재(아버지) 위치와 강약. 부모로부터 받는 에너지와 갈등 패턴. 귀인이 년월에 있으면 부모 복.\n2. 배우자·자녀 인연 구조 — 일지(배우자궁)의 십신으로 본 배우자 기질과 궁합 패턴. 시주의 십신으로 본 자녀 인연과 자녀 성향. 원진살·귀문관살이 배우자·자녀궁에 있으면 구체적 영향.\n3. 가족 관계 개선 전략 — 약한 인연을 보완하는 구체적 방법. 갈등이 예상되는 관계의 소통 전략. 귀인 활용법. 용신(${ysFinal}) 기반 가족 관계 개운법 3가지.\n\n총 600~800자. 섹션 번호(1. 2. 3.) 붙여 작성.`;
@@ -10013,7 +10022,7 @@ async function generateFamilyReport() {
 async function generateGuideReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const pillars = _sdFull?.summary?.pillars || {};
   const fivePctStr = fivePctToKor(_sdFull?.five_pct);
   const tenGodsStr = _sdFull?.ten_gods_map ? Object.entries(_sdFull.ten_gods_map).map(([k,v])=>`${k}:${v}`).join(', ') : '미확인';
@@ -10110,7 +10119,7 @@ ${shinsalStr}
 async function generateSoulmateReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
   const pillars = _sdFull?.summary?.pillars || {};
   const fivePctStr = fivePctToKor(_sdFull?.five_pct);
@@ -10165,7 +10174,7 @@ ${genderNote}
 async function generateSajuPoemReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'}`;
   const pillars = _sdFull?.summary?.pillars || {};
   const napeumName2 = _napeumData?.일주납음?.납음 || '미확인';
@@ -10228,7 +10237,7 @@ ${_geokguk||'이 격국'}의 구조를 하나의 이야기 구도로. 격국의 
 async function generateLifeMissionReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
   const pillars = _sdFull?.summary?.pillars || {};
   const fivePctStr3 = fivePctToKor(_sdFull?.five_pct);
@@ -10293,7 +10302,7 @@ ${shinsalStr3}
 async function generateVillainReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'}`;
   const pillars = _sdFull?.summary?.pillars || {};
   const fivePctStr = fivePctToKor(_sdFull?.five_pct);
@@ -10346,7 +10355,7 @@ ${sb2}${buildAccuracyLayerBlock()}
 async function generateNemesisReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'}`;
   const pillars = _sdFull?.summary?.pillars || {};
   const fivePctStr = fivePctToKor(_sdFull?.five_pct);
@@ -10397,7 +10406,7 @@ ${sb2}${buildAccuracyLayerBlock()}
 async function generateLoveHistoryReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'}`;
   const pillars = _sdFull?.summary?.pillars || {};
   const fivePctStr = fivePctToKor(_sdFull?.five_pct);
@@ -10460,7 +10469,7 @@ ${genderNote}
 async function generateEraReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'}`;
   const pillars = _sdFull?.summary?.pillars || {};
   const napeumName = _napeumData?.일주납음?.납음 || '미확인';
@@ -10512,7 +10521,7 @@ async function generateEraReport() {
 async function generateHiddenTalentReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'}`;
   const pillars = _sdFull?.summary?.pillars || {};
   const fivePctStr = fivePctToKor(_sdFull?.five_pct);
@@ -10566,7 +10575,7 @@ ${sb2}${buildAccuracyLayerBlock()}
 async function generateTotemReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'}`;
   const pillars = _sdFull?.summary?.pillars || {};
   const napeumName = _napeumData?.일주납음?.납음 || '미확인';
@@ -10625,7 +10634,7 @@ async function generateTimingReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
   const db = buildDaeunBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
   const prompt2A = `${profileStr}\n\n${sb2}\n${db}\n올해 세운: ${_sewun||'미확인'}\n${buildAdviceBlock(['이직/커리어','투자/재테크'])}\n${buildOhangWarningBlock()}${buildAccuracyLayerBlock()}\n\n섹션 구성:\n1. 현재 인생 국면 진단 — 현재 대운 ${_curDaeunBL||_daeun||'미확인'}의 위치에서 이 사주가 어떤 국면(성장기/수확기/전환기/정비기)에 있는지 진단. 대운 천간·지지가 일간에 어떤 십신으로 작용하는지. 지금이 공격적으로 나갈 때인지, 내실을 다질 때인지.\n2. 향후 3년 핵심 타이밍 — 올해~내후년까지 세운이 이 사주에 미치는 영향. 각 해의 핵심 에너지와 기회/주의 포인트. 가장 중요한 해와 이유.\n3. 대운 전환기 분석 — 다음 대운 전환까지 남은 시간과 전환 시 예상되는 에너지 변화. 전환 전 준비해야 할 것. 이전 대운에서 현재 대운으로 바뀔 때의 패턴 참고.\n\n총 600~900자. 섹션 번호(1. 2. 3.) 붙여 작성.`;
   await streamToSections(prompt2A, [0,1,2], '인생 타이밍 분석', ysFinal, '', false);
@@ -11259,7 +11268,7 @@ async function generateWealthLifetimeReport() {
   const zb  = (_ziweiData ? buildFullZiweiBlock() : '');
   const cv  = buildCrossValidationBlock();
   const db  = buildDaeunBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const birthLine = _profile ? `생년월일: ${_profile.year}년 ${_profile.month}월 ${_profile.day}일` : '';
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / ${birthLine} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
 
@@ -11344,7 +11353,7 @@ async function generateWealthTimingReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
   const db = buildDaeunBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
   const prompt2A = `${profileStr}\n\n${sb2}\n${db}\n올해 세운: ${_sewun||'미확인'}\n${buildAdviceBlock(['투자/재테크','창업/비즈니스'])}\n${buildYongsinBlock(['직업'])}\n${buildOhangWarningBlock()}${buildAccuracyLayerBlock()}\n\n섹션 구성:\n1. 재물 에너지 구조 핵심 — 재성(정재·편재)의 위치와 강약, 식상생재 흐름 유무, 비겁이 재를 뺏는 구조인지. 이 사주의 돈이 들어오는 경로와 나가는 경로.\n2. 대운별 재물 흐름 — 과거 대운~현재 대운~다음 대운에서 재물 에너지가 어떻게 변하는지. 재성이 강해지는 대운, 약해지는 대운. 지금 대운 ${_curDaeunBL||_daeun||'미확인'}의 재물 에너지.\n3. 올해 재물 타이밍 — 올해 세운 ${_sewun||''}이 재성에 미치는 영향. 돈이 들어오는 시기, 큰 지출 주의 시기. 투자·계약에 유리한 시점.\n\n총 600~900자. 섹션 번호(1. 2. 3.) 붙여 작성. 구체적 금액 예측 절대 금지.`;
   await streamToSections(prompt2A, [0,1,2], '재물 타이밍 분석', ysFinal, '', false);
@@ -11361,7 +11370,7 @@ async function generateWealthTimingReport() {
 async function generateClassicReport() {
   if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
-  const ysFinal = _yongsin || _sdFull?.yongshin?.primary || '미확인';
+  const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'} / 용신: ${ysFinal}`;
   const CHEONSU_MAP = {'甲':'甲木參天 脂地合德 虛心以待 棟梁之材','乙':'乙木雖柔 刲羊解牛 懷丁抱丙 跨鳳乘猴','丙':'丙火猛烈 欺霜侮雪 能鍛庚金 逢辛反怯','丁':'丁火柔中 內性昭融 抱乙而孝 合壬而忠','戊':'戊土固重 旣中且正 靜翕動闢 萬物司命','己':'己土卑濕 中正蓄藏 不愁木盛 不畏水狂','庚':'庚金帶煞 剛健爲最 得水而淸 得火而銳','辛':'辛金軟弱 溫潤而淸 畏土之多 樂水之盈','壬':'壬水通河 能泄金氣 剛中之德 周流不滯','癸':'癸水至弱 達於天津 龍德而運 功化斯神'};
   const STEM_H = {'갑':'甲','을':'乙','병':'丙','정':'丁','무':'戊','기':'己','경':'庚','신':'辛','임':'壬','계':'癸'};
