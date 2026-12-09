@@ -74,6 +74,7 @@
   <header><a href="index.html">← 피코랩</a><a href="consult-desk.html">상담사 화면</a></header>
   <h1>상담사 연결</h1>
   <p class="lead">AI 분석을 본 뒤 더 깊이 묻고 싶을 때, 상담사와 1:1로 이야기합니다.<br>상담사가 받은 순간부터 30초 단위로 Orb가 쓰이고, 끝나면 남은 Orb는 바로 돌려드립니다.</p>
+  <a id="deskBanner" href="consult-desk.html" style="display:none;margin:4px 0 14px;padding:14px;border-radius:12px;background:rgba(61,107,58,0.1);border:1px solid rgba(61,107,58,0.45);color:#2f5a2c;text-decoration:none;font-weight:700"></a>
   <div class="live" id="live"></div>
   <div class="how">
     <div><b>1. 상담사 고르기</b>분야와 상담 가능 여부를 보고 고릅니다</div>
@@ -168,6 +169,14 @@ function load() {
     renderChips(); render();
   });
   if (!logged) return;
+  csApi('/consult/me').then(function (j) {
+    var b = document.getElementById('deskBanner');
+    if (j.ok && j.counselor) {
+      b.innerHTML = csEsc(j.counselor.name) + ' 상담사님, 상담을 받으려면 여기를 눌러 <u>상담사 화면</u>을 여세요 →' +
+        '<div style="font-weight:400;font-size:13px;margin-top:4px">지금 ' + (j.counselor.status === 'off' ? '쉬는 중으로 보입니다. 상담사 화면에서 [상담 받기 켜기]를 눌러 주세요.' : '상담 받는 중입니다.') + '</div>';
+      b.style.display = 'block';
+    } else b.style.display = 'none';
+  });
   csApi('/consult/my').then(function (j) {
     if (!j.ok) { if (j._status === 401) document.getElementById('login').style.display = ''; return; }
     var open = (j.sessions || []).filter(function (s) { return s.status === 'waiting' || s.status === 'active'; })[0];
