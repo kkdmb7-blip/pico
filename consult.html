@@ -107,7 +107,8 @@ function face(c, big) {
 }
 function stLabel(c) { return '<span class="dot ' + c.status + '"></span>' + ({ online: '상담 가능', busy: '상담 중', off: '쉬는 중' }[c.status] || '쉬는 중'); }
 function won(orb) { return csNum(orb * ORB_WON) + '원'; }
-function canStart(c) { return c.status === 'online' && !!csSession() && !chat; }
+// 로그인 안 했어도 누를 수 있게 둔다 — 누르면 로그인으로 보내고 돌아온다(start). 전에는 단추가 그냥 회색이라 이유를 몰랐다
+function canStart(c) { return c.status === 'online' && !chat; }
 function renderChips() {
   var cnt = {};
   all.forEach(function (c) { (c.tags || []).forEach(function (t) { cnt[t] = (cnt[t] || 0) + 1; }); });
@@ -153,7 +154,7 @@ function openSheet(i) {
     '<div class="sec"><div class="k">비용 (상담사가 받은 뒤부터, 30초 단위)</div><table class="ptab">' + rows + '</table></div>' +
     '<div class="sec row">' + (c.can_chat ? '<button class="btn" ' + (canStart(c) ? '' : 'disabled') + ' onclick="closeSheet();start(\'' + c.id + '\',\'chat\')">채팅 상담 시작</button>' : '') +
       '<button class="btn ghost" onclick="closeSheet()">닫기</button></div>' +
-    (!csSession() ? '<div class="car" style="margin-top:8px">상담은 로그인 뒤에 할 수 있어요.</div>' : c.status !== 'online' ? '<div class="car" style="margin-top:8px">지금은 상담사가 ' + (c.status === 'busy' ? '다른 상담 중' : '쉬는 중') + '이에요. 잠시 뒤 다시 와 주세요.</div>' : '');
+    (!csSession() ? '<div class="car" style="margin-top:8px">누르면 카카오 본인 확인 뒤 이 화면으로 돌아옵니다.</div>' : c.status !== 'online' ? '<div class="car" style="margin-top:8px">지금은 상담사가 ' + (c.status === 'busy' ? '다른 상담 중' : '쉬는 중') + '이에요. 잠시 뒤 다시 와 주세요.</div>' : '');
   document.getElementById('sheet').style.display = 'flex';
 }
 function closeSheet() { document.getElementById('sheet').style.display = 'none'; }
@@ -192,7 +193,7 @@ function load() {
   }).catch(function () {});
 }
 function start(id, kind) {
-  if (!csSession()) return csLogin();
+  if (!csSession()) { alert('상담은 본인 확인이 필요해요. 카카오 로그인 뒤 이 화면으로 돌아옵니다.'); return csLogin(); }
   csApi('/consult/start', { counselor_id: id, kind: kind }).then(function (j) {
     if (j.ok) return openChat(j.session.id);
     var msg = {
