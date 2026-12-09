@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>상담사 연결 · 피코랩</title>
+<meta name="description" content="사주·타로·점성술 상담사와 1:1 채팅 상담. 쓴 시간만큼만 Orb가 쓰입니다.">
 <meta name="theme-color" content="#f4ede0">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="pico-icons.css">
@@ -45,6 +46,26 @@
   .cs-foot { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-top:1px solid var(--line); font-size:12px; color:var(--sub); }
   .hist { font-size:13px; color:var(--sub); }
   .hist div { padding:6px 0; border-bottom:1px solid var(--line); }
+
+  .live { font-size:13px; color:var(--sub); margin:-6px 0 14px; }
+  .live b { color:var(--green); }
+  .chips { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px; }
+  .chips button { flex:none; padding:6px 12px; border-radius:999px; border:1px solid var(--line2); background:transparent; color:var(--sub); font:inherit; font-size:13px; cursor:pointer; }
+  .chips button.on { background:rgba(138,42,28,0.08); color:var(--red); border-color:rgba(138,42,28,0.42); font-weight:600; }
+  .ini { width:58px; height:58px; border-radius:50%; background:#e8dcc0; flex:none; display:flex; align-items:center; justify-content:center; font-family:'PicoSerif',serif; font-size:22px; color:var(--sub); }
+  .badge { display:inline-block; font-size:11px; color:var(--red); border:1px solid rgba(138,42,28,0.35); border-radius:6px; padding:0 6px; margin-left:6px; vertical-align:2px; }
+  .car { font-size:12px; color:var(--sub); }
+  .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; vertical-align:1px; background:#b8a88a; }
+  .dot.online { background:var(--green); } .dot.busy { background:#c08a3a; }
+  .how { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:6px 0 16px; }
+  .how div { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; font-size:12px; color:var(--sub); line-height:1.5; }
+  .how b { display:block; color:var(--ink); font-size:13px; margin-bottom:2px; }
+  .sheet { position:fixed; inset:0; background:rgba(36,26,16,0.45); display:none; align-items:flex-end; justify-content:center; z-index:50; }
+  .sheet .in { background:var(--bg); width:100%; max-width:560px; max-height:88vh; overflow-y:auto; border-radius:18px 18px 0 0; padding:18px 16px 24px; }
+  .sheet h3 { font-family:'PicoSerif',serif; margin:10px 0 2px; font-size:20px; }
+  .sec { margin-top:14px; } .sec .k { font-size:12px; color:var(--sub); margin-bottom:4px; }
+  .ptab { width:100%; border-collapse:collapse; font-size:14px; } .ptab td { padding:6px 0; border-bottom:1px solid var(--line); } .ptab td:last-child { text-align:right; }
+  .join { text-align:center; font-size:13px; color:var(--sub); margin-top:18px; } .join a { color:var(--red); }
 </style>
 <link rel="stylesheet" href="pico-calm.css">
 </head>
@@ -53,9 +74,16 @@
   <header><a href="index.html">← 피코랩</a><a href="consult-desk.html">상담사 화면</a></header>
   <h1>상담사 연결</h1>
   <p class="lead">AI 분석을 본 뒤 더 깊이 묻고 싶을 때, 상담사와 1:1로 이야기합니다.<br>상담사가 받은 순간부터 30초 단위로 Orb가 쓰이고, 끝나면 남은 Orb는 바로 돌려드립니다.</p>
+  <div class="live" id="live"></div>
+  <div class="how">
+    <div><b>1. 상담사 고르기</b>분야와 상담 가능 여부를 보고 고릅니다</div>
+    <div><b>2. 요청하기</b>약 10분어치 Orb를 잡아 두고 기다립니다</div>
+    <div><b>3. 쓴 만큼만</b>끝나면 남은 Orb는 바로 돌려드립니다</div>
+  </div>
   <div id="login" style="display:none" class="note">상담은 본인 확인이 필요해요. <button class="btn" onclick="csLogin()">카카오로 로그인</button></div>
   <div id="bal" class="bal"></div>
   <div id="chatArea"></div>
+  <div class="chips" id="chips"></div>
   <div id="list"></div>
   <div class="note">
     · 요청하면 약 10분어치 Orb를 먼저 잡아 두고, 상담사가 3분 안에 받지 않으면 전부 돌려드립니다.<br>
@@ -64,35 +92,80 @@
     · 전화 상담은 준비 중입니다.
   </div>
   <div id="hist" class="hist"></div>
+  <div class="join">피코랩에서 함께 상담할 분을 찾고 있습니다 · <a href="http://pf.kakao.com/_krjxjn/chat" target="_blank">상담사 지원 문의</a></div>
 </div>
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="in" id="sheetIn"></div></div>
 <script src="consult-lib.js"></script>
 <script>
 var ORB_WON = 10, phoneReady = false, chat = null;
+var all = [], filter = '전체';
+var ORDER = { online: 0, busy: 1, off: 2 };
+function face(c, big) {
+  var sz = big ? 'width:76px;height:76px;' : '';
+  return c.photo_url ? '<img class="ph" style="' + sz + '" src="' + csEsc(c.photo_url) + '" alt="">' : '<div class="ini" style="' + sz + '">' + csEsc((c.name || '?').charAt(0)) + '</div>';
+}
+function stLabel(c) { return '<span class="dot ' + c.status + '"></span>' + ({ online: '상담 가능', busy: '상담 중', off: '쉬는 중' }[c.status] || '쉬는 중'); }
+function won(orb) { return csNum(orb * ORB_WON) + '원'; }
+function canStart(c) { return c.status === 'online' && !!csSession() && !chat; }
+function renderChips() {
+  var cnt = {};
+  all.forEach(function (c) { (c.tags || []).forEach(function (t) { cnt[t] = (cnt[t] || 0) + 1; }); });
+  var tags = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; });
+  if (all.length < 3 || tags.length < 2) { document.getElementById('chips').innerHTML = ''; return; }
+  document.getElementById('chips').innerHTML = ['전체'].concat(tags).map(function (t) {
+    return '<button class="' + (t === filter ? 'on' : '') + '" onclick="filter=\'' + csEsc(t) + '\';renderChips();render()">' + csEsc(t) + '</button>';
+  }).join('');
+}
+function render() {
+  var cs = all.filter(function (c) { return filter === '전체' || (c.tags || []).indexOf(filter) >= 0; })
+    .sort(function (a, b) { return (ORDER[a.status] - ORDER[b.status]); });
+  if (!all.length) { document.getElementById('list').innerHTML = '<div class="note">지금 등록된 상담사가 없습니다.</div>'; return; }
+  document.getElementById('list').innerHTML = cs.map(function (c) {
+    var i = all.indexOf(c), tags = c.tags || [];
+    return '<div class="card">' + face(c) +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><span class="nm">' + csEsc(c.name) + (c.badge ? '<span class="badge">' + csEsc(c.badge) + '</span>' : '') + '</span><span class="st ' + c.status + '">' + stLabel(c) + '</span></div>' +
+        (c.career ? '<div class="car">' + csEsc(c.career) + (c.done ? ' · 피코랩 상담 ' + csNum(c.done) + '회' : '') + '</div>' : '') +
+        '<div class="tt">' + csEsc(c.title || '') + '</div>' +
+        '<div class="tags">' + tags.slice(0, 4).map(function (t) { return '<span>' + csEsc(t) + '</span>'; }).join('') + (tags.length > 4 ? '<span>+' + (tags.length - 4) + '</span>' : '') + '</div>' +
+        '<div class="price">30초 ' + csNum(c.price_30s) + ' Orb <span style="color:var(--sub)">· 10분 약 ' + won(c.price_30s * 20) + '</span></div>' +
+        '<div class="row"><button class="btn ghost" onclick="openSheet(' + i + ')">프로필</button>' +
+          (c.can_chat ? '<button class="btn" ' + (canStart(c) ? '' : 'disabled') + ' onclick="start(\'' + c.id + '\',\'chat\')">채팅 상담</button>' : '') +
+          (c.can_phone ? '<button class="btn ghost" ' + (canStart(c) && phoneReady ? '' : 'disabled') + ' onclick="start(\'' + c.id + '\',\'phone\')">전화 상담' + (phoneReady ? '' : ' (준비 중)') + '</button>' : '') +
+        '</div>' +
+      '</div></div>';
+  }).join('') || '<div class="note">이 분야 상담사가 아직 없습니다.</div>';
+}
+function openSheet(i) {
+  var c = all[i]; if (!c) return;
+  var rows = [[30, '30초'], [600, '10분'], [1200, '20분'], [1800, '30분']].map(function (x) {
+    var orb = c.price_30s * x[0] / 30;
+    return '<tr><td>' + x[1] + '</td><td>' + csNum(orb) + ' Orb · 약 ' + won(orb) + '</td></tr>';
+  }).join('');
+  document.getElementById('sheetIn').innerHTML =
+    '<div style="display:flex;gap:14px;align-items:center">' + face(c, true) + '<div><h3>' + csEsc(c.name) + (c.badge ? '<span class="badge">' + csEsc(c.badge) + '</span>' : '') + '</h3>' +
+      '<div class="car">' + stLabel(c) + (c.career ? ' · ' + csEsc(c.career) : '') + '</div></div></div>' +
+    '<div class="sec"><div class="tt" style="font-size:15px;color:var(--ink)">' + csEsc(c.title || '') + '</div></div>' +
+    (c.intro ? '<div class="sec"><div class="k">소개</div><div style="white-space:pre-line;line-height:1.7;font-size:14px">' + csEsc(c.intro) + '</div></div>' : '') +
+    '<div class="sec"><div class="k">상담 분야</div><div class="tags">' + (c.tags || []).map(function (t) { return '<span>' + csEsc(t) + '</span>'; }).join('') + '</div></div>' +
+    '<div class="sec"><div class="k">상담 방식</div><div style="font-size:14px">' + (c.can_chat ? '채팅' : '') + (c.can_chat && c.can_phone ? ' · ' : '') + (c.can_phone ? '전화' + (phoneReady ? '' : ' (준비 중)') : '') + (c.hours ? '<div class="car" style="margin-top:2px">상담 시간 ' + csEsc(c.hours) + '</div>' : '') + '</div></div>' +
+    '<div class="sec"><div class="k">비용 (상담사가 받은 뒤부터, 30초 단위)</div><table class="ptab">' + rows + '</table></div>' +
+    '<div class="sec row">' + (c.can_chat ? '<button class="btn" ' + (canStart(c) ? '' : 'disabled') + ' onclick="closeSheet();start(\'' + c.id + '\',\'chat\')">채팅 상담 시작</button>' : '') +
+      '<button class="btn ghost" onclick="closeSheet()">닫기</button></div>' +
+    (!csSession() ? '<div class="car" style="margin-top:8px">상담은 로그인 뒤에 할 수 있어요.</div>' : c.status !== 'online' ? '<div class="car" style="margin-top:8px">지금은 상담사가 ' + (c.status === 'busy' ? '다른 상담 중' : '쉬는 중') + '이에요. 잠시 뒤 다시 와 주세요.</div>' : '');
+  document.getElementById('sheet').style.display = 'flex';
+}
+function closeSheet() { document.getElementById('sheet').style.display = 'none'; }
 function load() {
   var logged = !!csSession();
   document.getElementById('login').style.display = logged ? 'none' : '';
   csApi('/consult/counselors').then(function (j) {
     if (!j.ok) { document.getElementById('list').innerHTML = '<div class="note">상담사 목록을 못 불러왔어요.</div>'; return; }
     ORB_WON = j.orb_won || 10; phoneReady = !!j.phone_ready;
-    var cs = j.counselors || [];
-    if (!cs.length) { document.getElementById('list').innerHTML = '<div class="note">지금 등록된 상담사가 없습니다.</div>'; return; }
-    document.getElementById('list').innerHTML = cs.map(function (c) {
-      var st = { online: '상담 가능', busy: '상담 중', off: '쉬는 중' }[c.status] || '쉬는 중';
-      var can = c.status === 'online' && logged && !chat;
-      return '<div class="card">' +
-        (c.photo_url ? '<img class="ph" src="' + csEsc(c.photo_url) + '" alt="">' : '<div class="ph"></div>') +
-        '<div style="flex:1">' +
-          '<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="nm">' + csEsc(c.name) + '</span><span class="st ' + c.status + '">' + st + '</span></div>' +
-          '<div class="tt">' + csEsc(c.title || '') + '</div>' +
-          '<div class="tags">' + (c.tags || []).map(function (t) { return '<span>' + csEsc(t) + '</span>'; }).join('') + '</div>' +
-          '<div class="price">30초 ' + csNum(c.price_30s) + ' Orb <span style="color:var(--sub)">(약 ' + csNum(c.price_30s * ORB_WON) + '원 · 10분 ' + csNum(c.price_30s * 20) + ' Orb)</span></div>' +
-          (c.intro ? '<div class="tt" style="white-space:pre-line">' + csEsc(c.intro) + '</div>' : '') +
-          '<div class="row">' +
-            (c.can_chat ? '<button class="btn" ' + (can ? '' : 'disabled') + ' onclick="start(\'' + c.id + '\',\'chat\')">채팅 상담</button>' : '') +
-            (c.can_phone ? '<button class="btn ghost" ' + (can && phoneReady ? '' : 'disabled') + ' onclick="start(\'' + c.id + '\',\'phone\')">전화 상담' + (phoneReady ? '' : ' (준비 중)') + '</button>' : '') +
-          '</div>' +
-        '</div></div>';
-    }).join('');
+    all = j.counselors || [];
+    var on = all.filter(function (c) { return c.status === 'online'; }).length;
+    document.getElementById('live').innerHTML = all.length ? '지금 상담 가능 <b>' + on + '명</b> · 상담사 ' + all.length + '명' : '';
+    renderChips(); render();
   });
   if (!logged) return;
   csApi('/consult/my').then(function (j) {
@@ -131,9 +204,10 @@ function openChat(id) {
     setTimeout(function () { chat = null; showList(); load(); }, 300);
   });
   document.getElementById('list').style.display = 'none';
+  document.getElementById('chips').style.display = 'none';
   window.scrollTo(0, 0);
 }
-function showList() { document.getElementById('list').style.display = ''; }
+function showList() { document.getElementById('list').style.display = ''; document.getElementById('chips').style.display = ''; }
 load();
 setInterval(function () { if (!chat) load(); }, 20000);
 </script>

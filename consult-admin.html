@@ -38,6 +38,9 @@
       <div><label>플랫폼 수수료 %</label><input id="f_commission_pct" type="number" value="30"></div>
       <div><label>순서 (작을수록 위)</label><input id="f_sort" type="number" value="0"></div>
       <div><label>전화 받을 번호 (손님에게 안 보임)</label><input id="f_phone"></div>
+      <div><label>경력 한 줄 (예: 상담 경력 10년)</label><input id="f_career"></div>
+      <div><label>상담 시간 (예: 평일 10:00~20:00)</label><input id="f_hours"></div>
+      <div><label>표시 배지 (예: 대표 상담사, 비우면 없음)</label><input id="f_badge"></div>
     </div>
     <label>한 줄 소개</label><input id="f_title" style="width:100%">
     <label>태그 (쉼표로: 사주, 타로, 연애)</label><input id="f_tags" style="width:100%">
@@ -62,7 +65,7 @@ function api(path, body) {
     .then(function (r) { return r.json().then(function (j) { if (r.status === 403) { j.error = '비밀번호가 맞지 않습니다'; } return j; }); });
 }
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-var F = ['name', 'email', 'price_30s', 'commission_pct', 'sort', 'phone', 'title', 'tags', 'photo_url', 'intro'];
+var F = ['name', 'email', 'price_30s', 'commission_pct', 'sort', 'phone', 'career', 'hours', 'badge', 'title', 'tags', 'photo_url', 'intro'];
 function load() {
   if (!key()) return setKey();
   api('/admin/consult/counselors').then(function (j) {
