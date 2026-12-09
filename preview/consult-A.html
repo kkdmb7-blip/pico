@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+@font-face{font-family:'MB';font-weight:400;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2) format('woff2');}
+@font-face{font-family:'MB';font-weight:700;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff2) format('woff2');}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:400px;font-family:'Pretendard Variable',sans-serif;}
+.app{min-height:860px;padding:18px 16px 30px;position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.logo{font-family:'MB';font-weight:700;font-size:17px;letter-spacing:.08em}
+h1{font-family:'MB';font-weight:700;font-size:26px;margin:22px 0 4px;letter-spacing:-.02em}
+.sub{font-size:13px;line-height:1.6}
+.live{margin:14px 0 14px;font-size:13px;display:flex;align-items:center;gap:6px}
+.chips{display:flex;gap:6px;margin-bottom:14px;overflow:hidden}
+.chips span{flex:none;font-size:12.5px;padding:6px 12px;border-radius:999px}
+.feat{border-radius:18px;overflow:hidden;margin-bottom:12px;display:flex;position:relative}
+.feat .ph{width:150px;height:186px;flex:none;display:flex;align-items:center;justify-content:center;font-family:'MB';font-size:56px}
+.feat .tx{padding:14px 14px;display:flex;flex-direction:column;gap:5px;flex:1}
+.nm{font-family:'MB';font-weight:700;font-size:20px}
+.mini{font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc{border-radius:16px;overflow:hidden}
+.pc .ph{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-family:'MB';font-size:44px;position:relative}
+.pc .tx{padding:9px 10px 11px;display:flex;flex-direction:column;gap:3px}
+.pc .nm{font-size:16px}
+.st{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.btn{margin-top:6px;text-align:center;font-weight:700;font-size:13.5px;padding:8px;border-radius:10px}
+.seal{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'MB';font-size:12px;font-weight:700;line-height:1;transform:rotate(-6deg)}
+.tag{font-size:11.5px}
+
+/* A: 밤하늘 먹빛 — 짙은 남색 + 금선, 반짝이 없음 */
+.A{background:#12151f;color:#ece4d2}
+.A .logo,.A h1{color:#e9d9b0}
+.A .sub,.A .mini,.A .tag{color:#a59d8c}
+.A .chips span{border:1px solid rgba(201,164,92,.35);color:#cbbf9f}
+.A .chips span.on{background:rgba(201,164,92,.16);color:#e9d9b0;border-color:rgba(201,164,92,.7)}
+.A .feat,.A .pc{background:#1a1e2b;border:1px solid rgba(201,164,92,.28)}
+.A .ph{background:linear-gradient(#222739,#1a1e2b);color:#c9a45c}
+.A .st{background:rgba(18,21,31,.85);color:#9fc49a}
+.A .btn{border:1px solid rgba(201,164,92,.6);color:#e9d9b0;background:rgba(201,164,92,.1)}
+.A .orbit{position:absolute;right:-90px;top:-60px;width:300px;height:300px;border:1px solid rgba(201,164,92,.18);border-radius:50%}
+.A .orbit2{position:absolute;right:-40px;top:-10px;width:200px;height:200px;border:1px solid rgba(201,164,92,.12);border-radius:50%}
+.A .live b{color:#9fc49a}
+.A .stars{color:#c9a45c}
+
+/* B: 한지와 금박 — 종이 + 먹 + 낙관(붉은 도장) */
+.B{background:#f3ecdf;color:#221a12}
+.B .logo{color:#221a12}
+.B h1{color:#1c140c}
+.B .sub,.B .mini,.B .tag{color:#6d5c47}
+.B .chips span{border:1px solid rgba(34,26,18,.2);color:#6d5c47}
+.B .chips span.on{background:#221a12;color:#f3ecdf}
+.B .feat,.B .pc{background:#fbf7ef;border:1px solid rgba(34,26,18,.12);box-shadow:0 1px 0 rgba(34,26,18,.04)}
+.B .ph{background:#e6dbc6;color:#8b7454}
+.B .st{background:rgba(251,247,239,.92);color:#3d6b3a}
+.B .btn{background:#221a12;color:#f3ecdf}
+.B .seal{background:#9a2c1c;color:#f6e9dc}
+.B .rule{height:1px;background:linear-gradient(90deg,transparent,#b8964f,transparent);margin:14px 0}
+.B .live b{color:#3d6b3a}
+.B .stars{color:#a8742a}
+
+/* C: 포르투나 보라·금 — 깊은 자줏빛 밤 + 금 */
+.C{background:#1d1426;color:#efe6f3}
+.C .logo,.C h1{color:#e8cf9a}
+.C .sub,.C .mini,.C .tag{color:#b3a2bf}
+.C .chips span{border:1px solid rgba(232,207,154,.3);color:#cdbfd8}
+.C .chips span.on{background:rgba(232,207,154,.18);color:#f1dfb5;border-color:rgba(232,207,154,.7)}
+.C .feat,.C .pc{background:#271b33;border:1px solid rgba(232,207,154,.22)}
+.C .ph{background:#33243f;color:#e8cf9a}
+.C .st{background:rgba(29,20,38,.85);color:#a8d1a2}
+.C .btn{background:#e8cf9a;color:#271b33}
+.C .moon{position:absolute;right:22px;top:58px;width:54px;height:54px;border-radius:50%;box-shadow:-10px 6px 0 0 #e8cf9a;opacity:.55}
+.C .live b{color:#a8d1a2}
+.C .stars{color:#e8cf9a}
+.cap{font-family:'MB';font-size:12px;letter-spacing:.2em;margin-bottom:-14px;opacity:.8}
+</style></head>
+<body>
+<div class="app A">
+  <div class="orbit"></div><div class="orbit2"></div><div class="moon"></div>
+  <div class="top"><span class="logo">PICO LAB</span><span class="mini">내 Orb 1,250</span></div>
+  <h1>오늘, 누구에게<br>물어볼까요</h1>
+  <p class="sub">내 사주를 아는 상담사와 1:1로. 쓴 만큼만.</p>
+  <div class="rule"></div>
+  <div class="live"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#5f9a5a"></span>지금 상담 가능 <b>3명</b></div>
+  <div class="chips"><span class="on">전체</span><span>연애·궁합</span><span>재물</span><span>타로</span><span>사주</span><span>진로</span></div>
+  <div class="feat">
+    <div class="ph">윤</div>
+    <div class="tx">
+      <span class="mini">대표 상담사</span>
+      <span class="nm">윤은채</span>
+      <span class="mini"><span class="stars">★ 4.9</span> · 후기 128 · 경력 10년</span>
+      <span class="tag">사주 · 타로 · 점성술</span>
+      <span class="mini" style="margin-top:auto">30초 100 Orb</span>
+      <div class="btn">지금 상담하기</div>
+    </div>
+    <div class="seal">恩<br>彩</div>
+  </div>
+  <div class="grid">
+    <div class="pc"><div class="ph">하<span class="st">● 상담 가능</span></div><div class="tx"><span class="nm">하윤</span><span class="mini"><span class="stars">★ 4.8</span> · 후기 64</span><span class="tag">타로 · 연애</span><div class="btn">상담</div></div></div>
+    <div class="pc"><div class="ph">도<span class="st" style="color:#c08a3a">● 상담 중</span></div><div class="tx"><span class="nm">도원</span><span class="mini"><span class="stars">★ 4.7</span> · 후기 41</span><span class="tag">사주 · 재물</span><div class="btn" style="opacity:.5">상담 중</div></div></div>
+  </div>
+</div>
+</body></html>
