@@ -7,7 +7,9 @@ function csSession() {
   try {
     var s = JSON.parse(localStorage.getItem('pico_session') || 'null');
     var u = csUser();
-    if (!s || !s.token || !u || s.uid !== u.id) return null;
+    // 상담 확인증이 있으면 그걸 믿는다(서버가 카카오로 확인한 계정). 피코랩에 저장된 계정과 다르면
+    // 예전엔 확인증을 버려서 '로그인 → 다시 로그인' 이 끝없이 돌 수 있었다(2026-12-09)
+    if (!s || !s.token) return null;
     return s;
   } catch (e) { return null; }
 }

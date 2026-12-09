@@ -38,7 +38,8 @@
 <div class="wrap">
   <h1>상담사 화면</h1>
   <div id="login" class="note" style="display:none">상담사 본인 확인이 필요해요. <button class="btn" onclick="csLogin()">카카오로 로그인</button></div>
-  <div id="notMe" class="note" style="display:none">이 계정은 상담사로 등록돼 있지 않아요. 관리자에게 피코랩 로그인 이메일을 알려 주세요.</div>
+  <div id="notMe" class="note" style="display:none"></div>
+  <div id="err" class="note" style="display:none;color:#8a2a1c"></div>
   <div id="desk" style="display:none">
     <div class="top">
       <div><b id="myName"></b> <span class="stat" id="myPrice"></span></div>
@@ -81,7 +82,8 @@ function enablePush() {
     }).then(function (r) { if (r && r.ok) { alert('알림을 켰습니다. 새 요청이 오면 이 휴대폰으로 알려 드려요.'); pushState(); } else alert('알림 등록에 실패했어요. 다시 눌러 주세요.'); });
   }).catch(function (e) { alert('알림을 켤 수 없어요: ' + (e && e.message || e)); });
 }
-function schedule() { clearTimeout(deskTimer); deskTimer = setTimeout(refresh, deskRoom && deskRoom.live() ? 15000 : 5000); }
+var halt = false;
+function schedule() { if (halt) return; clearTimeout(deskTimer); deskTimer = setTimeout(refresh, deskRoom && deskRoom.live() ? 15000 : 5000); }
 function beep() {
   try { var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(); o.frequency.value = 880; o.connect(a.destination); o.start(); setTimeout(function () { o.stop(); a.close(); }, 250); } catch (e) {}
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
@@ -89,9 +91,16 @@ function beep() {
 function refresh() {
   if (!csSession()) { document.getElementById('login').style.display = ''; return; }
   csApi('/consult/desk').then(function (j) {
-    if (j._status === 401) { document.getElementById('login').style.display = ''; document.getElementById('desk').style.display = 'none'; return; }
-    if (j.error === 'not_counselor') { document.getElementById('notMe').style.display = ''; return; }
-    if (!j.ok) return;
+    var err = document.getElementById('err');
+    if (j._status === 401) { halt = true; document.getElementById('login').style.display = ''; document.getElementById('desk').style.display = 'none'; return; }
+    if (j.error === 'not_counselor') {
+      halt = true;
+      var n = document.getElementById('notMe');
+      n.innerHTML = '지금 로그인한 계정(' + csEsc(j.name || '이름 없음') + ', ' + csEsc(String(j.uid || '').slice(0, 8)) + ')은 상담사로 등록돼 있지 않아요.<br>상담사로 등록한 카카오 계정으로 다시 로그인해 주세요. <button class="btn" onclick="localStorage.removeItem('pico_session');localStorage.removeItem('pico_user');csLogin()">다른 계정으로 로그인</button>';
+      n.style.display = ''; return;
+    }
+    if (!j.ok) { err.textContent = '서버 응답 오류: ' + (j.error || j._status) + (j.detail ? ' · ' + j.detail : '') + ' — 잠시 뒤 저절로 다시 시도합니다'; err.style.display = ''; return; }
+    err.style.display = 'none';
     me = j.me;
     if (!deskRoom) deskRoom = csRoom('d:' + me.id, function (o) { if (o.t === 'refresh') { clearTimeout(deskTimer); refresh(); } });
     document.getElementById('desk').style.display = '';
@@ -114,7 +123,7 @@ function refresh() {
     }).join('');
     var openId = active ? active.id : null;
     if (openId && chatId !== openId) openChat(openId);
-  }).then(schedule, schedule);
+  }).catch(function (e) { var err = document.getElementById('err'); err.textContent = '연결 오류: ' + (e && e.message || e) + ' — 잠시 뒤 다시 시도합니다'; err.style.display = ''; }).then(schedule, schedule);
 }
 function openChat(id) {
   if (chat) chat.stop();
