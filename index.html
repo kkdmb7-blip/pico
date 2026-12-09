@@ -4748,6 +4748,7 @@ function handleKakaoCallback(code) {
   .then(function(r) { return r.json(); })
   .then(function(data) {
     if (!data.access_token) throw new Error('no token');
+    window._kakaoAccessToken = data.access_token;   // 상담(돈이 오가는 기능)용 세션 토큰을 받는 데 쓴다 — 저장하지 않는다
     return fetch('https://kapi.kakao.com/v2/user/me', {
       headers: { Authorization: 'Bearer ' + data.access_token }
     });
@@ -4790,6 +4791,16 @@ function handleKakaoCallback(code) {
       currentUser = { id: userId, name: name, avatar: avatar, email: email, _v: resolved_v };
       localStorage.setItem('pico_user', JSON.stringify(currentUser));
       updateAuthUI();
+      // 상담 세션 토큰 (2026-12-09) — 워커가 카카오에 직접 확인하고 서명해 준다. 실패해도 로그인은 그대로
+      try {
+        fetch(WORKER_BASE + '/auth/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ access_token: window._kakaoAccessToken }) })
+          .then(function(r) { return r.json(); })
+          .then(function(j) {
+            if (j && j.token) localStorage.setItem('pico_session', JSON.stringify({ token: j.token, uid: j.uid, at: Date.now() }));
+            var back = localStorage.getItem('pico_after_login');
+            if (back && /^\/[a-z0-9\-]+\.html$/i.test(back)) { localStorage.removeItem('pico_after_login'); location.href = back; }
+          }).catch(function() {});
+      } catch (e) {}
       if (resolved && resolved.signup_bonus) {
         try { showSignupBonusModal(resolved.signup_bonus); } catch(e) {}
         // 신규 가입 + 초대 링크 ref 있으면 referral 처리 → 양쪽 50 Orb

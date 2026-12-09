@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>상담사 관리 · 피코랩</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+  body { margin:0; background:#f4ede0; color:#241a10; font-family:'Pretendard Variable',Pretendard,sans-serif; }
+  .wrap { max-width:900px; margin:0 auto; padding:18px 16px 60px; }
+  h1 { font-size:22px; } h2 { font-size:17px; margin-top:28px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; background:#fbf7ee; }
+  th, td { border-bottom:1px solid rgba(36,26,16,0.12); padding:7px 6px; text-align:left; vertical-align:top; }
+  input, textarea, select { font:inherit; font-size:14px; padding:6px 8px; border:1px solid rgba(36,26,16,0.24); border-radius:8px; background:#fff; }
+  label { display:block; font-size:12px; color:#6b5a44; margin-top:8px; }
+  .btn { padding:7px 12px; border-radius:9px; border:1px solid rgba(138,42,28,0.42); background:rgba(138,42,28,0.07); color:#8a2a1c; font-weight:600; cursor:pointer; font-family:inherit; }
+  .form { background:#fbf7ee; border:1px solid rgba(36,26,16,0.12); border-radius:12px; padding:12px 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:4px 12px; }
+  .sub { color:#6b5a44; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>상담사 관리</h1>
+  <p class="sub">관리 비밀번호(워커 ADMIN_SECRET)로 들어갑니다. 이 기기에만 저장됩니다. <button class="btn" onclick="setKey()">비밀번호 다시 넣기</button></p>
+
+  <h2>상담사</h2>
+  <table id="tbl"><thead><tr><th>이름</th><th>계정</th><th>30초 단가</th><th>수수료</th><th>채팅/전화</th><th>상태</th><th></th></tr></thead><tbody></tbody></table>
+
+  <h2 id="fTitle">새 상담사 넣기</h2>
+  <div class="form">
+    <input type="hidden" id="f_id">
+    <div class="grid">
+      <div><label>이름</label><input id="f_name"></div>
+      <div><label>피코랩 로그인 이메일 (상담사 화면 열 계정)</label><input id="f_email" placeholder="카카오 이메일"></div>
+      <div><label>30초 단가 (Orb, 1 Orb≈10원)</label><input id="f_price_30s" type="number" value="100"></div>
+      <div><label>플랫폼 수수료 %</label><input id="f_commission_pct" type="number" value="30"></div>
+      <div><label>순서 (작을수록 위)</label><input id="f_sort" type="number" value="0"></div>
+      <div><label>전화 받을 번호 (손님에게 안 보임)</label><input id="f_phone"></div>
+    </div>
+    <label>한 줄 소개</label><input id="f_title" style="width:100%">
+    <label>태그 (쉼표로: 사주, 타로, 연애)</label><input id="f_tags" style="width:100%">
+    <label>사진 주소</label><input id="f_photo_url" style="width:100%">
+    <label>소개글</label><textarea id="f_intro" rows="4" style="width:100%"></textarea>
+    <label><input type="checkbox" id="f_can_chat" checked> 채팅 상담</label>
+    <label><input type="checkbox" id="f_can_phone"> 전화 상담 (050 업체 연결 뒤 작동)</label>
+    <label><input type="checkbox" id="f_active" checked> 손님 목록에 보이기</label>
+    <p><button class="btn" onclick="save()">저장</button> <button class="btn" style="color:#6b5a44;border-color:rgba(36,26,16,0.24);background:transparent" onclick="clearForm()">비우기</button> <span id="msg" class="sub"></span></p>
+  </div>
+
+  <h2>정산</h2>
+  <p class="sub"><input type="month" id="month"> <button class="btn" onclick="settle()">보기</button></p>
+  <table id="stl"><thead><tr><th>상담사</th><th>건수</th><th>분</th><th>손님이 쓴 Orb</th><th>수수료</th><th>상담사 몫 Orb</th><th>상담사 몫 원(약)</th><th>플랫폼 Orb</th></tr></thead><tbody></tbody></table>
+</div>
+<script>
+var API = 'https://fortuna.kkdmb7.workers.dev', list = [];
+function key() { return localStorage.getItem('pico_admin_secret') || ''; }
+function setKey() { var k = prompt('관리 비밀번호'); if (k) { localStorage.setItem('pico_admin_secret', k); load(); } }
+function api(path, body) {
+  return fetch(API + path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + key(), 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+    .then(function (r) { return r.json().then(function (j) { if (r.status === 403) { j.error = '비밀번호가 맞지 않습니다'; } return j; }); });
+}
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+var F = ['name', 'email', 'price_30s', 'commission_pct', 'sort', 'phone', 'title', 'tags', 'photo_url', 'intro'];
+function load() {
+  if (!key()) return setKey();
+  api('/admin/consult/counselors').then(function (j) {
+    if (!j.ok) { alert(j.error); return; }
+    list = j.counselors;
+    document.querySelector('#tbl tbody').innerHTML = list.map(function (c, i) {
+      return '<tr><td>' + esc(c.name) + '</td><td>' + (c.user_id ? '연결됨' : '<span style="color:#8a2a1c">없음</span>') + '</td><td>' + c.price_30s + '</td><td>' + c.commission_pct + '%</td><td>' + (c.can_chat ? '채팅 ' : '') + (c.can_phone ? '전화' : '') + '</td><td>' + (c.active ? c.status : '숨김') + '</td><td><button class="btn" onclick="edit(' + i + ')">고치기</button></td></tr>';
+    }).join('') || '<tr><td colspan="7">아직 없습니다</td></tr>';
+  });
+}
+function edit(i) {
+  var c = list[i];
+  document.getElementById('f_id').value = c.id;
+  F.forEach(function (k) { var el = document.getElementById('f_' + k); if (el) el.value = k === 'tags' ? (c.tags || []).join(', ') : (k === 'email' ? '' : (c[k] == null ? '' : c[k])); });
+  document.getElementById('f_email').placeholder = c.user_id ? '바꿀 때만 입력' : '카카오 이메일';
+  ['can_chat', 'can_phone', 'active'].forEach(function (k) { document.getElementById('f_' + k).checked = !!c[k]; });
+  document.getElementById('fTitle').textContent = c.name + ' 고치기';
+  window.scrollTo(0, document.getElementById('fTitle').offsetTop - 10);
+}
+function clearForm() { document.getElementById('f_id').value = ''; F.forEach(function (k) { document.getElementById('f_' + k).value = ''; }); document.getElementById('f_price_30s').value = 100; document.getElementById('f_commission_pct').value = 30; document.getElementById('fTitle').textContent = '새 상담사 넣기'; }
+function save() {
+  var b = {};
+  var id = document.getElementById('f_id').value; if (id) b.id = id;
+  F.forEach(function (k) { var v = document.getElementById('f_' + k).value; if (k === 'email' && !v) return; b[k] = v; });
+  ['can_chat', 'can_phone', 'active'].forEach(function (k) { b[k] = document.getElementById('f_' + k).checked; });
+  api('/admin/consult/counselors', b).then(function (j) {
+    document.getElementById('msg').textContent = j.ok ? '저장했습니다' : (j.error || '저장 실패');
+    if (j.ok) { clearForm(); load(); }
+  });
+}
+function settle() {
+  var m = document.getElementById('month').value;
+  api('/admin/consult/settlement' + (m ? '?month=' + m : '')).then(function (j) {
+    if (!j.ok) return alert(j.error);
+    document.querySelector('#stl tbody').innerHTML = j.rows.map(function (r) {
+      return '<tr><td>' + esc(r.name) + '</td><td>' + r.sessions + '</td><td>' + r.minutes + '</td><td>' + r.orb.toLocaleString() + '</td><td>' + r.commission_pct + '%</td><td>' + r.counselor_orb.toLocaleString() + '</td><td>' + r.counselor_won.toLocaleString() + '</td><td>' + r.platform_orb.toLocaleString() + '</td></tr>';
+    }).join('') || '<tr><td colspan="8">' + j.month + ' 상담 없음</td></tr>';
+  });
+}
+document.getElementById('month').value = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
+load(); settle();
+</script>
+</body>
+</html>
