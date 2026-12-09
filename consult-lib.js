@@ -58,6 +58,7 @@ function CsChat(el, sessionId, role, onEnd) {
   el.innerHTML =
     '<div class="cs-chat">' +
       '<div class="cs-bar"><span class="cs-who"></span><span class="cs-time"></span></div>' +
+      '<div class="cs-info" style="display:none;padding:10px 12px;border-bottom:1px solid rgba(36,26,16,0.12);font-size:13px;line-height:1.6;background:rgba(61,107,58,0.06)"></div>' +
       '<div class="cs-msgs"></div>' +
       '<div class="cs-input"><textarea rows="1" placeholder="메시지 입력"></textarea><button class="cs-send">보내기</button></div>' +
       '<div class="cs-foot"><span class="cs-bal"></span><button class="cs-end">상담 끝내기</button></div>' +
@@ -97,6 +98,16 @@ function CsChat(el, sessionId, role, onEnd) {
         if ((j.messages || []).length && near) box.scrollTop = box.scrollHeight;
         var was = session && session.status;
         session = j.session; tickAt = Date.now();
+        // 상담사에게만: 손님이 보낸 사주 요약 (2026-12-09 — 생년월일 묻느라 손님 Orb 쓰지 않게)
+        var ci = session.client_info, inf = $('.cs-info');
+        if (role === 'counselor' && ci && !inf.dataset.done) {
+          inf.dataset.done = '1'; inf.style.display = '';
+          var fv = ci.five ? ['wood', 'fire', 'earth', 'metal', 'water'].map(function (k, i) { return '목화토금수'.charAt(i) + ' ' + Math.round(ci.five[k] || 0) + '%'; }).join(' · ') : '';
+          inf.innerHTML = '<b>손님 사주</b> ' + csEsc(ci.name || '') + ' · ' + csEsc(ci.gender || '') + ' · ' + csEsc(ci.birth || '') +
+            (ci.pillars ? '<br>' + csEsc(ci.pillars) + (ci.ilgan ? ' (일간 ' + csEsc(ci.ilgan) + ')' : '') : '') +
+            '<br>' + [ci.strength, ci.geokguk, ci.yongshin ? '용신 ' + ci.yongshin : '', ci.daeun ? '지금 대운 ' + ci.daeun : ''].filter(Boolean).map(csEsc).join(' · ') +
+            (fv ? '<br><span style="color:#6b5a44">' + fv + '</span>' : '') + (ci.error ? '<br><span style="color:#8a2a1c">' + csEsc(ci.error) + '</span>' : '');
+        }
         if (j.counselor && role === 'user') $('.cs-who').dataset.name = j.counselor.name;
         if (role === 'user' && j.balance != null) $('.cs-bal').textContent = '남은 Orb ' + csNum(j.balance) + ' (잡아 둔 것 제외)';
         paint();
