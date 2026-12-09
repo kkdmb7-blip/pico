@@ -32,10 +32,27 @@ function csEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, functi
 function csClock(sec) { sec = Math.max(0, Math.floor(sec || 0)); var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
 function csNum(n) { return Number(n || 0).toLocaleString('ko-KR'); }
 
+/* 실시간 방 연결 (2026-12-09) — 서버가 '새 글·상태 바뀜'을 바로 밀어 준다. 끊기면 다시 붙고, 그동안은 묻기로 따라잡는다.
+   onData(obj) · 반환값 .live() = 지금 붙어 있나 · .close() */
+function csRoom(room, onData) {
+  var ws = null, alive = false, closed = false, wait = 1000, pinger = null;
+  function open() {
+    var s = csSession(); if (!s || closed) return;
+    try { ws = new WebSocket(CS_API.replace(/^http/, 'ws') + '/consult/ws?room=' + encodeURIComponent(room) + '&token=' + encodeURIComponent(s.token)); } catch (e) { return retry(); }
+    ws.onopen = function () { alive = true; wait = 1000; clearInterval(pinger); pinger = setInterval(function () { try { ws.send('ping'); } catch (e) {} }, 25000); onData({ t: 'refresh', why: 'open' }); };
+    ws.onmessage = function (e) { if (e.data === 'pong') return; try { onData(JSON.parse(e.data)); } catch (er) {} };
+    ws.onclose = function () { alive = false; clearInterval(pinger); retry(); };
+    ws.onerror = function () { try { ws.close(); } catch (e) {} };
+  }
+  function retry() { if (closed) return; setTimeout(open, wait); wait = Math.min(wait * 2, 30000); }
+  open();
+  return { live: function () { return alive; }, close: function () { closed = true; clearInterval(pinger); try { ws && ws.close(); } catch (e) {} } };
+}
+
 /* 채팅 상자 — 손님·상담사 같이 쓴다
    el: 그릴 자리, sessionId, role('user'|'counselor'), onEnd(session) */
 function CsChat(el, sessionId, role, onEnd) {
-  var self = this, lastId = 0, timer = null, session = null, tickAt = 0, stopped = false;
+  var self = this, lastId = 0, timer = null, session = null, tickAt = 0, stopped = false, room = null, seenIds = {};
   el.innerHTML =
     '<div class="cs-chat">' +
       '<div class="cs-bar"><span class="cs-who"></span><span class="cs-time"></span></div>' +
@@ -47,6 +64,7 @@ function CsChat(el, sessionId, role, onEnd) {
   var box = $('.cs-msgs'), ta = $('textarea');
 
   function add(m) {
+    if (m.id != null) { if (seenIds[m.id]) return; seenIds[m.id] = 1; }
     var d = document.createElement('div');
     d.className = 'cs-m cs-' + (m.sender === 'system' ? 'sys' : (m.sender === role ? 'me' : 'them'));
     d.innerHTML = csEsc(m.body).replace(/\n/g, '<br>');
@@ -81,9 +99,10 @@ function CsChat(el, sessionId, role, onEnd) {
         if (role === 'user' && j.balance != null) $('.cs-bal').textContent = '남은 Orb ' + csNum(j.balance) + ' (잡아 둔 것 제외)';
         paint();
         if (was === 'waiting' && session.status === 'active' && navigator.vibrate) navigator.vibrate(200);
-        if (session.status !== 'waiting' && session.status !== 'active') { stopped = true; if (onEnd) onEnd(session); return; }
+        if (session.status !== 'waiting' && session.status !== 'active') { stopped = true; if (room) room.close(); if (onEnd) onEnd(session); return; }
       }
-      timer = setTimeout(poll, document.hidden ? 8000 : 3000);
+      // 실시간 연결이 살아 있으면 15초에 한 번만 묻는다(시간·잔액 맞추기용)
+      timer = setTimeout(poll, room && room.live() ? 15000 : (document.hidden ? 8000 : 3000));
     }).catch(function () { timer = setTimeout(poll, 6000); });
   }
   function send() {
@@ -103,5 +122,14 @@ function CsChat(el, sessionId, role, onEnd) {
   };
   setInterval(paint, 1000);
   poll();
-  self.stop = function () { stopped = true; clearTimeout(timer); };
+  room = csRoom('s:' + sessionId, function (o) {
+    if (stopped) return;
+    if (o.t === 'msg' && o.m) {
+      var near = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+      add(o.m); lastId = Math.max(lastId, o.m.id);
+      if (near || o.m.sender === role) box.scrollTop = box.scrollHeight;
+      if (o.m.sender !== role && o.m.sender !== 'system' && document.hidden && navigator.vibrate) navigator.vibrate(100);
+    } else if (o.t === 'refresh') { clearTimeout(timer); poll(); }
+  });
+  self.stop = function () { stopped = true; clearTimeout(timer); if (room) room.close(); };
 }
