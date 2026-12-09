@@ -25,9 +25,14 @@ const isKakao = c => /fee500|254,\s*229,\s*0/i.test(c);
 // 오행·상태 색(초록·파랑·빨강 막대 등)은 남긴다: 채도가 높으면 의미 색으로 본다
 const sat = ([r, g, b]) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx === 0 ? 0 : (mx - mn) / mx; };
 const isRedInk = c => { const v = rgb(c); return v && v[0] > 100 && v[0] < 200 && v[1] < 70 && v[2] < 60; };
+// 오행 색은 뜻이 있는 색이라 덮지 않는다.
+// 금 #E0E0E0 은 회색(채도 0)이라 '흰 바탕'으로 잘못 보고 먹빛으로 덮여 막대가 사라졌다(12-09). 따로 지킨다.
+const FIVE_HEX = new Set(['#00c853', '#ff1744', '#ffd600', '#e0e0e0', '#1565c0']);
+const isFive = c => { const m = String(c).toLowerCase().match(/#[0-9a-f]{6}\b/); return !!m && FIVE_HEX.has(m[0]); };
+const isFiveSel = sel => /\b(bg|tc)-(wood|fire|earth|metal|water)\b/.test(sel);
 
 function bgFix(val) {
-  if (isKakao(val)) return null;
+  if (isKakao(val) || isFive(val)) return null;
   if (/gradient/i.test(val)) {
     // 그라데이션: 밝은 색이 섞였으면 카드색 한 가지로
     const cs = (val.match(/#[0-9a-f]{3,6}\b|rgba?\([^)]*\)/gi) || []).map(rgb).filter(Boolean);
@@ -45,6 +50,7 @@ function bgFix(val) {
 const MEAN_RED = /화|火|fire|flame|흉|bad|err|warn|상극|danger|yang|양/i;
 function colorFix(val, sel) {
   const v = rgb(val); if (!v || isKakao(val)) return null;
+  if (sel && isFiveSel(sel)) return null;   // 오행 글자색은 아래 고정 블록에서 따로 정한다
   if (isRedInk(val)) return sel && MEAN_RED.test(sel) ? '#e8826f' : '#e2b979';
   if (sat(v) > 0.5 && lum(v) > 0.25) return null;            // 의미 색
   const L = lum(v);
@@ -69,6 +75,7 @@ for (const f of pages) {
     for (const r of css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
       const sel = r[1].trim().replace(/\s+/g, ' ');
       if (!sel || /^(from|to|\d+%)/.test(sel) || /:root|^html|^body$|canvas|::-webkit/.test(sel)) continue;
+      if (isFiveSel(sel)) continue;   // 오행 칩·글자색은 자동 덮기 대상이 아니다
       for (const d of r[2].split(';')) {
         const i = d.indexOf(':'); if (i < 0) continue;
         const prop = d.slice(0, i).trim().toLowerCase(), val = d.slice(i + 1).replace(/!important/, '').trim();
@@ -95,6 +102,20 @@ for (const f of pages.concat(fs.readdirSync(ROOT).filter(f => f.endsWith('.js'))
 }
 const esc = s => s.replace(/"/g, '\\"');
 let out = '/* AUTO-START — scripts/gen-night.cjs 가 만든다. 손으로 고치지 말 것 */\n';
+// 오행 색: 칩 바탕은 원래 밝은 색 그대로(어두운 바탕에서 또렷하다), 글자색만 어두운 바탕용으로 올린다.
+out += [
+  '/* 오행 — 먹빛 바탕에서 다섯 색이 모두 보이게 */',
+  'html .bg-wood  { background:#00C853 !important; color:#052e13 !important; }',
+  'html .bg-fire  { background:#FF1744 !important; color:#fff !important; }',
+  'html .bg-earth { background:#FFD600 !important; color:#1a1200 !important; }',
+  'html .bg-metal { background:#E0E0E0 !important; color:#1a1a1a !important; }',
+  'html .bg-water { background:#1565C0 !important; color:#fff !important; }',
+  'html .tc-wood  { color:#5fd38a !important; }',
+  'html .tc-fire  { color:#f2897a !important; }',
+  'html .tc-earth { color:#e3bd62 !important; }',
+  'html .tc-metal { color:#cdd3dd !important; }',
+  'html .tc-water { color:#73a9e8 !important; }',
+].join('\n') + '\n';
 // 페이지 안 규칙이 pico-night.css 보다 뒤에 오고 !important 도 쓰므로, 선택자마다 html 을 붙여 한 단계 세게
 const up = sel => sel.split(',').map(x => { x = x.trim(); return /^html/.test(x) ? x : /^body/.test(x) ? 'html ' + x : 'html ' + x; }).join(', ');
 for (const [sel, ds] of rules) {
