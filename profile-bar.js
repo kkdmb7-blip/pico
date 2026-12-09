@@ -74,8 +74,8 @@
 
   // ── Bar Styles (cream theme) ───────────────────────────
   var BAR_STYLE = [
-    'background:rgba(249,241,222,0.97)',
-    'border-bottom:1px solid rgba(154,138,96,0.25)',
+    'background:rgba(18,21,31,0.96)',
+    'border-bottom:1px solid rgba(201,164,92,0.22)',
     'padding:8px 16px',
     'display:flex',
     'align-items:center',
@@ -89,7 +89,7 @@
   ].join(';');
 
   var BTN_BASE = [
-    'border:1px solid rgba(154,138,96,0.35)',
+    'border:1px solid rgba(201,164,92,0.35)',
     'border-radius:10px',
     'padding:6px 11px',
     'font-size:12px',
@@ -100,9 +100,9 @@
     'white-space:nowrap'
   ].join(';');
 
-  var BTN_ACCENT = BTN_BASE + ';background:#fcf7ea;color:#1a120a;border:1.5px solid rgba(26,18,10,0.4);';
-  var BTN_GHOST  = BTN_BASE + ';background:#fcf7ea;color:#5a4830;';
-  var BTN_NEW    = BTN_BASE + ';background:#fcf7ea;color:#5a4830;border:1px solid rgba(154,138,96,0.35);';
+  var BTN_ACCENT = BTN_BASE + ';background:rgba(201,164,92,0.14);color:#e9d9b0;border:1.5px solid rgba(201,164,92,0.6);';
+  var BTN_GHOST  = BTN_BASE + ';background:#1a1e2b;color:#a59d8c;';
+  var BTN_NEW    = BTN_BASE + ';background:#1a1e2b;color:#a59d8c;border:1px solid rgba(201,164,92,0.35);';
 
   // ── Dropdown ───────────────────────────────────────────
   var DD_STYLE = [
@@ -110,8 +110,8 @@
     'top:calc(100% + 4px)',
     'left:0',
     'min-width:220px',
-    'background:#fcf7ea',
-    'border:1px solid rgba(154,138,96,0.35)',
+    'background:#1a1e2b',
+    'border:1px solid rgba(201,164,92,0.35)',
     'border-radius:12px',
     'box-shadow:0 8px 24px rgba(60,40,20,0.18)',
     'z-index:300',
@@ -122,9 +122,9 @@
   var DD_ITEM = [
     'padding:11px 14px',
     'font-size:13px',
-    'color:#4a3a2a',
+    'color:#c9bfa9',
     'cursor:pointer',
-    'border-bottom:1px solid rgba(154,138,96,0.18)',
+    'border-bottom:1px solid rgba(201,164,92,0.16)',
     'font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif'
   ].join(';');
 
@@ -156,7 +156,7 @@
 
     // Label
     var lbl = document.createElement('span');
-    lbl.style.cssText = 'font-size:11.5px;color:#7a6850;margin-right:2px;white-space:nowrap;font-weight:600;letter-spacing:0.02em;';
+    lbl.style.cssText = 'font-size:11.5px;color:#a59d8c;margin-right:2px;white-space:nowrap;font-weight:600;letter-spacing:0.02em;';
     lbl.textContent = '조회';
     bar.appendChild(lbl);
 
@@ -184,7 +184,7 @@
 
     if (profiles.length === 0) {
       var noItem = document.createElement('div');
-      noItem.style.cssText = DD_ITEM + ';color:#7a6850;cursor:default;';
+      noItem.style.cssText = DD_ITEM + ';color:#a59d8c;cursor:default;';
       noItem.textContent = '저장된 프로필이 없습니다';
       dd.appendChild(noItem);
     } else {
@@ -192,8 +192,8 @@
         var item = document.createElement('div');
         item.style.cssText = DD_ITEM;
         item.textContent = displayName(p) + ' · ' + (p.gender === 'male' ? '남' : '여');
-        item.addEventListener('mouseenter', function () { item.style.background = 'rgba(138,106,21,0.10)'; item.style.color = '#3a2a10'; });
-        item.addEventListener('mouseleave', function () { item.style.background = ''; item.style.color = '#4a3a2a'; });
+        item.addEventListener('mouseenter', function () { item.style.background = 'rgba(201,164,92,0.12)'; item.style.color = '#e9d9b0'; });
+        item.addEventListener('mouseleave', function () { item.style.background = ''; item.style.color = '#c9bfa9'; });
         item.addEventListener('click', function () {
           dd.style.display = 'none';
           window.location.href = buildUrl(profileToParams(p));
@@ -226,7 +226,7 @@
     var urlP = new URLSearchParams(window.location.search);
     if (urlP.get('year')) {
       var infoSpan = document.createElement('span');
-      infoSpan.style.cssText = 'margin-left:auto;font-size:11px;color:#7a6850;white-space:nowrap;';
+      infoSpan.style.cssText = 'margin-left:auto;font-size:11px;color:#a59d8c;white-space:nowrap;';
       infoSpan.textContent = urlP.get('year') + '.' + String(urlP.get('month')).padStart(2,'0') + '.' + String(urlP.get('day')).padStart(2,'0');
       if (urlP.get('hour')) infoSpan.textContent += ' ' + String(urlP.get('hour')).padStart(2,'0') + ':' + String(urlP.get('minute')||0).padStart(2,'0');
       bar.appendChild(infoSpan);
@@ -250,29 +250,29 @@
 
     var modal = document.createElement('div');
     modal.style.cssText = [
-      'background:#f9f1de',
-      'border:1px solid rgba(154,138,96,0.35)',
+      'background:#1a1e2b',
+      'border:1px solid rgba(201,164,92,0.35)',
       'border-radius:16px',
       'padding:28px 24px',
       'width:90%',
       'max-width:340px',
       'max-height:90vh',
       'overflow-y:auto',
-      'color:#3a2a10',
+      'color:#ece4d2',
       'box-shadow:0 20px 60px rgba(60,40,20,0.25)'
     ].join(';');
 
     modal.innerHTML = [
-      '<h3 style="font-family:\'Cinzel\',\'Noto Serif KR\',serif;font-size:18px;margin-bottom:6px;letter-spacing:0.15em;color:#3a2a10;">새로 입력</h3>',
-      '<p style="font-size:13px;color:#7a6850;margin-bottom:20px;">직접 생년월일을 입력하여 조회합니다</p>',
+      '<h3 style="font-family:\'Cinzel\',\'Noto Serif KR\',serif;font-size:18px;margin-bottom:6px;letter-spacing:0.15em;color:#e9d9b0;">새로 입력</h3>',
+      '<p style="font-size:13px;color:#a59d8c;margin-bottom:20px;">직접 생년월일을 입력하여 조회합니다</p>',
 
       '<div style="margin-bottom:14px;">',
-        '<label style="font-size:12px;color:#5a4830;display:block;margin-bottom:6px;font-weight:600;">이름 (선택)</label>',
+        '<label style="font-size:12px;color:#a59d8c;display:block;margin-bottom:6px;font-weight:600;">이름 (선택)</label>',
         '<input id="pb-name" type="text" placeholder="홍길동" style="width:100%;box-sizing:border-box;' + selectStyle() + '" />',
       '</div>',
 
       '<div style="margin-bottom:14px;">',
-        '<label style="font-size:12px;color:#5a4830;display:block;margin-bottom:6px;font-weight:600;">생년월일</label>',
+        '<label style="font-size:12px;color:#a59d8c;display:block;margin-bottom:6px;font-weight:600;">생년월일</label>',
         '<div style="display:flex;gap:6px;">',
           '<select id="pb-year" style="flex:1.2;' + selectStyle() + '"><option value="">년</option></select>',
           '<select id="pb-month" style="flex:0.9;' + selectStyle() + '"><option value="">월</option></select>',
@@ -281,7 +281,7 @@
       '</div>',
 
       '<div style="margin-bottom:14px;">',
-        '<label style="font-size:12px;color:#5a4830;display:block;margin-bottom:6px;font-weight:600;">태어난 시간</label>',
+        '<label style="font-size:12px;color:#a59d8c;display:block;margin-bottom:6px;font-weight:600;">태어난 시간</label>',
         '<div style="display:flex;gap:6px;">',
           '<select id="pb-hour" style="flex:1.1;' + selectStyle() + '">',
             '<option value="unknown" selected>시 모름</option>',
@@ -294,16 +294,16 @@
       '</div>',
 
       '<div style="margin-bottom:20px;">',
-        '<label style="font-size:12px;color:#5a4830;display:block;margin-bottom:6px;font-weight:600;">성별</label>',
+        '<label style="font-size:12px;color:#a59d8c;display:block;margin-bottom:6px;font-weight:600;">성별</label>',
         '<div style="display:flex;gap:8px;">',
-          '<button id="pb-gM" onclick="window._pbSelectGender(\'male\')" style="flex:1;padding:10px;border-radius:8px;border:1.5px solid #1a120a;background:#1a120a;color:#fcf7ea;font-size:13px;cursor:pointer;font-weight:700;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;">남성 ♂</button>',
-          '<button id="pb-gF" onclick="window._pbSelectGender(\'female\')" style="flex:1;padding:10px;border-radius:8px;border:1.5px solid rgba(26,18,10,0.2);background:#fcf7ea;color:#7a6850;font-size:13px;cursor:pointer;font-weight:700;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;">여성 ♀</button>',
+          '<button id="pb-gM" onclick="window._pbSelectGender(\'male\')" style="flex:1;padding:10px;border-radius:8px;border:1.5px solid rgba(201,164,92,0.7);background:rgba(201,164,92,0.18);color:#e9d9b0;font-size:13px;cursor:pointer;font-weight:700;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;">남성 ♂</button>',
+          '<button id="pb-gF" onclick="window._pbSelectGender(\'female\')" style="flex:1;padding:10px;border-radius:8px;border:1.5px solid rgba(26,18,10,0.2);background:#fcf7ea;color:#a59d8c;font-size:13px;cursor:pointer;font-weight:700;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;">여성 ♀</button>',
         '</div>',
       '</div>',
 
       '<div style="display:flex;gap:8px;">',
-        '<button onclick="window._pbSubmitNew()" style="flex:1;padding:13px;border-radius:10px;background:#1a120a;color:#fcf7ea;border:none;font-size:14px;font-weight:700;cursor:pointer;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;box-shadow:0 2px 10px rgba(0,0,0,0.18);">조회하기</button>',
-        '<button onclick="window._pbCloseNew()" style="flex:0.5;padding:13px;border-radius:10px;background:#fcf7ea;border:1.5px solid rgba(26,18,10,0.15);color:#7a6850;font-size:13px;font-weight:700;cursor:pointer;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;">취소</button>',
+        '<button onclick="window._pbSubmitNew()" style="flex:1;padding:13px;border-radius:10px;background:rgba(201,164,92,0.16);color:#e9d9b0;border:1px solid rgba(201,164,92,0.6);font-size:14px;font-weight:700;cursor:pointer;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;box-shadow:0 2px 10px rgba(0,0,0,0.18);">조회하기</button>',
+        '<button onclick="window._pbCloseNew()" style="flex:0.5;padding:13px;border-radius:10px;background:#fcf7ea;border:1.5px solid rgba(26,18,10,0.15);color:#a59d8c;font-size:13px;font-weight:700;cursor:pointer;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;">취소</button>',
       '</div>'
     ].join('');
 
@@ -313,7 +313,7 @@
   }
 
   function selectStyle() {
-    return 'background:#fcf7ea;border:1px solid rgba(154,138,96,0.35);border-radius:8px;padding:10px 10px;color:#3a2a10;font-size:14px;outline:none;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;';
+    return 'background:#fcf7ea;border:1px solid rgba(201,164,92,0.35);border-radius:8px;padding:10px 10px;color:#e9d9b0;font-size:14px;outline:none;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;';
   }
 
   function openNewInputOverlay() {
@@ -352,8 +352,8 @@
     var mBtn = document.getElementById('pb-gM');
     var fBtn = document.getElementById('pb-gF');
     if (!mBtn || !fBtn) return;
-    var activeBase = 'flex:1;padding:10px;border-radius:8px;border:1.5px solid #1a120a;background:#1a120a;color:#fcf7ea;font-size:13px;cursor:pointer;font-weight:700;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;';
-    var ghostBase  = 'flex:1;padding:10px;border-radius:8px;border:1.5px solid rgba(26,18,10,0.2);background:#fcf7ea;color:#7a6850;font-size:13px;cursor:pointer;font-weight:700;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;';
+    var activeBase = 'flex:1;padding:10px;border-radius:8px;border:1.5px solid rgba(201,164,92,0.7);background:rgba(201,164,92,0.18);color:#e9d9b0;font-size:13px;cursor:pointer;font-weight:700;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;';
+    var ghostBase  = 'flex:1;padding:10px;border-radius:8px;border:1.5px solid rgba(26,18,10,0.2);background:#fcf7ea;color:#a59d8c;font-size:13px;cursor:pointer;font-weight:700;font-family:\'Pretendard Variable\',Pretendard,\'Noto Sans KR\',sans-serif;';
     if (_niGender === 'male') {
       mBtn.style.cssText = activeBase;
       fBtn.style.cssText = ghostBase;

@@ -1016,7 +1016,7 @@
     pet = document.createElement('button');
     pet.style.cssText = [
       'width:'+_petSize, 'height:'+_petSize, 'border-radius:50%', 'border:2px solid ' + s.bg,
-      'background:#f9f1de', 'cursor:pointer', 'padding:0',
+      'background:#1a1e2b', 'cursor:pointer', 'padding:0',
       'display:flex', 'align-items:center', 'justify-content:center',
       'box-shadow:0 0 12px ' + s.glow + ', 0 3px 10px rgba(0,0,0,0.15)',
       'pointer-events:auto', 'touch-action:none', '-webkit-touch-callout:none',
@@ -1435,7 +1435,7 @@
       egg.style.cssText = [
         'position:fixed','bottom:80px','right:16px',
         'width:52px','height:60px',
-        'background:linear-gradient(160deg,#fff9f0,#f0e8d8)',
+        'background:#1a1e2b',
         'border:2px solid rgba(180,140,80,0.4)',
         'border-radius:50% 50% 48% 48% / 55% 55% 45% 45%',
         'box-shadow:0 4px 16px rgba(0,0,0,0.15),inset 0 2px 4px rgba(255,255,255,0.8)',
