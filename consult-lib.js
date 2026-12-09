@@ -51,6 +51,27 @@ function csRoom(room, onData) {
   return { live: function () { return alive; }, close: function () { closed = true; clearInterval(pinger); try { ws && ws.close(); } catch (e) {} } };
 }
 
+/* 웹 푸시 켜기 (피코랩 index.html 과 같은 공개키) — 상담사 요청 알림 · 손님 찜 알림 */
+var CS_VAPID = 'BJY4cJSg25L1wOIkbJf06cIsONQT-un3frY2AZxZEMZO6Zm9j8a6MsmHVrcaRlQQHgwj0YcybLo-VZWLOt89V_g';
+function csPushEnable(silentOk) {
+  var u = csUser(); if (!u) return Promise.reject(new Error('로그인이 필요해요'));
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification) return Promise.reject(new Error('이 브라우저는 알림을 지원하지 않아요 (아이폰은 홈 화면에 추가 후)'));
+  function u8(b) { var p = '='.repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+  return Notification.requestPermission().then(function (perm) {
+    if (perm !== 'granted') throw new Error('휴대폰 설정에서 이 사이트 알림을 허용해 주세요');
+    return navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; });
+  }).then(function (reg) {
+    return reg.pushManager.getSubscription().then(function (old) { return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(CS_VAPID) }); });
+  }).then(function (sub) {
+    return fetch(CS_API + '/push-sub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: u.id, name: u.name || '', subscription: sub.toJSON() }) });
+  }).then(function (r) { if (!r.ok) throw new Error('알림 등록 실패'); return true; });
+}
+function csReport(sessionId) {
+  var t = prompt('무엇이 문제였는지 적어 주세요. 운영자가 확인하고 연락드립니다. (불만족·과금 문제·불쾌한 말 등)');
+  if (!t || !t.trim()) return;
+  csApi('/consult/report', { id: sessionId, reason: t.trim() }).then(function (j) { alert(j.ok ? '신고가 접수됐어요. 확인 후 처리해 드릴게요.' : (j.error || '접수하지 못했어요')); });
+}
+
 /* 채팅 상자 — 손님·상담사 같이 쓴다
    el: 그릴 자리, sessionId, role('user'|'counselor'), onEnd(session) */
 function CsChat(el, sessionId, role, onEnd) {
@@ -61,7 +82,7 @@ function CsChat(el, sessionId, role, onEnd) {
       '<div class="cs-info" style="display:none;padding:10px 12px;border-bottom:1px solid rgba(36,26,16,0.12);font-size:13px;line-height:1.6;background:rgba(61,107,58,0.06)"></div>' +
       '<div class="cs-msgs"></div>' +
       '<div class="cs-input"><textarea rows="1" placeholder="메시지 입력"></textarea><button class="cs-send">보내기</button></div>' +
-      '<div class="cs-foot"><span class="cs-bal"></span><button class="cs-end">상담 끝내기</button></div>' +
+      '<div class="cs-foot"><span class="cs-bal"></span><span><a href="#" class="cs-rep" style="color:#6b5a44;font-size:12px;margin-right:10px">신고</a>' + (role === 'counselor' ? '<a href="#" class="cs-blk" style="color:#6b5a44;font-size:12px;margin-right:10px">이 손님 차단</a>' : '') + '<button class="cs-end">상담 끝내기</button></span></div>' +
     '</div>';
   var $ = function (q) { return el.querySelector(q); };
   var box = $('.cs-msgs'), ta = $('textarea');
@@ -82,7 +103,15 @@ function CsChat(el, sessionId, role, onEnd) {
     if (st === 'active') {
       var used = session.used_seconds + Math.floor((Date.now() - tickAt) / 1000);
       var left = Math.max(0, session.left_seconds - Math.floor((Date.now() - tickAt) / 1000));
-      $('.cs-time').textContent = csClock(used) + ' 지남 · ' + (role === 'user' ? '잡아 둔 Orb로 ' + csClock(left) + ' 더' : '');
+      // 손님에게는 '지금까지 얼마' 를 늘 보여 준다(실시간 차감이 조마조마하다는 다른 앱 불만 반영)
+      var cost = Math.ceil(Math.max(1, used) / 30) * session.price_30s;
+      $('.cs-time').textContent = csClock(used) + ' 지남 · ' + (role === 'user' ? '지금까지 ' + csNum(cost) + ' Orb' : '약 ' + csNum(cost) + ' Orb');
+      var mark = Math.floor(used / 300);
+      if (role === 'user' && mark > 0 && mark !== self._mark) {
+        self._mark = mark;
+        add({ sender: 'system', body: (mark * 5) + '분 지났어요 · 지금까지 ' + csNum(cost) + ' Orb. 원하실 때 언제든 [상담 끝내기]를 누르면 쓴 만큼만 계산됩니다.' });
+        box.scrollTop = box.scrollHeight;
+      }
     } else $('.cs-time').textContent = '';
     var live = st === 'active';
     ta.disabled = !live; $('.cs-send').disabled = !live;
@@ -127,6 +156,12 @@ function CsChat(el, sessionId, role, onEnd) {
     });
   }
   $('.cs-send').onclick = send;
+  $('.cs-rep').onclick = function (e) { e.preventDefault(); csReport(sessionId); };
+  if (role === 'counselor') $('.cs-blk').onclick = function (e) {
+    e.preventDefault();
+    if (!confirm('이 손님을 차단할까요? 앞으로 이 손님은 상담을 신청할 수 없어요. (지금 상담은 [상담 끝내기]로 끝내 주세요)')) return;
+    csApi('/consult/desk/block', { id: sessionId }).then(function (j) { alert(j.ok ? '차단했어요.' : (j.error || '차단하지 못했어요')); });
+  };
   ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
   $('.cs-end').onclick = function () {
     var q = session && session.status === 'waiting' ? (role === 'user' ? '요청을 취소할까요? 잡아 둔 Orb는 모두 돌려드립니다.' : '이 요청을 거절할까요?') : '상담을 끝낼까요?';

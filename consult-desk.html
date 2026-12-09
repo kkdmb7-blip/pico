@@ -49,6 +49,7 @@
     <div class="note" id="pushBox" style="display:none">이 화면을 닫아 둬도 새 요청이 오면 휴대폰에 알림이 오게 하려면 <button class="btn" onclick="enablePush()">알림 켜기</button></div>
     <div id="reqs"></div>
     <div id="chatArea"></div>
+    <div class="note" id="revBox" style="display:none"></div>
     <div class="note">
       · [상담 받기 켜기]를 누르고 <b>알림이 켜져 있으면</b>, 이 화면을 닫아도 손님에게 '상담 가능'으로 보입니다. 요청이 오면 휴대폰 알림이 가고, 알림을 누르면 이 화면이 열립니다.<br>
       · 알림이 꺼져 있으면 이 화면을 열어 둔 동안만 '상담 가능'입니다. 12시간 동안 이 화면을 안 열면 자동으로 꺼집니다. 상담을 안 받을 때는 직접 꺼 주세요.<br>
@@ -71,6 +72,9 @@ function pushState() {
   }).catch(function () {});
 }
 function enablePush() {
+  return csPushEnable().then(function () { alert('알림을 켰습니다. 새 요청이 오면 이 휴대폰으로 알려 드려요.'); refresh(); }).catch(function (e) { alert(e.message || e); });
+}
+function enablePushOld() {
   var u = csUser(); if (!u) return csLogin();
   Notification.requestPermission().then(function (perm) {
     if (perm !== 'granted') { alert('휴대폰 설정에서 이 사이트 알림을 허용해 주세요.'); return; }
@@ -85,6 +89,27 @@ function enablePush() {
 }
 var halt = false;
 function switchAccount() { localStorage.removeItem('pico_session'); localStorage.removeItem('pico_user'); csLogin(); }
+function loadReviews() {
+  csApi('/consult/desk/reviews').then(function (j) {
+    if (!j.ok) return;
+    var el = document.getElementById('revBox');
+    var st = function (n) { return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); };
+    el.innerHTML = '<b style="color:#241a10">후기 ' + j.reviews.length + '개 · 찜한 손님 ' + j.favs + '명</b>' +
+      '<div style="font-size:12px;margin:2px 0 6px">후기는 지울 수 없어요. 답글로 고마움이나 설명을 남겨 주세요(연락처는 자동으로 가려집니다).</div>' +
+      (j.reviews.map(function (r) {
+        return '<div style="border-top:1px solid rgba(36,26,16,0.12);padding:8px 0;color:#241a10"><span style="color:#a8742a">' + st(r.rating) + '</span> <span style="font-size:12px;color:#6b5a44">' + String(r.created_at).slice(0, 10) + '</span><div>' + csEsc(r.body || '(내용 없음)') + '</div>' +
+          '<div style="display:flex;gap:6px;margin-top:4px"><input data-rid="' + r.id + '" value="' + csEsc(r.reply || '') + '" placeholder="답글" style="flex:1;border:1px solid rgba(36,26,16,0.24);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px">' +
+          '<button class="btn ghost" style="padding:5px 10px;font-size:12px" data-reply="' + r.id + '">' + (r.reply ? '고치기' : '답글') + '</button></div></div>';
+      }).join('') || '<div style="font-size:13px">아직 후기가 없어요.</div>');
+    el.style.display = '';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-reply]'), function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-reply'), v = el.querySelector('input[data-rid="' + id + '"]').value;
+        csApi('/consult/desk/reply', { id: +id, body: v }).then(function (x) { if (x.ok) { b.textContent = '저장됨'; } else alert(x.error || '저장 못 했어요'); });
+      };
+    });
+  });
+}
 function schedule() { if (halt) return; clearTimeout(deskTimer); deskTimer = setTimeout(refresh, deskRoom && deskRoom.live() ? 15000 : 5000); }
 function beep() {
   try { var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(); o.frequency.value = 880; o.connect(a.destination); o.start(); setTimeout(function () { o.stop(); a.close(); }, 250); } catch (e) {}
@@ -104,6 +129,7 @@ function refresh() {
     if (!j.ok) { err.textContent = '서버 응답 오류: ' + (j.error || j._status) + (j.detail ? ' · ' + j.detail : '') + ' — 잠시 뒤 저절로 다시 시도합니다'; err.style.display = ''; return; }
     err.style.display = 'none';
     me = j.me;
+    if (!deskRoom) loadReviews();
     if (!deskRoom) deskRoom = csRoom('d:' + me.id, function (o) { if (o.t === 'refresh') { clearTimeout(deskTimer); refresh(); } });
     document.getElementById('desk').style.display = '';
     document.getElementById('myName').textContent = me.name;
