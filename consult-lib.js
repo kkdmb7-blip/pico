@@ -72,6 +72,79 @@ function csReport(sessionId) {
   csApi('/consult/report', { id: sessionId, reason: t.trim() }).then(function (j) { alert(j.ok ? '신고가 접수됐어요. 확인 후 처리해 드릴게요.' : (j.error || '접수하지 못했어요')); });
 }
 
+
+/* 말로 입력 — 손님·상담사 둘 다 같은 것을 쓴다 (2026-12-10 사장님 요청)
+   중간 결과(interim)는 받지 않는다. 말하는 동안 글자가 계속 바뀌면 읽기 어렵다는 지적.
+   다 말하고 단추를 다시 누르면 그때 한 번에 입력칸에 들어간다. 보내기는 손님이 직접. */
+function csVoice(btn, ta) {
+  if (!btn || !ta) return null;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { btn.style.display = 'none'; return null; }   // 안 되는 브라우저면 단추를 아예 안 보여 준다
+  var rec = null, on = false, buf = '';
+
+  function paint() {
+    if (on) btn.classList.add('on'); else btn.classList.remove('on');
+    btn.title = on ? '다 말했으면 눌러서 넣기' : '말로 입력';
+  }
+  function put() {
+    var t = buf.trim(); buf = '';
+    if (!t) return;
+    var cur = ta.value || '';
+    ta.value = cur ? (cur.replace(/\s+$/, '') + ' ' + t) : t;
+    try { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; } catch (e) {}
+    try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+  }
+  function stop() {
+    on = false; paint();
+    if (rec) { try { rec.stop(); } catch (e) {} }
+  }
+
+  btn.addEventListener('click', function () {
+    if (btn.disabled || ta.disabled) return;
+    if (on) { stop(); return; }           // 멈추면 onend 에서 한 번에 넣는다
+    buf = '';
+    rec = new SR();
+    rec.lang = 'ko-KR';
+    rec.continuous = true;                // 말이 잠깐 끊겨도 계속 듣는다
+    rec.interimResults = false;           // 중간 결과는 안 받는다
+    rec.onresult = function (e) {
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) {
+          var t = (e.results[i][0] && e.results[i][0].transcript || '').trim();
+          if (t) buf += (buf ? ' ' : '') + t;
+        }
+      }
+    };
+    rec.onerror = function (e) {
+      on = false; paint();
+      var k = e && e.error;
+      if (k === 'not-allowed' || k === 'service-not-allowed') alert('마이크를 쓰려면 브라우저에서 마이크 권한을 허용해 주세요.');
+      else if (k === 'no-speech' || k === 'aborted') { /* 조용했을 뿐 — 알리지 않는다 */ }
+      else alert('소리를 받지 못했어요. 다시 눌러 주세요.');
+    };
+    rec.onend = function () { on = false; paint(); put(); };   // 손으로 멈추든 저절로 끝나든 여기서 넣는다
+    try { rec.start(); on = true; paint(); }
+    catch (e) { on = false; paint(); }
+  });
+
+  paint();
+  return { stop: stop, listening: function () { return on; } };
+}
+
+/* 말로 입력 단추 모양 — 페이지마다 CSS 를 넣지 않도록 여기서 한 번만 */
+(function () {
+  if (typeof document === 'undefined' || document.getElementById('cs-voice-css')) return;
+  var st = document.createElement('style');
+  st.id = 'cs-voice-css';
+  st.textContent =
+    '.cs-mic{display:flex;align-items:center;justify-content:center;width:40px;padding:0 !important;flex-shrink:0}' +
+    '.cs-mic svg{width:19px;height:19px;display:block}' +
+    '.cs-mic:disabled{opacity:0.4}' +
+    '.cs-mic.on{background:rgba(200,60,50,0.18) !important;border-color:rgba(200,60,50,0.6) !important;color:#d9705f !important;animation:csMicPulse 1.2s ease-in-out infinite}' +
+    '@keyframes csMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(200,60,50,0.35)}50%{box-shadow:0 0 0 7px rgba(200,60,50,0)}}';
+  document.head.appendChild(st);
+})();
+
 /* 채팅 상자 — 손님·상담사 같이 쓴다
    el: 그릴 자리, sessionId, role('user'|'counselor'), onEnd(session) */
 function CsChat(el, sessionId, role, onEnd) {
@@ -81,11 +154,14 @@ function CsChat(el, sessionId, role, onEnd) {
       '<div class="cs-bar"><span class="cs-who"></span><span class="cs-time"></span></div>' +
       '<div class="cs-info" style="display:none;padding:10px 12px;border-bottom:1px solid rgba(36,26,16,0.12);font-size:13px;line-height:1.6;background:rgba(61,107,58,0.06)"></div>' +
       '<div class="cs-msgs"></div>' +
-      '<div class="cs-input"><textarea rows="1" placeholder="메시지 입력"></textarea><button class="cs-send">보내기</button></div>' +
+      '<div class="cs-input"><textarea rows="1" placeholder="메시지 입력"></textarea>' +
+        '<button class="cs-mic" type="button" title="말로 입력" aria-label="말로 입력"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg></button>' +
+        '<button class="cs-send">보내기</button></div>' +
       '<div class="cs-foot"><span class="cs-bal"></span><span><a href="#" class="cs-rep" style="color:#6b5a44;font-size:12px;margin-right:10px">신고</a>' + (role === 'counselor' ? '<a href="#" class="cs-blk" style="color:#6b5a44;font-size:12px;margin-right:10px">이 손님 차단</a>' : '') + '<button class="cs-end">상담 끝내기</button></span></div>' +
     '</div>';
   var $ = function (q) { return el.querySelector(q); };
   var box = $('.cs-msgs'), ta = $('textarea');
+  self._voice = csVoice($('.cs-mic'), ta);
 
   function add(m) {
     if (m.id != null) { if (seenIds[m.id]) return; seenIds[m.id] = 1; }
@@ -115,6 +191,8 @@ function CsChat(el, sessionId, role, onEnd) {
     } else $('.cs-time').textContent = '';
     var live = st === 'active';
     ta.disabled = !live; $('.cs-send').disabled = !live;
+    var mic = $('.cs-mic');
+    if (mic) { mic.disabled = !live; if (!live && self._voice && self._voice.listening()) self._voice.stop(); }
     $('.cs-end').textContent = st === 'waiting' ? (role === 'user' ? '요청 취소' : '거절') : '상담 끝내기';
     $('.cs-end').style.display = (st === 'waiting' || st === 'active') ? '' : 'none';
   }
@@ -179,5 +257,5 @@ function CsChat(el, sessionId, role, onEnd) {
       if (o.m.sender !== role && o.m.sender !== 'system' && document.hidden && navigator.vibrate) navigator.vibrate(100);
     } else if (o.t === 'refresh') { clearTimeout(timer); poll(); }
   });
-  self.stop = function () { stopped = true; clearTimeout(timer); if (room) room.close(); };
+  self.stop = function () { stopped = true; clearTimeout(timer); if (room) room.close(); if (self._voice) self._voice.stop(); };
 }
