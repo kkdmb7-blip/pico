@@ -101,7 +101,7 @@
     var tmp = new Image();
     tmp.crossOrigin = 'anonymous';
     tmp.onload = function() {
-      var cv = document.createElement('canvas');
+      var cv = document.createElement('canvas'); cv.dataset.noNight = '1';
       var W = tmp.naturalWidth, H = tmp.naturalHeight;
       cv.width = W; cv.height = H;
       var ctx = cv.getContext('2d');

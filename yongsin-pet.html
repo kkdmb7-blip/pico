@@ -647,6 +647,7 @@ nav {
 <script src="analytics.js" defer></script>
 <link rel="stylesheet" href="/pico-calm.css?v=1">
 <link rel="stylesheet" href="/pico-night.css?v=1">
+<script src="/pico-night-canvas.js?v=1"></script>
 </head>
 <body>
 
@@ -855,7 +856,7 @@ function removeBgAndApply(src, imgEl) {
   var tmp = new Image();
   tmp.crossOrigin = 'anonymous';
   tmp.onload = function() {
-    var cv = document.createElement('canvas');
+    var cv = document.createElement('canvas'); cv.dataset.noNight = '1';
     var W = tmp.naturalWidth, H = tmp.naturalHeight;
     cv.width = W; cv.height = H;
     var ctx = cv.getContext('2d');
