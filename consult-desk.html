@@ -50,8 +50,9 @@
     <div id="reqs"></div>
     <div id="chatArea"></div>
     <div class="note">
-      · '상담 받기'를 켜 두는 동안만 손님 목록에 '상담 가능'으로 보입니다. 이 화면을 닫으면 2분 뒤 자동으로 '쉬는 중'이 됩니다.<br>
-      · 요청이 오면 3분 안에 수락해 주세요. 수락한 순간부터 시간이 갑니다.<br>
+      · [상담 받기 켜기]를 누르고 <b>알림이 켜져 있으면</b>, 이 화면을 닫아도 손님에게 '상담 가능'으로 보입니다. 요청이 오면 휴대폰 알림이 가고, 알림을 누르면 이 화면이 열립니다.<br>
+      · 알림이 꺼져 있으면 이 화면을 열어 둔 동안만 '상담 가능'입니다. 12시간 동안 이 화면을 안 열면 자동으로 꺼집니다. 상담을 안 받을 때는 직접 꺼 주세요.<br>
+      · 요청이 오면 5분 안에 수락해 주세요. 수락한 순간부터 시간이 갑니다.<br>
       · 한 번에 한 손님만 받습니다. 손님 Orb가 다 되면 상담이 저절로 끝납니다.
     </div>
   </div>
@@ -79,7 +80,7 @@ function enablePush() {
       });
     }).then(function (sub) {
       return fetch(CS_API + '/push-sub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: u.id, name: u.name || '', subscription: sub.toJSON() }) });
-    }).then(function (r) { if (r && r.ok) { alert('알림을 켰습니다. 새 요청이 오면 이 휴대폰으로 알려 드려요.'); pushState(); } else alert('알림 등록에 실패했어요. 다시 눌러 주세요.'); });
+    }).then(function (r) { if (r && r.ok) { alert('알림을 켰습니다. 새 요청이 오면 이 휴대폰으로 알려 드려요.'); refresh(); } else alert('알림 등록에 실패했어요. 다시 눌러 주세요.'); });
   }).catch(function (e) { alert('알림을 켤 수 없어요: ' + (e && e.message || e)); });
 }
 var halt = false;
@@ -108,6 +109,11 @@ function refresh() {
     document.getElementById('myName').textContent = me.name;
     document.getElementById('myPrice').textContent = '30초 ' + csNum(me.price_30s) + ' Orb · 내 몫 ' + (100 - me.commission_pct) + '%';
     var on = me.status !== 'off';
+    var pb = document.getElementById('pushBox');
+    pb.innerHTML = me.push
+      ? '휴대폰 알림 켜짐 — 이 화면을 닫아도 새 요청이 오면 알려 드려요. <button class="btn ghost" onclick="enablePush()">이 휴대폰으로 다시 등록</button>'
+      : '<b style="color:#8a2a1c">휴대폰 알림이 꺼져 있어요.</b> 지금은 이 화면을 닫으면 손님에게 ‘쉬는 중’으로 보입니다. <button class="btn" onclick="enablePush()">알림 켜기</button>';
+    pb.style.display = '';
     var t = document.getElementById('tgl');
     t.textContent = on ? '상담 받는 중 (끄기)' : '상담 받기 켜기';
     t.className = 'btn' + (on ? ' on' : '');
@@ -118,7 +124,7 @@ function refresh() {
     waiting.forEach(function (s) { if (!seen[s.id]) { seen[s.id] = 1; beep(); document.title = '[새 요청] 상담사 화면'; } });
     if (!waiting.length) document.title = '상담사 화면 · 피코랩';
     document.getElementById('reqs').innerHTML = waiting.map(function (s) {
-      var left = Math.max(0, 180 - Math.floor((Date.now() - Date.parse(s.requested_at)) / 1000));
+      var left = Math.max(0, 300 - Math.floor((Date.now() - Date.parse(s.requested_at)) / 1000));
       return '<div class="req"><div><b>' + (s.kind === 'chat' ? '채팅' : '전화') + ' 상담 요청</b><div class="stat">' + csClock(left) + ' 안에 받아 주세요 · 잡아 둔 Orb ' + csNum(s.held) + '</div></div>' +
         '<div><button class="btn on" onclick="accept(\'' + s.id + '\')">수락</button> <button class="btn ghost" onclick="decline(\'' + s.id + '\')">거절</button></div></div>';
     }).join('');
@@ -145,7 +151,6 @@ document.getElementById('tgl').onclick = function () {
   csApi('/consult/desk/status', { status: me && me.status !== 'off' ? 'off' : 'online' }).then(refresh);
 };
 refresh();
-pushState();
 </script>
 </body>
 </html>

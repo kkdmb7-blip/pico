@@ -75,7 +75,7 @@ function CsChat(el, sessionId, role, onEnd) {
   function paint() {
     if (!session) return;
     var st = session.status;
-    var label = st === 'waiting' ? '상담사가 받기를 기다리는 중 (3분 안에 안 받으면 전액 돌려드림)'
+    var label = st === 'waiting' ? '상담사에게 알림을 보냈어요. 받기를 기다리는 중 (5분 안에 안 받으면 전액 돌려드림)'
       : st === 'active' ? '상담 중' : st === 'ended' ? '상담 끝' : '상담 취소';
     $('.cs-who').textContent = label;
     if (st === 'active') {
