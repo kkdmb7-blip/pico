@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>상담사 연결 · 피코랩</title>
 <meta name="description" content="사주·타로·점성술 상담사와 1:1 채팅 상담. 내 사주 정보가 상담사에게 바로 전달되고, 쓴 시간만큼만 Orb가 쓰입니다.">
-<meta name="theme-color" content="#f4ede0">
+<meta name="theme-color" content="#12151f">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
   /* 2026-12-09 상담사 얼굴이 먼저 (사장님: "상담사가 전면에 배치 … 바로 고를 수 있게") */
@@ -89,14 +89,28 @@
   .rv .rp { margin-top:4px; padding:6px 9px; border-left:2px solid rgba(138,42,28,0.35); background:rgba(138,42,28,0.04); font-size:13px; }
   .nick { margin:-4px 0 12px 26px; font-size:13px; color:var(--sub); display:flex; gap:6px; align-items:center; }
   .nick input { border:1px solid var(--line2); border-radius:8px; padding:5px 8px; font:inherit; font-size:13px; width:9em; background:#fff; }
+  .logo { font-family:'PicoSerif',serif; font-weight:700; font-size:16px; letter-spacing:.08em; text-decoration:none; }
+  .hero-t { font-size:26px; line-height:1.3; margin:22px 0 6px; }
+  .hero-s { font-size:13px; color:var(--sub); margin:0 0 14px; }
+  .pc.feat { flex-direction:row; }
+  .pc.feat .img { aspect-ratio:auto; }
+  .feat { grid-column:1/-1; display:flex; border-radius:18px; overflow:hidden; border:1px solid var(--line); background:var(--card); cursor:pointer; position:relative; }
+  .feat .img { width:44%; flex:none; position:relative; aspect-ratio:auto; min-height:190px; display:flex; align-items:center; justify-content:center; font-family:'PicoSerif',serif; font-size:60px; }
+  .feat .img img { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+  .feat .tx { padding:14px 14px 12px; display:flex; flex-direction:column; gap:4px; flex:1; min-width:0; }
+  .feat .k { font-size:12px; color:var(--sub); }
+  .feat .nm { font-family:'PicoSerif',serif; font-weight:700; font-size:21px; }
+  .feat .go { margin:auto 0 0; }
   .join { text-align:center; font-size:13px; color:var(--sub); margin-top:18px; } .join a { color:var(--red); }
 </style>
 <link rel="stylesheet" href="pico-calm.css">
+<link rel="stylesheet" href="consult-night.css">
 </head>
 <body>
 <div class="wrap">
-  <header><a href="index.html">← 피코랩</a><span class="bal" id="bal"></span></header>
-  <h1>상담사 연결</h1>
+  <header><a href="index.html" class="logo">PICO LAB</a><span class="bal" id="bal"></span></header>
+  <h1 class="hero-t">오늘, 누구에게<br>물어볼까요</h1>
+  <p class="hero-s">내 사주를 아는 상담사와 1:1로. 쓴 만큼만.</p>
   <div class="live" id="live"></div>
   <a id="deskBanner" href="consult-desk.html" style="display:none;margin:0 0 12px;padding:14px;border-radius:12px;background:rgba(61,107,58,0.1);border:1px solid rgba(61,107,58,0.45);color:#2f5a2c;text-decoration:none;font-weight:700"></a>
   <div id="chatArea"></div>
@@ -150,11 +164,27 @@ function render() {
   var el = document.getElementById('list');
   if (!all.length) { el.innerHTML = '<div class="note" style="grid-column:1/-1">지금 등록된 상담사가 없습니다.</div>'; return; }
   var cs = all.filter(function (c) { return filter === '전체' || (c.tags || []).indexOf(filter) >= 0; })
-    .sort(function (a, b) { return ORDER[a.status] - ORDER[b.status] || (b.rating || 0) - (a.rating || 0); });
+    .sort(function (a, b) {
+      if (filter === '전체' && !!a.badge !== !!b.badge) return a.badge ? -1 : 1;   // 대표 상담사가 맨 위
+      return ORDER[a.status] - ORDER[b.status] || (b.rating || 0) - (a.rating || 0);
+    });
   // 상담사가 한 명이면 한 칸 전체로 크게
   el.style.gridTemplateColumns = cs.length === 1 ? '1fr' : '1fr 1fr';
   el.innerHTML = cs.map(function (c) {
     var i = all.indexOf(c), tags = c.tags || [];
+    // 대표(배지 있는) 상담사는 '전체'에서 맨 위 가로로 크게 (A안 시안)
+    if (c.badge && filter === '전체' && cs.length > 1) {
+      return '<div class="pc feat ' + c.status + '" data-i="' + i + '">' +
+        '<div class="img">' + (c.photo_url ? '<img src="' + csEsc(c.photo_url) + '" alt="' + csEsc(c.name) + '">' : csEsc((c.name || '?').charAt(0))) +
+          '<span class="stt ' + c.status + '"><span class="dot ' + c.status + '"></span>' + stLabel(c) + '</span>' +
+          '<button class="fav' + (favs[c.id] ? ' on' : '') + '" data-fav="' + i + '">' + (favs[c.id] ? '♥' : '♡') + '</button></div>' +
+        '<div class="tx"><span class="k">' + csEsc(c.badge) + '</span><span class="nm">' + csEsc(c.name) + '</span>' +
+          '<span class="rt">' + (c.reviews ? '<b>★ ' + c.rating.toFixed(1) + '</b> · 후기 ' + csNum(c.reviews) + (c.career ? ' · ' : '') : '') + csEsc(c.career || '') + '</span>' +
+          '<span class="tg">' + tags.slice(0, 3).map(csEsc).join(' · ') + '</span>' +
+          '<span class="pr">30초 ' + csNum(c.price_30s) + ' Orb</span>' +
+          (c.can_chat ? '<button class="go" data-go="' + i + '" ' + (canStart(c) ? '' : 'disabled') + '>' + (c.status === 'online' ? '지금 상담하기' : stLabel(c)) + '</button>' : '') +
+        '</div></div>';
+    }
     return '<div class="pc ' + c.status + '" data-i="' + i + '">' +
       '<div class="img">' + (c.photo_url ? '<img src="' + csEsc(c.photo_url) + '" alt="' + csEsc(c.name) + '">' : csEsc((c.name || '?').charAt(0))) +
         '<span class="stt ' + c.status + '"><span class="dot ' + c.status + '"></span>' + stLabel(c) + '</span>' +

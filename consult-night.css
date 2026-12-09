@@ -1,0 +1,73 @@
+/* 상담 화면 A안 '밤하늘 먹빛' (2026-12-09 사장님 선택)
+   짙은 먹빛 남색 + 가는 금선. 보라·그라데이션·반짝이는 쓰지 않는다(12-08 'AI 티' 정리와 같은 원칙).
+   consult.html · consult-desk.html 의 <head> 맨 끝에서 읽는다 — 페이지 안 색을 덮는다. */
+:root {
+  --bg:#12151f; --card:#1a1e2b; --card2:#202536; --line:rgba(201,164,92,0.22); --line2:rgba(201,164,92,0.38);
+  --ink:#ece4d2; --sub:#a59d8c; --gold:#c9a45c; --gold2:#e9d9b0; --red:#e9d9b0; --green:#9fc49a;
+}
+html, body { background:var(--bg) !important; color:var(--ink); }
+body { background-image:url('img/consult/night-bg.svg'); background-size:100% auto; background-repeat:no-repeat; background-position:top center; }
+h1, h2, h3 { color:var(--gold2) !important; font-family:'PicoSerif','Noto Serif KR',serif; }
+header a, .bal, .live, .car, .sub, .tt, .mini, .tag { color:var(--sub) !important; }
+.bal a, .join a { color:var(--gold2) !important; }
+.live b { color:var(--green) !important; }
+
+/* 단추: 금선 테두리 + 아주 옅은 금 */
+.btn, .cs-input button, .cs-end, .pc .go, .rate .btn {
+  background:rgba(201,164,92,0.10) !important; color:var(--gold2) !important; border:1px solid rgba(201,164,92,0.6) !important;
+}
+.btn.ghost { background:transparent !important; color:var(--sub) !important; border-color:var(--line2) !important; }
+.btn.on { background:rgba(159,196,154,0.12) !important; color:var(--green) !important; border-color:rgba(159,196,154,0.5) !important; }
+.btn:disabled, .pc .go:disabled { opacity:0.4; }
+
+/* 칩 */
+.chips button { border-color:var(--line2) !important; color:var(--sub) !important; }
+.chips button.on { background:rgba(201,164,92,0.16) !important; color:var(--gold2) !important; border-color:rgba(201,164,92,0.7) !important; }
+
+/* 카드·상자 */
+.note, .pc, .rate, .cs-chat, .req, .how div, .form, #revBox, #today, #pushBox {
+  background:var(--card) !important; border-color:var(--line) !important; color:var(--sub);
+}
+.note b, .how b, .rate b { color:var(--ink) !important; }
+.pc { border:1px solid var(--line) !important; }
+.pc .img { background:var(--card2) !important; color:var(--gold) !important; }
+.pc .nm { color:var(--ink); }
+.pc .rt b, .stars { color:var(--gold) !important; }
+.pc .stt { background:rgba(18,21,31,0.85) !important; }
+.pc .stt.online { color:var(--green) !important; } .pc .stt.busy { color:#d9a35a !important; } .pc .stt.off { color:#8a8270 !important; }
+.pc .bd { background:rgba(201,164,92,0.9) !important; color:#12151f !important; }
+.pc.off .img { filter:grayscale(0.6) brightness(0.8); }
+.fav { background:rgba(18,21,31,0.85) !important; color:#8a8270 !important; } .fav.on { color:var(--gold2) !important; }
+.badge { color:var(--gold2) !important; border-color:rgba(201,164,92,0.5) !important; }
+.tags span { color:var(--sub) !important; border-color:var(--line2) !important; }
+.dot { background:#6b6556; } .dot.online { background:var(--green); } .dot.busy { background:#d9a35a; }
+
+/* 프로필 시트 */
+.sheet .in { background:var(--bg) !important; color:var(--ink); }
+.sheet .hero { background:var(--card2) !important; color:var(--gold) !important; }
+.sheet .x { background:rgba(18,21,31,0.8) !important; color:var(--gold2) !important; }
+.sticky { background:var(--bg) !important; border-top-color:var(--line) !important; }
+.ptab td { border-bottom-color:var(--line) !important; color:var(--ink); }
+.rv { border-bottom-color:var(--line) !important; color:var(--ink); }
+.rv .rp { border-left-color:rgba(201,164,92,0.5) !important; background:rgba(201,164,92,0.06) !important; }
+
+/* 채팅 */
+.cs-bar, .cs-input, .cs-foot { border-color:var(--line) !important; color:var(--sub) !important; }
+.cs-me { background:rgba(201,164,92,0.14) !important; border:1px solid rgba(201,164,92,0.35) !important; color:var(--ink); }
+.cs-them { background:var(--card2) !important; border:1px solid var(--line) !important; color:var(--ink); }
+.cs-sys { color:var(--sub) !important; }
+.cs-info { background:rgba(201,164,92,0.07) !important; border-bottom-color:var(--line) !important; color:var(--ink); }
+.cs-input textarea, .rate textarea, .nick input, input, textarea, select {
+  background:#0e1119 !important; color:var(--ink) !important; border-color:var(--line2) !important;
+}
+.cs-foot a { color:var(--sub) !important; }
+.rate .st5 button { color:#4a4639 !important; } .rate .st5 button.on { color:var(--gold) !important; }
+.hist .h { border-bottom-color:var(--line) !important; }
+.share, .nick { color:var(--sub) !important; } .share b { color:var(--ink); }
+#deskBanner { background:rgba(159,196,154,0.08) !important; border-color:rgba(159,196,154,0.4) !important; color:var(--green) !important; }
+#err { color:#e59a8a !important; }
+.logo { color:var(--gold2) !important; }
+.hero-s, .feat .k, .pc .tg, .pc .pr span { color:var(--sub) !important; }
+.feat { background:var(--card) !important; border-color:var(--line) !important; }
+.feat .img { background:var(--card2) !important; color:var(--gold) !important; }
+.feat .nm, .pc .pr { color:var(--ink); }
