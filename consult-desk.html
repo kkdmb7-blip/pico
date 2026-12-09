@@ -83,6 +83,7 @@ function enablePush() {
   }).catch(function (e) { alert('알림을 켤 수 없어요: ' + (e && e.message || e)); });
 }
 var halt = false;
+function switchAccount() { localStorage.removeItem('pico_session'); localStorage.removeItem('pico_user'); csLogin(); }
 function schedule() { if (halt) return; clearTimeout(deskTimer); deskTimer = setTimeout(refresh, deskRoom && deskRoom.live() ? 15000 : 5000); }
 function beep() {
   try { var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(); o.frequency.value = 880; o.connect(a.destination); o.start(); setTimeout(function () { o.stop(); a.close(); }, 250); } catch (e) {}
@@ -96,7 +97,7 @@ function refresh() {
     if (j.error === 'not_counselor') {
       halt = true;
       var n = document.getElementById('notMe');
-      n.innerHTML = '지금 로그인한 계정(' + csEsc(j.name || '이름 없음') + ', ' + csEsc(String(j.uid || '').slice(0, 8)) + ')은 상담사로 등록돼 있지 않아요.<br>상담사로 등록한 카카오 계정으로 다시 로그인해 주세요. <button class="btn" onclick="localStorage.removeItem('pico_session');localStorage.removeItem('pico_user');csLogin()">다른 계정으로 로그인</button>';
+      n.innerHTML = '지금 로그인한 계정(' + csEsc(j.name || '이름 없음') + ', ' + csEsc(String(j.uid || '').slice(0, 8)) + ')은 상담사로 등록돼 있지 않아요.<br>상담사로 등록한 카카오 계정으로 다시 로그인해 주세요. <button class="btn" onclick="switchAccount()">다른 계정으로 로그인</button>';
       n.style.display = ''; return;
     }
     if (!j.ok) { err.textContent = '서버 응답 오류: ' + (j.error || j._status) + (j.detail ? ' · ' + j.detail : '') + ' — 잠시 뒤 저절로 다시 시도합니다'; err.style.display = ''; return; }
