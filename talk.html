@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>전화로 점 보기 · 피코랩</title>
+<!--
+  talk.html — 10·20대용 새 첫 화면 (2026-12-11)
+  "AI한테 전화로 점 보기" 하나만 판다. 입력은 통화를 누른 뒤 한 번만 받는다(index.html 홈의 6칸 폼이 이탈 지점).
+  한자 없음(四柱·紫微斗數 같은 글자는 또래에게 '어른 앱' 신호). 색·글꼴은 pico-calm + pico-night 그대로 따른다.
+  만 15세 미만은 막는다(법정대리인 동의 문제, 12-11 사장님 결정).
+  생년월일은 pico_profile 로 저장 — ai-call.html 이 그대로 읽어 채운다. 성별은 index.html 과 같은 'M'/'F'.
+  아직 손님에게 안 보인다: ai-call 이 열쇠(?k=)를 요구하므로 이 화면도 열쇠를 그대로 넘긴다. noindex 유지.
+-->
+<link rel="stylesheet" href="/pico-calm.css">
+<link rel="stylesheet" href="/pico-night.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+       font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+  .wrap{max-width:520px;margin:0 auto;padding:28px 20px calc(40px + env(safe-area-inset-bottom))}
+  .brand{font-size:13px;letter-spacing:.14em;color:var(--text3);text-align:center;margin-bottom:34px}
+
+  h1{font-size:34px;line-height:1.35;margin:0 0 12px;text-align:center}
+  .lead{text-align:center;color:var(--text2);font-size:15px;margin:0 0 4px}
+  .free{text-align:center;color:var(--gold-deep);font-size:15px;font-weight:700;margin:0 0 28px}
+
+  .cta{display:block;margin:0 auto 10px;padding:17px 46px;border-radius:999px;font-size:19px;font-weight:700;
+       background:rgba(201,164,92,.14);color:#e9d9b0;border:1px solid rgba(201,164,92,.62);cursor:pointer}
+  .cta:active{background:rgba(201,164,92,.24)}
+  .ctaNote{text-align:center;color:var(--text3);font-size:13px;margin:0 0 30px}
+
+  .chipTitle{font-size:14px;color:var(--text2);margin:0 0 10px;text-align:center}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:34px}
+  .chip{padding:9px 16px;border-radius:999px;font-size:15px;background:transparent;color:var(--text2);
+        border:1px solid var(--border-soft);cursor:pointer}
+  .chip[aria-pressed="true"]{background:rgba(201,164,92,.16);color:#e9d9b0;border-color:rgba(201,164,92,.6)}
+
+  .how{border-top:1px solid var(--border-hair);padding-top:22px;margin-bottom:26px}
+  .how h2{font-size:17px;margin:0 0 14px}
+  .step{display:flex;gap:12px;margin-bottom:12px}
+  .step b{flex:0 0 22px;height:22px;border-radius:50%;border:1px solid var(--border-soft);
+          font-size:12px;font-weight:700;color:var(--gold-deep);display:flex;align-items:center;justify-content:center;margin-top:3px}
+  .step span{color:var(--text2);font-size:15px}
+
+  .foot{border-top:1px solid var(--border-hair);padding-top:18px;color:var(--text3);font-size:13px;line-height:1.7}
+  .foot a{text-decoration:underline}
+
+  /* 입력 시트 */
+  .veil{position:fixed;inset:0;background:rgba(6,8,13,.72);display:none;align-items:flex-end;z-index:50}
+  .veil.on{display:flex}
+  .sheet{width:100%;max-width:520px;margin:0 auto;background:var(--surface);
+         border-top:1px solid var(--border-soft);border-radius:20px 20px 0 0;
+         padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+  .sheet h2{font-size:19px;margin:0 0 4px}
+  .sheet .why{color:var(--text3);font-size:13px;margin:0 0 16px}
+  label{display:block;font-size:13px;color:var(--text3);margin:12px 0 5px}
+  input,select{width:100%;border-radius:11px;padding:12px;font-size:16px;border:1px solid var(--border-soft)}
+  .two{display:flex;gap:9px}.two>div{flex:1}
+  .hint{color:var(--text3);font-size:12px;margin-top:6px}
+  .err{color:#e08b7c;font-size:14px;margin-top:12px;display:none}
+  .sheetBtns{display:flex;gap:9px;margin-top:20px}
+  .sheetBtns button{flex:1;padding:14px;border-radius:12px;font-size:16px;cursor:pointer;
+                    background:transparent;color:var(--text2);border:1px solid var(--border-soft)}
+  .sheetBtns .go{background:rgba(201,164,92,.14);color:#e9d9b0;border-color:rgba(201,164,92,.62);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">PICO LAB</div>
+
+  <h1>전화로<br>점 봐 줄게</h1>
+  <p class="lead">생년월일만 알려주면<br>바로 전화가 걸려와요.</p>
+  <p class="free">첫 3분 무료</p>
+
+  <button class="cta" id="cta">지금 물어봐</button>
+  <p class="ctaNote">통화는 AI가 받아요. 사람이 아니에요.</p>
+
+  <p class="chipTitle">뭐가 제일 궁금해요?</p>
+  <div class="chips" id="chips">
+    <button class="chip" aria-pressed="false" data-t="썸·연애">썸·연애</button>
+    <button class="chip" aria-pressed="false" data-t="시험·입시">시험·입시</button>
+    <button class="chip" aria-pressed="false" data-t="취업·알바">취업·알바</button>
+    <button class="chip" aria-pressed="false" data-t="친구 관계">친구 관계</button>
+    <button class="chip" aria-pressed="false" data-t="돈">돈</button>
+  </div>
+
+  <div class="how">
+    <h2>이렇게 돼요</h2>
+    <div class="step"><b>1</b><span>생년월일 한 번만 넣어요. 다음부터는 안 물어봐요.</span></div>
+    <div class="step"><b>2</b><span>사주를 펼쳐 보고 바로 말을 걸어요. 기다리는 시간 없어요.</span></div>
+    <div class="step"><b>3</b><span>궁금한 걸 그냥 말하면 돼요. 글로 쓸 필요 없어요.</span></div>
+  </div>
+
+  <div class="foot">
+    만 15세부터 쓸 수 있어요.<br>
+    운세 풀이는 재미와 참고로만 봐 주세요.<br>
+    <a href="/terms.html">이용약관</a> · <a href="/privacy.html">개인정보처리방침</a>
+  </div>
+</div>
+
+<div class="veil" id="veil">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="생년월일 넣기">
+    <h2>어디 보자</h2>
+    <p class="why">사주를 펼치려면 태어난 날이 필요해요. 이 휴대폰에만 저장돼요.</p>
+
+    <div class="two">
+      <div><label for="sName">이름 (안 넣어도 돼요)</label><input id="sName" placeholder="뭐라고 부를까요"></div>
+      <div><label for="sGender">성별</label>
+        <select id="sGender"><option value="F">여자</option><option value="M">남자</option></select></div>
+    </div>
+
+    <label for="sDate">생일 (양력)</label>
+    <input id="sDate" type="date">
+
+    <label for="sTime">태어난 시각</label>
+    <input id="sTime" type="time">
+    <div class="hint">모르면 비워 두세요. 그대로 봐 드려요.</div>
+
+    <div class="err" id="err"></div>
+
+    <div class="sheetBtns">
+      <button id="cancel">닫기</button>
+      <button class="go" id="go">전화 걸기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = new URLSearchParams(location.search).get('k') || '';
+  var topic = '';
+
+  // 주제 칩 — 한 번 더 누르면 해제
+  $('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    var on = b.getAttribute('aria-pressed') === 'true';
+    Array.prototype.forEach.call($('chips').children, function (c) { c.setAttribute('aria-pressed', 'false'); });
+    b.setAttribute('aria-pressed', on ? 'false' : 'true');
+    topic = on ? '' : b.dataset.t;
+  });
+
+  // 저장해 둔 프로필이 있으면 채워 둔다
+  try {
+    var p = JSON.parse(localStorage.getItem('pico_profile') || 'null');
+    if (p && p.year) {
+      $('sName').value = p.name || '';
+      $('sDate').value = p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0');
+      if (p.hour !== '' && p.hour != null) {
+        $('sTime').value = String(p.hour).padStart(2, '0') + ':' + String(p.minute || 0).padStart(2, '0');
+      }
+      if (p.gender === 'M' || p.gender === 'male') $('sGender').value = 'M';
+      $('cta').textContent = '바로 걸기';
+    }
+  } catch (e) {}
+
+  function openSheet() { $('err').style.display = 'none'; $('veil').classList.add('on'); }
+  function closeSheet() { $('veil').classList.remove('on'); }
+  $('cta').onclick = openSheet;
+  $('cancel').onclick = closeSheet;
+  $('veil').addEventListener('click', function (e) { if (e.target === $('veil')) closeSheet(); });
+
+  function fail(msg) { var el = $('err'); el.textContent = msg; el.style.display = 'block'; }
+
+  // 만 나이 — 생일이 지났는지까지 본다
+  function ageOf(y, m, d) {
+    var now = new Date(), a = now.getFullYear() - y;
+    var md = (now.getMonth() + 1) * 100 + now.getDate();
+    if (md < m * 100 + d) a--;
+    return a;
+  }
+
+  $('go').onclick = function () {
+    var date = $('sDate').value;
+    if (!date) { fail('생일을 넣어 주세요.'); return; }
+    var ymd = date.split('-').map(Number);
+    var y = ymd[0], m = ymd[1], d = ymd[2];
+    if (!y || !m || !d) { fail('생일을 다시 봐 주세요.'); return; }
+
+    var age = ageOf(y, m, d);
+    if (age < 0 || y < 1900) { fail('생일을 다시 봐 주세요.'); return; }
+    if (age < 15) { fail('만 15세부터 쓸 수 있어요. 조금만 더 기다려 주세요.'); return; }
+
+    var t = $('sTime').value;            // '' 이면 시 모름
+    var hh = t ? Number(t.split(':')[0]) : '';
+    var mm = t ? Number(t.split(':')[1]) : '';
+
+    var profile = {
+      name: $('sName').value.trim(),
+      year: y, month: m, day: d,
+      hour: hh, minute: mm,
+      gender: $('sGender').value       // index.html 과 같은 'M' / 'F'
+    };
+    try { localStorage.setItem('pico_profile', JSON.stringify(profile)); } catch (e) {}
+
+    var q = [];
+    if (KEY) q.push('k=' + encodeURIComponent(KEY));
+    if (topic) q.push('topic=' + encodeURIComponent(topic));
+    location.href = 'ai-call.html' + (q.length ? '?' + q.join('&') : '');
+  };
+})();
+</script>
+</body>
+</html>

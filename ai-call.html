@@ -110,6 +110,7 @@
   var WORKER = 'https://fortuna.kkdmb7.workers.dev';
   var SILK = 'https://fortuna-silk.vercel.app';
   var KEY = new URLSearchParams(location.search).get('k') || '';
+  var TOPIC = new URLSearchParams(location.search).get('topic') || '';   // talk.html 에서 고른 주제(썸·연애 등)
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -429,7 +430,9 @@
         return helloDone.then(function () {
           if (!call || !call.alive) return;
           call.heardAt = Date.now();
-          aiTurn('(통화 연결됨. 사주를 봤다. 손님 이름을 부르며 사주에서 느껴지는 성향을 한두 문장으로 짧게 말하고, 오늘 어떤 게 궁금해서 전화하셨는지 물어봐라.)', true);
+          aiTurn(TOPIC
+            ? '(통화 연결됨. 사주를 봤다. 손님 이름을 부르며 사주에서 느껴지는 성향을 한두 문장으로 짧게 말하고, 손님이 「' + TOPIC + '」 때문에 전화했다는 걸 이미 안다는 듯이 바로 그 주제로 들어가라. 그 주제에 대해 궁금한 것 한 가지만 물어봐라.)'
+            : '(통화 연결됨. 사주를 봤다. 손님 이름을 부르며 사주에서 느껴지는 성향을 한두 문장으로 짧게 말하고, 오늘 어떤 게 궁금해서 전화하셨는지 물어봐라.)', true);
         });
       })
       .catch(function (e) {
