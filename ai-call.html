@@ -235,7 +235,10 @@
         if (left <= 45 && BILL.logged && !BILL.extending) {
           BILL.extending = true;
           billPost('/aicall/extend', { session: BILL.session }).then(function (d) {
-            if (d && d.ok) { BILL.total = d.total_seconds; BILL.extending = false; }
+            if (d && d.ok) {
+              BILL.total = d.total_seconds; BILL.extending = false;
+              if (call && call.startPrep) call.startPrep();   // 돈이 붙었으니 이제 깊은 원고를 만든다
+            }
             else status(d && d.error === 'insufficient' ? 'Orb 가 모자라요. 잠시 뒤 통화가 끝나요.' : '시간 연장을 못 했어요.');
           }).catch(function () {});
         }
@@ -465,17 +468,25 @@
         var pl = sd.summary.pillars;
         step(0, '사주 계산 — ' + [pl.year, pl.month, pl.day, pl.hour].join(' · '), true);
         step(1, '타고난 기운·달별 흐름 정리', false);
-        step(2, '깊은 풀이 준비 중 (대화는 먼저 시작해요)', false);
-        // 깊은 원고는 뒤에서 — 오면 바꿔 끼운다
-        post({ action: 'prep', key: KEY, sd: sd, name: name, gender: gender, birth: date + (time ? ' ' + time : ' (태어난 시 모름 — 시주는 참고만)') })
-          .then(function (d) {
-            clearInterval(deepT);
-            if (!call || !call.alive) return;
-            call.brief = d.brief; call.deep = true;
-            $('brief').textContent = d.brief; $('briefBox').classList.remove('hide');
-            step(2, '깊은 풀이 반영 (' + Math.round((Date.now() - t0) / 1000) + '초)', true);
-          })
-          .catch(function (e) { clearInterval(deepT); step(2, '깊은 풀이 실패 — 기본 풀이로 계속 (' + e.message + ')', true); });
+        // 깊은 원고(Sonnet)는 한 통화에 한 번이지만 원가의 대부분(130~260원)이다.
+        // 그래서 **무료 3분만 쓰는 통화에서는 만들지 않는다** — 계산값·흐름표만 있는 quick 원고로 돈다.
+        // 돈을 내고 시간이 붙으면(시작부터든, 도중에 연장이든) 그때 만들어 바꿔 끼운다.
+        call.startPrep = function () {
+          if (call.prepStarted || !call.alive) return;
+          call.prepStarted = true;
+          step(2, '깊은 풀이 준비 중 (대화는 먼저 시작해요)', false);
+          post({ action: 'prep', key: KEY, sd: sd, name: name, gender: gender, birth: date + (time ? ' ' + time : ' (태어난 시 모름 — 시주는 참고만)') })
+            .then(function (d) {
+              clearInterval(deepT);
+              if (!call || !call.alive) return;
+              call.brief = d.brief; call.deep = true;
+              $('brief').textContent = d.brief; $('briefBox').classList.remove('hide');
+              step(2, '깊은 풀이 반영 (' + Math.round((Date.now() - t0) / 1000) + '초)', true);
+            })
+            .catch(function (e) { clearInterval(deepT); step(2, '깊은 풀이 실패 — 기본 풀이로 계속 (' + e.message + ')', true); });
+        };
+        if (BILL && BILL.total > BILL.free) call.startPrep();
+        else { clearInterval(deepT); step(2, '무료 3분은 기본 풀이로 봐 드려요', true); }
         return post({ action: 'quick', key: KEY, sd: sd });
       })
       .then(function (d) {
