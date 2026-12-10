@@ -85,6 +85,7 @@
 
   <div class="card hide" id="callCard">
     <div id="status"></div>
+    <div id="steps" style="font-size:13px;color:var(--muted);line-height:1.8"></div>
     <div id="bigState" style="text-align:center;padding:34px 0 26px;font-size:20px;font-weight:700">연결 중</div>
     <div style="text-align:center"><button id="bText" style="font-size:12px;padding:6px 10px;color:var(--muted)">글로도 보기 (확인용)</button></div>
     <!-- 음성 상담이라 글은 기본으로 숨긴다(12-10 사장님). 확인할 때만 펼친다. -->
@@ -98,7 +99,7 @@
 
 <div class="bar hide" id="bar"><div class="in">
   <span class="grow"><span class="dot" id="dot"></span><span id="state">대기</span> <span id="clock" style="color:var(--muted);font-size:13px"></span></span>
-  <button id="bDone">다 말했어요</button>
+  <button id="bDone" class="main" style="padding:12px 18px">다 말했어요</button>
   <button id="bInterrupt" class="hide">말 끊기</button>
   <button id="bHang" class="stop">끊기</button>
 </div></div>
@@ -252,58 +253,70 @@
     });
   }
 
-  // ── 듣기: 말이 1.4초 끊기면 자동으로 넘긴다 ─────────────────
+  // ── 듣기 ─────────────────────────────────────────────
+  // 12-10 사장님: "다 입력하면 누르게 해 주고, 시간은 더 길게" → 기본은 [다 말했어요]를 눌러 보낸다.
+  // 깜빡 안 누를 때를 대비해 조용한 채 AUTO_SEND_MS 가 지나면 그때 보낸다(전엔 1.4초라 말 중간에 끊겼다).
+  // 안드로이드 크롬은 조용하면 인식을 혼자 끝낸다 → 들은 말은 지키고 인식만 다시 켠다.
+  // 또 안드로이드는 '확정' 없이 '임시' 글자만 주거나, 앞 내용을 통째로 다시 담아 오기도 한다 → merge 로 합친다.
+  var AUTO_SEND_MS = 5000;
   var rec = null;
+  function merge(acc, t) {
+    t = (t || '').trim(); if (!t) return acc;
+    if (!acc) return t;
+    if (t.indexOf(acc) === 0) return t;          // 앞 내용을 다시 담아 온 경우
+    if (acc.slice(-t.length) === t) return acc;  // 같은 말이 또 온 경우
+    return acc + ' ' + t;
+  }
   function listen() {
     if (!call || !call.alive || !SR) return;
-    setState('listen', '듣는 중 — 말씀하세요');
-    // 안드로이드 크롬은 말하는 동안 '확정' 없이 '임시' 글자만 주는 일이 많다(12-10 사장님 폰: [다 말했어요]가 안 먹음).
-    // 그래서 확정+임시를 합친 지금까지 들은 말(heard)로 판단한다.
-    // 또 안드로이드는 확정 글자가 앞의 것을 통째로 다시 담아 오기도 해서, 겹치면 바꿔치기로 합친다.
-    var heard = '', silenceT = null, sent = false, myRec;
-    rec = myRec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
-    function merge(acc, t) {
-      t = t.trim(); if (!t) return acc;
-      if (!acc) return t;
-      if (t.indexOf(acc) === 0) return t;          // 앞 내용을 다시 담아 온 경우
-      if (acc.slice(-t.length) === t) return acc;  // 같은 말이 또 온 경우
-      return acc + ' ' + t;
+    setState('listen', '듣는 중 — 다 말하면 [다 말했어요]');
+    var kept = '', cur = '', silenceT = null, sent = false, myRec = null;
+    function heard() { return merge(kept, cur).trim(); }
+    function armAuto() {
+      clearTimeout(silenceT);
+      silenceT = setTimeout(function () { if (heard()) finish(); }, AUTO_SEND_MS);
     }
     function finish() {
       if (sent) return; sent = true;
       clearTimeout(silenceT);
-      try { myRec.onend = null; myRec.abort(); } catch (e) {}
+      if (myRec) { try { myRec.onend = null; myRec.abort(); } catch (e) {} }
       if (rec === myRec) rec = null;
-      var t = heard.trim();
+      var t = heard();
       $('live').textContent = '';
-      if (!t) { status('들린 말이 없어요. 휴대폰에 대고 다시 말씀해 주세요.'); if (call && call.alive) setTimeout(listen, 200); return; }
+      if (!t) { status('들린 말이 없어요. 휴대폰에 대고 다시 말씀해 주세요.'); sent = false; start(); return; }
       status('');
       call.heardAt = Date.now();
       addLog('me', t);
       aiTurn(t);
     }
+    function start() {
+      if (sent || !call || !call.alive) return;
+      var r = rec = myRec = new SR(); r.lang = 'ko-KR'; r.continuous = true; r.interimResults = true;
+      cur = '';
+      r.onresult = function (e) {
+        var fin = '', interim = '';
+        for (var i = 0; i < e.results.length; i++) {
+          var tx = e.results[i][0] && e.results[i][0].transcript || '';
+          if (e.results[i].isFinal) fin = merge(fin, tx); else interim += tx;
+        }
+        cur = merge(fin, interim);
+        $('live').textContent = heard();
+        $('bigState').textContent = '듣는 중… 다 말하면 [다 말했어요]';
+        armAuto();
+      };
+      r.onerror = function (e) {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { status('마이크 권한을 허용해 주세요.'); sent = true; }
+        else if (e.error && e.error !== 'no-speech' && e.error !== 'aborted') status('음성 인식 오류: ' + e.error + ' — 다시 듣는 중');
+      };
+      r.onend = function () {
+        if (sent || r !== myRec) return;
+        kept = heard(); cur = '';               // 들은 말은 지키고
+        setTimeout(start, 120);                 // 인식만 다시 켠다
+      };
+      try { r.start(); } catch (e) {}
+    }
     call.finishListen = finish;
-    rec.onresult = function (e) {
-      var fin = '', interim = '';
-      for (var i = 0; i < e.results.length; i++) {
-        var tx = e.results[i][0] && e.results[i][0].transcript || '';
-        if (e.results[i].isFinal) fin = merge(fin, tx); else interim += tx;
-      }
-      heard = merge(fin, interim);
-      $('live').textContent = heard;
-      clearTimeout(silenceT);
-      silenceT = setTimeout(function () { if (heard.trim()) finish(); }, 1400);
-    };
-    rec.onerror = function (e) {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { status('마이크 권한을 허용해 주세요.'); sent = true; }
-      else if (e.error && e.error !== 'no-speech' && e.error !== 'aborted') status('음성 인식 오류: ' + e.error + ' — 다시 듣는 중');
-    };
-    rec.onend = function () {
-      if (sent) return;
-      if (heard.trim()) finish();
-      else if (call && call.alive) setTimeout(listen, 150);   // 조용해서 끝났으면 다시 듣는다
-    };
-    try { rec.start(); } catch (e) {}
+    start();
   }
   function stopListen() { if (rec) { try { rec.onend = null; rec.abort(); } catch (e) {} rec = null; } }
 
@@ -350,38 +363,55 @@
     try { audio.play().catch(function () {}); audio.pause(); } catch (e) {}   // 휴대폰에서 소리 잠금 풀기(누른 순간에)
 
     var who = name ? name + '님' : '손님';
-    var hello = '안녕하세요, 피코랩 AI 상담사 하람입니다. 저는 사람이 아니라 AI 상담사예요. 지금 ' + who + ' 사주를 펼쳐 보고 있으니 잠시만 기다려 주세요.';
+    var hello = '안녕하세요, 피코랩 AI 상담사 하람입니다. 저는 사람이 아니라 AI 상담사예요. ' + who + ' 사주를 바로 펼쳐 볼게요.';
     setState('talk', '인사 중');
     addLog('ai', hello);
     var helloDone = tts(hello).then(play);
 
-    status('사주 계산 중…');
+    var steps = [];
+    function step(i, text, done) { steps[i] = (done ? '✓ ' : '… ') + text; $('steps').innerHTML = steps.filter(Boolean).map(function (x) { return '<div>' + x + '</div>'; }).join(''); }
+    $('steps').innerHTML = '';
+    step(0, '사주 계산', false);
     var birthIso = date + 'T' + (time || '12:00') + ':00';
     var t0 = Date.now();
-    var waitMsgT = setTimeout(function () { if (call && call.alive && !call.brief) tts('꼼꼼히 보고 있어요. 조금만 더 기다려 주세요.').then(function (s) { return helloDone.then(function () { return play(s); }); }); }, 22000);
+    var deepT = setInterval(function () { if (steps[2] && steps[2].indexOf('…') === 0) step(2, '깊은 풀이 준비 중 ' + Math.round((Date.now() - t0) / 1000) + '초 (대화는 먼저 시작해요)', false); }, 1000);
+    var post = function (body) {
+      return fetch(SILK + '/api/ai-call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ('오류 ' + r.status)); return d; }); });
+    };
     fetch(WORKER + '/saju-test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ birth: birthIso, gender: gender, calendar: 'solar' }) })
       .then(function (r) { return r.json(); })
       .then(function (sd) {
         if (!sd || !sd.summary) throw new Error('사주 계산 실패');
         var pl = sd.summary.pillars;
-        status('사주: ' + [pl.year, pl.month, pl.day, pl.hour].join(' · ') + ' — AI 가 상담 원고를 쓰는 중…');
-        return fetch(SILK + '/api/ai-call', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'prep', key: KEY, sd: sd, name: name, gender: gender, birth: date + (time ? ' ' + time : ' (태어난 시 모름 — 시주는 참고만)') }) });
+        step(0, '사주 계산 — ' + [pl.year, pl.month, pl.day, pl.hour].join(' · '), true);
+        step(1, '타고난 기운·달별 흐름 정리', false);
+        step(2, '깊은 풀이 준비 중 (대화는 먼저 시작해요)', false);
+        // 깊은 원고는 뒤에서 — 오면 바꿔 끼운다
+        post({ action: 'prep', key: KEY, sd: sd, name: name, gender: gender, birth: date + (time ? ' ' + time : ' (태어난 시 모름 — 시주는 참고만)') })
+          .then(function (d) {
+            clearInterval(deepT);
+            if (!call || !call.alive) return;
+            call.brief = d.brief; call.deep = true;
+            $('brief').textContent = d.brief; $('briefBox').classList.remove('hide');
+            step(2, '깊은 풀이 반영 (' + Math.round((Date.now() - t0) / 1000) + '초)', true);
+          })
+          .catch(function (e) { clearInterval(deepT); step(2, '깊은 풀이 실패 — 기본 풀이로 계속 (' + e.message + ')', true); });
+        return post({ action: 'quick', key: KEY, sd: sd });
       })
-      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ('오류 ' + r.status)); return d; }); })
       .then(function (d) {
-        clearTimeout(waitMsgT);
         if (!call || !call.alive) return;
-        call.brief = d.brief;
-        $('brief').textContent = d.brief; $('briefBox').classList.remove('hide');
-        status('원고 준비 ' + Math.round((Date.now() - t0) / 1000) + '초');
+        if (!call.deep) call.brief = d.brief;
+        $('brief').textContent = call.brief; $('briefBox').classList.remove('hide');
+        step(1, '타고난 기운·달별 흐름 정리', true);
         return helloDone.then(function () {
+          if (!call || !call.alive) return;
           call.heardAt = Date.now();
-          aiTurn('(통화 연결됨. 사주를 다 봤다. 손님 이름을 부르며 사주에서 느껴지는 성향을 한두 문장으로 짧게 말하고, 오늘 어떤 게 궁금해서 전화하셨는지 물어봐라.)', true);
+          aiTurn('(통화 연결됨. 사주를 봤다. 손님 이름을 부르며 사주에서 느껴지는 성향을 한두 문장으로 짧게 말하고, 오늘 어떤 게 궁금해서 전화하셨는지 물어봐라.)', true);
         });
       })
       .catch(function (e) {
-        clearTimeout(waitMsgT);
+        clearInterval(deepT);
         status('준비 실패: ' + e.message);
         addLog('ai', '(연결에 문제가 생겼어요. 끊고 다시 걸어 주세요.)');
       });
