@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>AI 상담사 통화 (시험)</title>
+<!--
+  AI 상담사 음성 통화 시험판 (2026-12-10). 주소에 ?k=<시험 열쇠> 가 있어야 돈다(fortuna-silk AI_CALL_KEY).
+  흐름: 생년월일 → 워커 /saju-test → 실키 /api/ai-call prep(Sonnet 5.5 원고) → 통화(말 듣기 → turn(Haiku 5.5) → 워커 /tts → 재생) 반복.
+  반이중: AI 가 말하는 동안은 마이크를 끈다(자기 목소리를 다시 듣지 않게). 끼어들려면 [말 끊기].
+  Orb 정산은 아직 없다 — 품질 확인용.
+-->
+<style>
+  :root { --bg:#14161a; --card:#1d2026; --line:#2c3038; --ink:#e9e6df; --muted:#9a968c; --gold:#c9a96a; --red:#d96b5f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; font-size:15px; line-height:1.55; }
+  .wrap { max-width:520px; margin:0 auto; padding:18px 16px 120px; }
+  h1 { font-size:19px; margin:4px 0 2px; font-weight:700; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
+  input, select { width:100%; background:#121418; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:15px; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; }
+  button { background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:15px; cursor:pointer; }
+  button.main { border-color:var(--gold); color:var(--gold); font-weight:700; }
+  button.stop { border-color:var(--red); color:var(--red); }
+  button:disabled { opacity:.4; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  #status { font-size:14px; color:var(--gold); min-height:22px; }
+  #live { color:var(--muted); font-size:14px; min-height:20px; margin-top:4px; }
+  #log .me, #log .ai { margin:8px 0; padding:9px 11px; border-radius:12px; max-width:88%; }
+  #log .me { background:#262a31; margin-left:auto; }
+  #log .ai { background:#1f241f; border:1px solid #2f3a2f; }
+  #log .t { font-size:11px; color:var(--muted); margin-top:3px; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--muted); margin-right:6px; vertical-align:middle; }
+  .dot.listen { background:#6fbf73; } .dot.talk { background:var(--gold); } .dot.think { background:#7aa2d6; }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(20,22,26,.96); border-top:1px solid var(--line); padding:10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .bar .in { max-width:520px; margin:0 auto; display:flex; gap:8px; align-items:center; }
+  .bar .grow { flex:1; }
+  details summary { cursor:pointer; color:var(--muted); font-size:13px; }
+  pre { white-space:pre-wrap; font-size:13px; color:#cfcabf; }
+  .hide { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AI 상담사 하람 · 통화 시험</h1>
+  <div class="sub">품질 확인용 화면입니다. 손님에게는 아직 보이지 않아요. 크롬(안드로이드·PC)에서 가장 잘 됩니다.</div>
+
+  <div class="card" id="form">
+    <div class="row">
+      <div><label>이름(선택)</label><input id="fName" placeholder="예: 찬희"></div>
+      <div><label>성별</label><select id="fGender"><option value="male">남</option><option value="female">여</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>생년월일(양력)</label><input id="fDate" type="date"></div>
+      <div><label>태어난 시각</label><input id="fTime" type="time"></div>
+    </div>
+    <div class="sub" style="margin:6px 0 0">시각을 모르면 비워 두세요(정오로 계산하고 '시 모름'으로 풉니다).</div>
+    <div class="row">
+      <div><label>목소리</label>
+        <select id="fVoice">
+          <option value="ko-KR-Chirp3-HD-Aoede">여 1 (고급)</option>
+          <option value="ko-KR-Chirp3-HD-Kore">여 2 (고급)</option>
+          <option value="ko-KR-Chirp3-HD-Leda">여 3 (고급)</option>
+          <option value="ko-KR-Chirp3-HD-Zephyr">여 4 (고급)</option>
+          <option value="ko-KR-Chirp3-HD-Charon">남 1 (고급)</option>
+          <option value="ko-KR-Chirp3-HD-Puck">남 2 (고급)</option>
+          <option value="ko-KR-Chirp3-HD-Orus">남 3 (고급)</option>
+          <option value="ko-KR-Chirp3-HD-Fenrir">남 4 (고급)</option>
+          <option value="ko-KR-Neural2-A">여 (기본, 지금 피코랩 음성)</option>
+          <option value="ko-KR-Neural2-C">남 (기본)</option>
+        </select>
+      </div>
+      <div><label>말 빠르기</label>
+        <select id="fRate"><option value="0.95">조금 느리게</option><option value="1" selected>보통</option><option value="1.08">조금 빠르게</option><option value="1.15">빠르게</option></select>
+      </div>
+    </div>
+    <div class="btns">
+      <button id="bPreview">목소리 미리 듣기</button>
+      <button id="bStart" class="main">통화 시작</button>
+    </div>
+  </div>
+
+  <div class="card hide" id="callCard">
+    <div id="status"></div>
+    <div id="live"></div>
+    <div id="log"></div>
+    <details id="briefBox" class="hide" style="margin-top:10px"><summary>AI 가 미리 만든 상담 원고 보기</summary><pre id="brief"></pre></details>
+  </div>
+</div>
+
+<div class="bar hide" id="bar"><div class="in">
+  <span class="grow"><span class="dot" id="dot"></span><span id="state">대기</span> <span id="clock" style="color:var(--muted);font-size:13px"></span></span>
+  <button id="bDone">다 말했어요</button>
+  <button id="bInterrupt" class="hide">말 끊기</button>
+  <button id="bHang" class="stop">끊기</button>
+</div></div>
+
+<script>
+(function () {
+  var WORKER = 'https://fortuna.kkdmb7.workers.dev';
+  var SILK = 'https://fortuna-silk.vercel.app';
+  var KEY = new URLSearchParams(location.search).get('k') || '';
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var $ = function (id) { return document.getElementById(id); };
+
+  // 저장된 피코랩 프로필이 있으면 채워 둔다
+  try {
+    var p = JSON.parse(localStorage.getItem('pico_profile') || 'null');
+    if (p && p.year) {
+      $('fName').value = p.name || '';
+      $('fDate').value = p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0');
+      if (p.hour != null && p.hour !== '') $('fTime').value = String(p.hour).padStart(2, '0') + ':00';
+      if (p.gender === 'F' || p.gender === 'female') $('fGender').value = 'female';
+    }
+  } catch (e) {}
+
+  if (!KEY) { $('bStart').disabled = true; $('form').insertAdjacentHTML('beforeend', '<div class="sub" style="color:var(--red);margin-top:10px">시험 열쇠가 든 주소로 열어 주세요.</div>'); }
+  if (!SR) $('form').insertAdjacentHTML('beforeend', '<div class="sub" style="color:var(--red);margin-top:10px">이 브라우저는 음성 인식이 안 돼요. 크롬으로 열어 주세요.</div>');
+
+  // ── 소리 ─────────────────────────────────────────────
+  var audio = new Audio();
+  audio.setAttribute('playsinline', '');
+  var ttsCache = {};
+  function clean(t) { return String(t || '').replace(/[*#_`>\[\]()（）]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function tts(text) {
+    var voice = $('fVoice').value, rate = parseFloat($('fRate').value);
+    var k = voice + '|' + rate + '|' + text;
+    if (!ttsCache[k]) ttsCache[k] = fetch(WORKER + '/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text, voice: voice, rate: rate }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (!d.audioContent) throw new Error(d.error || 'tts'); return 'data:audio/mp3;base64,' + d.audioContent; });
+    return ttsCache[k];
+  }
+  function play(src) {
+    return new Promise(function (res) {
+      audio.onended = function () { res(true); };
+      audio.onerror = function () { res(false); };
+      audio.src = src;
+      var pr = audio.play(); if (pr && pr.catch) pr.catch(function () { res(false); });
+    });
+  }
+
+  // ── 상태 ─────────────────────────────────────────────
+  var call = null;   // { brief, history, alive, speakQ, ... }
+  function setState(kind, text) {
+    $('dot').className = 'dot ' + (kind || '');
+    $('state').textContent = text;
+    $('bDone').classList.toggle('hide', kind !== 'listen');
+    $('bInterrupt').classList.toggle('hide', kind !== 'talk');
+  }
+  function status(t) { $('status').textContent = t || ''; }
+  function addLog(who, text, note) {
+    var d = document.createElement('div'); d.className = who;
+    d.textContent = text;
+    if (note) { var n = document.createElement('div'); n.className = 't'; n.textContent = note; d.appendChild(n); }
+    $('log').appendChild(d);
+    d.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    return d;
+  }
+  var clockT = null;
+  function startClock() {
+    var t0 = Date.now();
+    clockT = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); $('clock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
+  }
+
+  // ── 말하기: 문장 단위로 목소리 만들며 차례로 재생 ──────────────
+  function makeSpeaker() {
+    var q = [], playing = false, ended = false, stopped = false, firstAt = 0, onDone = null;
+    function pump() {
+      if (stopped || playing) return;
+      if (!q.length) { if (ended && onDone) { var f = onDone; onDone = null; f(); } return; }
+      playing = true;
+      var item = q.shift();
+      item.then(function (src) {
+        if (stopped) return;
+        if (!firstAt) firstAt = Date.now();
+        return play(src);
+      }).catch(function () {}).then(function () { playing = false; pump(); });
+    }
+    return {
+      say: function (sentence) { var s = clean(sentence); if (!s) return; q.push(tts(s)); pump(); },
+      end: function (cb) { ended = true; onDone = cb; pump(); },
+      stop: function () { stopped = true; q = []; try { audio.pause(); } catch (e) {} },
+      firstAt: function () { return firstAt; }
+    };
+  }
+
+  // 글자 흐름을 문장으로 자른다
+  function splitter(onSentence) {
+    var buf = '';
+    return {
+      push: function (chunk) {
+        buf += chunk;
+        for (;;) {
+          var m = buf.match(/^([\s\S]*?[.?!~…。]+)(\s+|$)/);
+          if (m && (m[2] || buf.length > m[1].length)) { onSentence(m[1]); buf = buf.slice(m[0].length); continue; }
+          if (buf.length > 90) { var c = buf.lastIndexOf(',', 90); if (c > 20) { onSentence(buf.slice(0, c + 1)); buf = buf.slice(c + 1); continue; } }
+          break;
+        }
+      },
+      flush: function () { if (buf.trim()) onSentence(buf); buf = ''; }
+    };
+  }
+
+  // ── AI 한 번 말하기 ───────────────────────────────────
+  function aiTurn(userText, hidden) {
+    if (!call || !call.alive) return;
+    setState('think', '생각 중');
+    var tAsk = call.heardAt || Date.now();
+    var speaker = makeSpeaker(); call.speaker = speaker;
+    var full = '', bubble = null;
+    var sp = splitter(function (s) { speaker.say(s); });
+    fetch(SILK + '/api/ai-call', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'turn', key: KEY, brief: call.brief, history: call.history, text: userText })
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error(t.slice(0, 200)); });
+      var rd = r.body.getReader(), dec = new TextDecoder();
+      function step() {
+        return rd.read().then(function (x) {
+          if (x.done) return;
+          var c = dec.decode(x.value, { stream: true });
+          full += c; sp.push(c);
+          if (!bubble) { bubble = addLog('ai', ''); setState('talk', '말하는 중'); }
+          bubble.firstChild ? (bubble.firstChild.nodeValue = full) : bubble.appendChild(document.createTextNode(full));
+          return step();
+        });
+      }
+      return step();
+    }).then(function () {
+      sp.flush();
+      if (!hidden) call.history.push({ role: 'user', content: userText });
+      else call.history.push({ role: 'user', content: userText });
+      call.history.push({ role: 'assistant', content: full });
+      speaker.end(function () {
+        var fa = speaker.firstAt();
+        if (bubble && fa) { var n = document.createElement('div'); n.className = 't'; n.textContent = '말 끝난 뒤 목소리 시작까지 ' + ((fa - tAsk) / 1000).toFixed(1) + '초'; bubble.appendChild(n); }
+        if (call && call.alive && call.speaker === speaker) listen();
+      });
+    }).catch(function (e) {
+      addLog('ai', '(답을 받지 못했어요: ' + e.message + ')');
+      if (call && call.alive) listen();
+    });
+  }
+
+  // ── 듣기: 말이 1.4초 끊기면 자동으로 넘긴다 ─────────────────
+  var rec = null;
+  function listen() {
+    if (!call || !call.alive || !SR) return;
+    setState('listen', '듣는 중 — 말씀하세요');
+    var finalTxt = '', silenceT = null, sent = false;
+    rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
+    function finish() {
+      if (sent) return; sent = true;
+      clearTimeout(silenceT);
+      try { rec.stop(); } catch (e) {}
+      var t = finalTxt.trim();
+      $('live').textContent = '';
+      if (!t) { if (call && call.alive) setTimeout(listen, 200); return; }
+      call.heardAt = Date.now();
+      addLog('me', t);
+      aiTurn(t);
+    }
+    call.finishListen = finish;
+    rec.onresult = function (e) {
+      var interim = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        var tx = e.results[i][0] && e.results[i][0].transcript || '';
+        if (e.results[i].isFinal) finalTxt += (finalTxt ? ' ' : '') + tx.trim(); else interim += tx;
+      }
+      $('live').textContent = (finalTxt + ' ' + interim).trim();
+      clearTimeout(silenceT);
+      silenceT = setTimeout(function () { if (finalTxt.trim()) finish(); }, 1400);
+    };
+    rec.onerror = function (e) {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { status('마이크 권한을 허용해 주세요.'); sent = true; }
+    };
+    rec.onend = function () {
+      if (sent) return;
+      if (finalTxt.trim()) finish();
+      else if (call && call.alive) setTimeout(listen, 150);   // 조용해서 끝났으면 다시 듣는다
+    };
+    try { rec.start(); } catch (e) {}
+  }
+  function stopListen() { if (rec) { try { rec.onend = null; rec.abort(); } catch (e) {} rec = null; } }
+
+  // ── 단추 ─────────────────────────────────────────────
+  $('bPreview').onclick = function () {
+    $('bPreview').disabled = true;
+    tts('안녕하세요, 피코랩 상담사 하람이에요. 오늘은 어떤 게 궁금해서 전화 주셨어요?').then(play).catch(function (e) { alert('목소리를 못 만들었어요: ' + e.message); })
+      .then(function () { $('bPreview').disabled = false; });
+  };
+  $('bDone').onclick = function () { if (call && call.finishListen) call.finishListen(); };
+  $('bInterrupt').onclick = function () {
+    if (!call) return;
+    if (call.speaker) call.speaker.stop();
+    call.speaker = null;
+    listen();
+  };
+  $('bHang').onclick = function () {
+    if (!call) return;
+    call.alive = false;
+    stopListen();
+    if (call.speaker) call.speaker.stop();
+    clearInterval(clockT);
+    setState('', '통화 끝');
+    status('통화를 끊었어요. 아래 대화와 원고는 그대로 남아 있어요.');
+    $('bStart').disabled = false; $('bStart').textContent = '다시 걸기';
+    $('form').classList.remove('hide');
+  };
+
+  $('bStart').onclick = function () {
+    var date = $('fDate').value;
+    if (!date) { alert('생년월일을 넣어 주세요.'); return; }
+    var time = $('fTime').value;
+    var name = $('fName').value.trim();
+    var gender = $('fGender').value;
+    $('bStart').disabled = true;
+    $('form').classList.add('hide'); $('callCard').classList.remove('hide'); $('bar').classList.remove('hide');
+    $('log').innerHTML = ''; $('briefBox').classList.add('hide');
+    call = { alive: true, history: [], brief: '' };
+    startClock();
+    try { audio.play().catch(function () {}); audio.pause(); } catch (e) {}   // 휴대폰에서 소리 잠금 풀기(누른 순간에)
+
+    var who = name ? name + '님' : '손님';
+    var hello = '안녕하세요, 피코랩 AI 상담사 하람입니다. 저는 사람이 아니라 AI 상담사예요. 지금 ' + who + ' 사주를 펼쳐 보고 있으니 잠시만 기다려 주세요.';
+    setState('talk', '인사 중');
+    addLog('ai', hello);
+    var helloDone = tts(hello).then(play);
+
+    status('사주 계산 중…');
+    var birthIso = date + 'T' + (time || '12:00') + ':00';
+    var t0 = Date.now();
+    var waitMsgT = setTimeout(function () { if (call && call.alive && !call.brief) tts('꼼꼼히 보고 있어요. 조금만 더 기다려 주세요.').then(function (s) { return helloDone.then(function () { return play(s); }); }); }, 22000);
+    fetch(WORKER + '/saju-test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ birth: birthIso, gender: gender, calendar: 'solar' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (sd) {
+        if (!sd || !sd.summary) throw new Error('사주 계산 실패');
+        var pl = sd.summary.pillars;
+        status('사주: ' + [pl.year, pl.month, pl.day, pl.hour].join(' · ') + ' — AI 가 상담 원고를 쓰는 중…');
+        return fetch(SILK + '/api/ai-call', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'prep', key: KEY, sd: sd, name: name, gender: gender, birth: date + (time ? ' ' + time : ' (태어난 시 모름 — 시주는 참고만)') }) });
+      })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ('오류 ' + r.status)); return d; }); })
+      .then(function (d) {
+        clearTimeout(waitMsgT);
+        if (!call || !call.alive) return;
+        call.brief = d.brief;
+        $('brief').textContent = d.brief; $('briefBox').classList.remove('hide');
+        status('원고 준비 ' + Math.round((Date.now() - t0) / 1000) + '초');
+        return helloDone.then(function () {
+          call.heardAt = Date.now();
+          aiTurn('(통화 연결됨. 사주를 다 봤다. 손님 이름을 부르며 사주에서 느껴지는 성향을 한두 문장으로 짧게 말하고, 오늘 어떤 게 궁금해서 전화하셨는지 물어봐라.)', true);
+        });
+      })
+      .catch(function (e) {
+        clearTimeout(waitMsgT);
+        status('준비 실패: ' + e.message);
+        addLog('ai', '(연결에 문제가 생겼어요. 끊고 다시 걸어 주세요.)');
+      });
+  };
+})();
+</script>
+</body>
+</html>
