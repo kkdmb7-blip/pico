@@ -85,9 +85,14 @@
 
   <div class="card hide" id="callCard">
     <div id="status"></div>
-    <div id="live"></div>
-    <div id="log"></div>
-    <details id="briefBox" class="hide" style="margin-top:10px"><summary>AI 가 미리 만든 상담 원고 보기</summary><pre id="brief"></pre></details>
+    <div id="bigState" style="text-align:center;padding:34px 0 26px;font-size:20px;font-weight:700">연결 중</div>
+    <div style="text-align:center"><button id="bText" style="font-size:12px;padding:6px 10px;color:var(--muted)">글로도 보기 (확인용)</button></div>
+    <!-- 음성 상담이라 글은 기본으로 숨긴다(12-10 사장님). 확인할 때만 펼친다. -->
+    <div id="textArea" class="hide">
+      <div id="live"></div>
+      <div id="log"></div>
+      <details id="briefBox" class="hide" style="margin-top:10px"><summary>AI 가 미리 만든 상담 원고 보기</summary><pre id="brief"></pre></details>
+    </div>
   </div>
 </div>
 
@@ -147,6 +152,8 @@
   function setState(kind, text) {
     $('dot').className = 'dot ' + (kind || '');
     $('state').textContent = text;
+    $('bigState').textContent = text;
+    $('bigState').style.color = kind === 'listen' ? '#6fbf73' : kind === 'talk' ? 'var(--gold)' : kind === 'think' ? '#7aa2d6' : 'var(--ink)';
     $('bDone').classList.toggle('hide', kind !== 'listen');
     $('bInterrupt').classList.toggle('hide', kind !== 'talk');
   }
@@ -305,6 +312,10 @@
     $('bPreview').disabled = true;
     tts('안녕하세요, 피코랩 상담사 하람이에요. 오늘은 어떤 게 궁금해서 전화 주셨어요?').then(play).catch(function (e) { alert('목소리를 못 만들었어요: ' + e.message); })
       .then(function () { $('bPreview').disabled = false; });
+  };
+  $('bText').onclick = function () {
+    var on = $('textArea').classList.toggle('hide');
+    $('bText').textContent = on ? '글로도 보기 (확인용)' : '글 숨기기';
   };
   $('bDone').onclick = function () { if (call && call.finishListen) call.finishListen(); };
   $('bInterrupt').onclick = function () {
