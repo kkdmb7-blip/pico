@@ -135,19 +135,27 @@
   // 타입캐스트가 막히면(무료 계정은 서버 요청을 '이상 사용'으로 막는다, 12-10) 이 목소리로 대신 말한다 — 통화가 끊기지 않게
   var FALLBACK_VOICE = 'ko-KR-Chirp3-HD-Aoede';
   var warnedFallback = false;
-  function tts(text) {
+  // 타입캐스트 무료 계정은 동시에 2건까지(문서). 문장을 한꺼번에 미리 만들면 넘치니 줄 세운다.
+  var tcBusy = 0, tcWait = [];
+  function tcSlot(fn) {
+    return new Promise(function (ok, no) {
+      function go() { tcBusy++; fn().then(ok, no).then(function () { tcBusy--; if (tcWait.length) tcWait.shift()(); }); }
+      if (tcBusy < 2) go(); else tcWait.push(go);
+    });
+  }
+  function tts(text, prev) {
     var voice = $('fVoice').value, rate = parseFloat($('fRate').value);
     if (voice.indexOf('tc:') === 0) {
-      return ttsOne(text, voice, rate).catch(function (e) {
+      return tcSlot(function () { return ttsOne(text, voice, rate, prev); }).catch(function (e) {
         if (!warnedFallback) { warnedFallback = true; status('타입캐스트 목소리가 막혀서 구글 목소리로 대신 말해요 (' + String(e.message).slice(0, 60) + ')'); }
         return ttsOne(text, FALLBACK_VOICE, rate);
       });
     }
     return ttsOne(text, voice, rate);
   }
-  function ttsOne(text, voice, rate) {
+  function ttsOne(text, voice, rate, prev) {
     var k = voice + '|' + rate + '|' + text;
-    if (!ttsCache[k]) ttsCache[k] = fetch(WORKER + '/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text, voice: voice, rate: rate }) })
+    if (!ttsCache[k]) ttsCache[k] = fetch(WORKER + '/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text, voice: voice, rate: rate, prev: prev || '' }) })
       .then(function (r) { return r.json(); })
       .then(function (d) { if (!d.audioContent) throw new Error(d.error || 'tts'); return 'data:audio/mp3;base64,' + d.audioContent; });
     return ttsCache[k];
@@ -188,7 +196,7 @@
 
   // ── 말하기: 문장 단위로 목소리 만들며 차례로 재생 ──────────────
   function makeSpeaker() {
-    var q = [], playing = false, ended = false, stopped = false, firstAt = 0, onDone = null;
+    var q = [], playing = false, ended = false, stopped = false, firstAt = 0, onDone = null, lastSaid = '';
     function pump() {
       if (stopped || playing) return;
       if (!q.length) { if (ended && onDone) { var f = onDone; onDone = null; f(); } return; }
@@ -201,7 +209,8 @@
       }).catch(function () {}).then(function () { playing = false; pump(); });
     }
     return {
-      say: function (sentence) { var s = clean(sentence); if (!s) return; q.push(tts(s)); pump(); },
+      // 앞 문장을 같이 보내면 타입캐스트가 말투·감정을 이어 준다(smart emotion)
+      say: function (sentence) { var s = clean(sentence); if (!s) return; q.push(tts(s, lastSaid)); lastSaid = s; pump(); },
       end: function (cb) { ended = true; onDone = cb; pump(); },
       stop: function () { stopped = true; q = []; try { audio.pause(); } catch (e) {} },
       firstAt: function () { return firstAt; }
