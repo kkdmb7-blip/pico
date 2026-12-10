@@ -250,36 +250,50 @@
   function listen() {
     if (!call || !call.alive || !SR) return;
     setState('listen', '듣는 중 — 말씀하세요');
-    var finalTxt = '', silenceT = null, sent = false;
-    rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
+    // 안드로이드 크롬은 말하는 동안 '확정' 없이 '임시' 글자만 주는 일이 많다(12-10 사장님 폰: [다 말했어요]가 안 먹음).
+    // 그래서 확정+임시를 합친 지금까지 들은 말(heard)로 판단한다.
+    // 또 안드로이드는 확정 글자가 앞의 것을 통째로 다시 담아 오기도 해서, 겹치면 바꿔치기로 합친다.
+    var heard = '', silenceT = null, sent = false, myRec;
+    rec = myRec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
+    function merge(acc, t) {
+      t = t.trim(); if (!t) return acc;
+      if (!acc) return t;
+      if (t.indexOf(acc) === 0) return t;          // 앞 내용을 다시 담아 온 경우
+      if (acc.slice(-t.length) === t) return acc;  // 같은 말이 또 온 경우
+      return acc + ' ' + t;
+    }
     function finish() {
       if (sent) return; sent = true;
       clearTimeout(silenceT);
-      try { rec.stop(); } catch (e) {}
-      var t = finalTxt.trim();
+      try { myRec.onend = null; myRec.abort(); } catch (e) {}
+      if (rec === myRec) rec = null;
+      var t = heard.trim();
       $('live').textContent = '';
-      if (!t) { if (call && call.alive) setTimeout(listen, 200); return; }
+      if (!t) { status('들린 말이 없어요. 휴대폰에 대고 다시 말씀해 주세요.'); if (call && call.alive) setTimeout(listen, 200); return; }
+      status('');
       call.heardAt = Date.now();
       addLog('me', t);
       aiTurn(t);
     }
     call.finishListen = finish;
     rec.onresult = function (e) {
-      var interim = '';
-      for (var i = e.resultIndex; i < e.results.length; i++) {
+      var fin = '', interim = '';
+      for (var i = 0; i < e.results.length; i++) {
         var tx = e.results[i][0] && e.results[i][0].transcript || '';
-        if (e.results[i].isFinal) finalTxt += (finalTxt ? ' ' : '') + tx.trim(); else interim += tx;
+        if (e.results[i].isFinal) fin = merge(fin, tx); else interim += tx;
       }
-      $('live').textContent = (finalTxt + ' ' + interim).trim();
+      heard = merge(fin, interim);
+      $('live').textContent = heard;
       clearTimeout(silenceT);
-      silenceT = setTimeout(function () { if (finalTxt.trim()) finish(); }, 1400);
+      silenceT = setTimeout(function () { if (heard.trim()) finish(); }, 1400);
     };
     rec.onerror = function (e) {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { status('마이크 권한을 허용해 주세요.'); sent = true; }
+      else if (e.error && e.error !== 'no-speech' && e.error !== 'aborted') status('음성 인식 오류: ' + e.error + ' — 다시 듣는 중');
     };
     rec.onend = function () {
       if (sent) return;
-      if (finalTxt.trim()) finish();
+      if (heard.trim()) finish();
       else if (call && call.alive) setTimeout(listen, 150);   // 조용해서 끝났으면 다시 듣는다
     };
     try { rec.start(); } catch (e) {}
