@@ -1367,6 +1367,118 @@
     </div>
   </div>
 </section>
+<!-- 오늘 — 오늘의 결 · 이번 주 기문 · 오늘의 메시지를 옆으로 넘겨 본다 (2026-12-08) -->
+<div class="home-sec-h"><b>오늘</b><span id="todaySwipeHint">옆으로 넘겨 보세요 ›</span></div>
+<div class="today-swipe" id="todaySwipe">
+<!-- 오늘 일진 hook — 비로그인 첫인상 + 로그인 사용자 일일 무드 가이드 -->
+<div id="todayGanjiHook" style="display:none;padding:0 16px 16px;max-width:640px;margin:0 auto;">
+  <div style="background:linear-gradient(135deg,rgba(154,122,38,0.07),rgba(212,175,55,0.04));border:1px solid rgba(154,122,38,0.22);border-radius:18px;padding:16px 18px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <i class="pi pi-calendar" style="color:var(--gold-deep);font-size:15px;"></i>
+        <span style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:14px;font-weight:700;color:var(--text);">오늘의 결</span>
+        <span id="todayGanjiDate" style="font-size:11px;color:var(--muted);"></span>
+      </div>
+      <span id="todayGanjiTag" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;"></span>
+    </div>
+    <div id="todayGanjiName" style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:22px;font-weight:700;color:var(--gold);margin-bottom:4px;letter-spacing:0.04em;"></div>
+    <div id="todayGanjiHint" style="font-size:12px;color:var(--text2);line-height:1.6;"></div>
+    <div id="todayGanjiCTA" style="margin-top:12px;">
+      <a id="todayGanjiCTABtn" href="javascript:void(0)" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:linear-gradient(135deg,#967032,#b89048);color:#fdf7e0;border-radius:10px;font-size:12.5px;font-weight:700;text-decoration:none;">내 사주와 매칭 <span>→</span></a>
+    </div>
+  </div>
+</div>
+
+<!-- QIMEN WEEKLY -->
+<section style="display:none;padding:16px 16px;max-width:640px;margin:0 auto;position:relative;z-index:1;" id="qimenWeeklyWrap">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;">
+    <div style="padding:18px 18px 14px;display:flex;align-items:flex-start;justify-content:space-between;">
+      <div>
+        <div style="font-size:9.5px;letter-spacing:0.18em;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">기문둔갑 · 일가 기반</div>
+        <h2 style="font-size:19px;font-weight:700;margin:0;color:var(--text);">이번 주 <span style="color:var(--gold);">기문 일운</span></h2>
+      </div>
+      <div id="qimenTodayChip" style="flex-shrink:0;"></div>
+    </div>
+    <div id="qimenChartRow" style="padding:0 14px 14px;"></div>
+    <div id="qimenWeeklyDetail" style="margin:0 14px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;display:none;"></div>
+    <div style="padding:0 0 13px;text-align:center;font-size:10px;color:rgba(107,107,133,0.38);">탭하면 상세 · 기문둔갑 페이지에서 전체 포국 확인</div>
+  </div>
+</section>
+<!-- 오늘의 명언 카드 -->
+<div id="picoQuoteCardWrap" style="padding:16px 16px;display:none;"></div>
+</div>
+<script>(function(){
+  // 보이는 카드가 하나뿐이면 꽉 채우고 '넘겨 보세요'를 숨긴다 — 카드는 각자 늦게 뜨므로 몇 번 다시 본다
+  function fit(){
+    var w=document.getElementById('todaySwipe'); if(!w) return;
+    var n=0; for(var i=0;i<w.children.length;i++){ if(getComputedStyle(w.children[i]).display!=='none') n++; }
+    w.classList.toggle('one', n<=1);
+    if (!w._touched) w.scrollLeft = 0;   // 카드가 늦게 뜨면서 처음 카드가 왼쪽으로 밀리는 것 — 손님이 넘기기 전까지는 맨 앞
+    var h=document.getElementById('todaySwipeHint'); if(h) h.style.visibility = n>1 ? '' : 'hidden';
+    var hd=w.previousElementSibling; if(hd) hd.style.display = n ? '' : 'none';
+  }
+  var w0=document.getElementById('todaySwipe'); if(w0) ['touchstart','pointerdown','wheel'].forEach(function(ev){ w0.addEventListener(ev, function(){ w0._touched=true; }, {passive:true}); });
+  fit(); [800,2000,4000,8000].forEach(function(t){ setTimeout(fit,t); });
+  document.addEventListener('click', function(){ setTimeout(fit,50); });
+})();</script>
+<div style="padding:16px 16px;">
+  <div class="memox-banner" onclick="window.location.href='https://kkdmb7-blip.github.io/memox/'" >
+    <div class="memox-banner-left">
+      <div class="memox-banner-title">AI 사주 상담</div>
+      <div data-i18n="memox_desc" class="memox-banner-desc">궁금한 것을 내 사주로 바로 물어보세요</div>
+    </div>
+    <div data-i18n="memox_btn" class="memox-banner-btn">상담 시작 →</div>
+  </div>
+</div>
+<!-- 분석 바로가기 (2026-12-08 간소화: 궁합 세 칸 → 한 칸) -->
+<section class="section-why">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px 16px 16px;">
+    <div style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:16px;font-weight:700;color:var(--text);margin:0 2px 12px;">분석 바로가기</div>
+    <div class="why-grid">
+      <div class="why-card" onclick="openSajuModal()" style="cursor:pointer;">
+        <h3 data-i18n="why_saju_title">사주</h3>
+        <p data-i18n="why_saju_desc">타고난 성향과 대운 흐름</p>
+        <div data-i18n="why_saju_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:var(--gold);background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.3);border-radius:8px;padding:4px 10px;">사주 분석</div>
+      </div>
+      <div class="why-card" onclick="openBirthModal('astro')" style="cursor:pointer;">
+        <h3 data-i18n="why_astro_title">서양 점성술</h3>
+        <p data-i18n="why_astro_desc">태어난 순간의 별자리 배치</p>
+        <div data-i18n="why_astro_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#2e6ba8;background:rgba(122,196,255,0.1);border:1px solid rgba(122,196,255,0.3);border-radius:8px;padding:4px 10px;">별자리 분석</div>
+      </div>
+      <div class="why-card" onclick="openBirthModal('vedic')" style="cursor:pointer;">
+        <h3 data-i18n="why_vedic_title">베딕 점성술</h3>
+        <p data-i18n="why_vedic_desc">인도 점성술로 보는 시기별 운</p>
+        <div data-i18n="why_vedic_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#7a4aa8;background:rgba(180,143,255,0.1);border:1px solid rgba(180,143,255,0.3);border-radius:8px;padding:4px 10px;">베딕 분석</div>
+      </div>
+      <div class="why-card" onclick="openBirthModal('ziwei')" style="cursor:pointer;">
+        <h3 data-i18n="why_ziwei_title">자미두수</h3>
+        <p data-i18n="why_ziwei_desc">열두 궁으로 보는 삶의 영역</p>
+        <div data-i18n="why_ziwei_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#2a8577;background:rgba(109,213,194,0.1);border:1px solid rgba(109,213,194,0.3);border-radius:8px;padding:4px 10px;">자미 분석</div>
+      </div>
+      <div class="why-card" onclick="openQimenModal()" style="cursor:pointer;">
+        <h3 data-i18n="why_qimen_title">기문둔갑</h3>
+        <p data-i18n="why_qimen_desc">언제 움직이면 좋은지</p>
+        <div data-i18n="why_qimen_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#3a8f4d;background:rgba(123,198,126,0.1);border:1px solid rgba(123,198,126,0.3);border-radius:8px;padding:4px 10px;">기문 포국</div>
+      </div>
+      <div class="why-card" onclick="openTarotIntro()" style="cursor:pointer;">
+        <h3 data-i18n="why_tarot_title">타로카드</h3>
+        <p data-i18n="why_tarot_desc">지금 마음에 걸린 질문 하나</p>
+        <div data-i18n="why_tarot_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#8a2a1c;background:rgba(106,74,160,0.1);border:1px solid rgba(106,74,160,0.35);border-radius:8px;padding:4px 10px;">카드 뽑기</div>
+      </div>
+      <div class="why-card why-card-full" style="cursor:default;flex-direction:column;align-items:stretch;gap:10px;">
+        <div class="why-card-body">
+          <h3>궁합</h3>
+          <p>두 사람의 흐름이 얼마나 잘 맞는지 살펴봐요</p>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="gh-chip" onclick="openGunghapModal()">사주 궁합</button>
+          <button class="gh-chip" onclick="location.href='/gunghap2.html'">3엔진 궁합</button>
+          <button class="gh-chip" onclick="location.href='/vedic-match.html'">베딕 궁합</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 <!-- 오늘의 추천 리포트 (로그인 + 프로필 있을 때만) -->
 <section id="todayRecoSection" style="display:none;padding:20px 16px 0;max-width:640px;margin:0 auto;">
   <div style="background:linear-gradient(135deg,rgba(212,175,55,0.10),rgba(138,42,28,0.06));border:1px solid rgba(212,175,55,0.32);border-radius:18px;padding:18px 16px 14px;">
@@ -1490,123 +1602,11 @@
   } catch(e) { console.warn('[reco] init fail', e); }
 })();
 </script>
-<!-- 오늘 — 오늘의 결 · 이번 주 기문 · 오늘의 메시지를 옆으로 넘겨 본다 (2026-12-08) -->
-<div class="home-sec-h"><b>오늘</b><span id="todaySwipeHint">옆으로 넘겨 보세요 ›</span></div>
-<div class="today-swipe" id="todaySwipe">
-<!-- 오늘 일진 hook — 비로그인 첫인상 + 로그인 사용자 일일 무드 가이드 -->
-<div id="todayGanjiHook" style="display:none;padding:0 16px 16px;max-width:640px;margin:0 auto;">
-  <div style="background:linear-gradient(135deg,rgba(154,122,38,0.07),rgba(212,175,55,0.04));border:1px solid rgba(154,122,38,0.22);border-radius:18px;padding:16px 18px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <i class="pi pi-calendar" style="color:var(--gold-deep);font-size:15px;"></i>
-        <span style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:14px;font-weight:700;color:var(--text);">오늘의 결</span>
-        <span id="todayGanjiDate" style="font-size:11px;color:var(--muted);"></span>
-      </div>
-      <span id="todayGanjiTag" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;"></span>
-    </div>
-    <div id="todayGanjiName" style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:22px;font-weight:700;color:var(--gold);margin-bottom:4px;letter-spacing:0.04em;"></div>
-    <div id="todayGanjiHint" style="font-size:12px;color:var(--text2);line-height:1.6;"></div>
-    <div id="todayGanjiCTA" style="margin-top:12px;">
-      <a id="todayGanjiCTABtn" href="javascript:void(0)" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:linear-gradient(135deg,#967032,#b89048);color:#fdf7e0;border-radius:10px;font-size:12.5px;font-weight:700;text-decoration:none;">내 사주와 매칭 <span>→</span></a>
-    </div>
-  </div>
-</div>
-
-<!-- QIMEN WEEKLY -->
-<section style="display:none;padding:16px 16px;max-width:640px;margin:0 auto;position:relative;z-index:1;" id="qimenWeeklyWrap">
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;">
-    <div style="padding:18px 18px 14px;display:flex;align-items:flex-start;justify-content:space-between;">
-      <div>
-        <div style="font-size:9.5px;letter-spacing:0.18em;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">奇門遁甲 · 일가 기반</div>
-        <h2 style="font-size:19px;font-weight:700;margin:0;color:var(--text);">이번 주 <span style="color:var(--gold);">기문 일운</span></h2>
-      </div>
-      <div id="qimenTodayChip" style="flex-shrink:0;"></div>
-    </div>
-    <div id="qimenChartRow" style="padding:0 14px 14px;"></div>
-    <div id="qimenWeeklyDetail" style="margin:0 14px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;display:none;"></div>
-    <div style="padding:0 0 13px;text-align:center;font-size:10px;color:rgba(107,107,133,0.38);">탭하면 상세 · 기문둔갑 페이지에서 전체 포국 확인</div>
-  </div>
-</section>
-<!-- 오늘의 명언 카드 -->
-<div id="picoQuoteCardWrap" style="padding:16px 16px;display:none;"></div>
-</div>
-<script>(function(){
-  // 보이는 카드가 하나뿐이면 꽉 채우고 '넘겨 보세요'를 숨긴다 — 카드는 각자 늦게 뜨므로 몇 번 다시 본다
-  function fit(){
-    var w=document.getElementById('todaySwipe'); if(!w) return;
-    var n=0; for(var i=0;i<w.children.length;i++){ if(getComputedStyle(w.children[i]).display!=='none') n++; }
-    w.classList.toggle('one', n<=1);
-    if (!w._touched) w.scrollLeft = 0;   // 카드가 늦게 뜨면서 처음 카드가 왼쪽으로 밀리는 것 — 손님이 넘기기 전까지는 맨 앞
-    var h=document.getElementById('todaySwipeHint'); if(h) h.style.visibility = n>1 ? '' : 'hidden';
-    var hd=w.previousElementSibling; if(hd) hd.style.display = n ? '' : 'none';
-  }
-  var w0=document.getElementById('todaySwipe'); if(w0) ['touchstart','pointerdown','wheel'].forEach(function(ev){ w0.addEventListener(ev, function(){ w0._touched=true; }, {passive:true}); });
-  fit(); [800,2000,4000,8000].forEach(function(t){ setTimeout(fit,t); });
-  document.addEventListener('click', function(){ setTimeout(fit,50); });
-})();</script>
-<div style="padding:16px 16px;">
-  <div class="memox-banner" onclick="window.location.href='https://kkdmb7-blip.github.io/memox/'" >
-    <div class="memox-banner-left">
-      <div class="memox-banner-title">AI 사주 상담</div>
-      <div data-i18n="memox_desc" class="memox-banner-desc">궁금한 것을 내 사주로 바로 물어보세요</div>
-    </div>
-    <div data-i18n="memox_btn" class="memox-banner-btn">상담 시작 →</div>
-  </div>
-</div>
-<!-- 분석 바로가기 (2026-12-08 간소화: 궁합 세 칸 → 한 칸) -->
-<section class="section-why">
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px 16px 16px;">
-    <div style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:16px;font-weight:700;color:var(--text);margin:0 2px 12px;">분석 바로가기</div>
-    <div class="why-grid">
-      <div class="why-card" onclick="openSajuModal()" style="cursor:pointer;">
-        <h3 data-i18n="why_saju_title">사주 (四柱)</h3>
-        <p data-i18n="why_saju_desc">타고난 성향과 대운 흐름</p>
-        <div data-i18n="why_saju_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:var(--gold);background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.3);border-radius:8px;padding:4px 10px;">사주 분석</div>
-      </div>
-      <div class="why-card" onclick="openBirthModal('astro')" style="cursor:pointer;">
-        <h3 data-i18n="why_astro_title">서양 점성술</h3>
-        <p data-i18n="why_astro_desc">태어난 순간의 별자리 배치</p>
-        <div data-i18n="why_astro_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#2e6ba8;background:rgba(122,196,255,0.1);border:1px solid rgba(122,196,255,0.3);border-radius:8px;padding:4px 10px;">별자리 분석</div>
-      </div>
-      <div class="why-card" onclick="openBirthModal('vedic')" style="cursor:pointer;">
-        <h3 data-i18n="why_vedic_title">베딕 점성술</h3>
-        <p data-i18n="why_vedic_desc">인도 점성술로 보는 시기별 운</p>
-        <div data-i18n="why_vedic_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#7a4aa8;background:rgba(180,143,255,0.1);border:1px solid rgba(180,143,255,0.3);border-radius:8px;padding:4px 10px;">베딕 분석</div>
-      </div>
-      <div class="why-card" onclick="openBirthModal('ziwei')" style="cursor:pointer;">
-        <h3 data-i18n="why_ziwei_title">자미두수 紫微斗數</h3>
-        <p data-i18n="why_ziwei_desc">열두 궁으로 보는 삶의 영역</p>
-        <div data-i18n="why_ziwei_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#2a8577;background:rgba(109,213,194,0.1);border:1px solid rgba(109,213,194,0.3);border-radius:8px;padding:4px 10px;">자미 분석</div>
-      </div>
-      <div class="why-card" onclick="openQimenModal()" style="cursor:pointer;">
-        <h3 data-i18n="why_qimen_title">기문둔갑 奇門遁甲</h3>
-        <p data-i18n="why_qimen_desc">언제 움직이면 좋은지</p>
-        <div data-i18n="why_qimen_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#3a8f4d;background:rgba(123,198,126,0.1);border:1px solid rgba(123,198,126,0.3);border-radius:8px;padding:4px 10px;">기문 포국</div>
-      </div>
-      <div class="why-card" onclick="openTarotIntro()" style="cursor:pointer;">
-        <h3 data-i18n="why_tarot_title">타로카드</h3>
-        <p data-i18n="why_tarot_desc">지금 마음에 걸린 질문 하나</p>
-        <div data-i18n="why_tarot_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#8a2a1c;background:rgba(106,74,160,0.1);border:1px solid rgba(106,74,160,0.35);border-radius:8px;padding:4px 10px;">카드 뽑기</div>
-      </div>
-      <div class="why-card why-card-full" style="cursor:default;flex-direction:column;align-items:stretch;gap:10px;">
-        <div class="why-card-body">
-          <h3>궁합</h3>
-          <p>두 사람의 흐름이 얼마나 잘 맞는지 살펴봐요</p>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="gh-chip" onclick="openGunghapModal()">사주 궁합</button>
-          <button class="gh-chip" onclick="location.href='/gunghap2.html'">3엔진 궁합</button>
-          <button class="gh-chip" onclick="location.href='/vedic-match.html'">베딕 궁합</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
 <!-- 재미로 보기 (2026-12-08: MBTI·이름·도미넌트·행운·일기를 한 줄로) -->
 <section style="padding:0 0 24px;">
   <div class="home-sec-h"><b>재미로 보기</b><span>옆으로 넘겨 보세요 ›</span></div>
   <div class="fun-row">
-    <a class="fun-card" href="mbti-saju.html"><div class="fun-ic">象</div><div class="fun-t">사주 MBTI</div><div class="fun-d">나의 16유형 상징</div></a>
+    <a class="fun-card" href="mbti-saju.html"><div class="fun-ic"><i class="pi pi-user"></i></div><div class="fun-t">사주 MBTI</div><div class="fun-d">나의 16유형 상징</div></a>
     <a class="fun-card" href="/name-score.html"><div class="fun-ic"><i class="pi pi-pencil"></i></div><div class="fun-t">이름 점수</div><div class="fun-d">내 이름은 몇 점일까</div></a>
     <a class="fun-card" href="dominant.html"><div class="fun-ic">♅</div><div class="fun-t">도미넌트 행성</div><div class="fun-d">나를 움직이는 행성</div></a>
     <a class="fun-card" href="game-luck.html"><div class="fun-ic"><i class="pi pi-star"></i></div><div class="fun-t">오늘의 행운</div><div class="fun-d">오행 구슬 뽑기</div></a>
@@ -2709,6 +2709,13 @@
       <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
     </svg><span data-i18n="nav_home">홈</span>
   </button>
+  <button onclick="switchTab('consult')" id="tnConsult" data-event="nav_상담" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;color:#5a4830;font-size:12px;font-weight:600;letter-spacing:0.5px;transition:color 0.2s;">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="11" r="5"/>
+      <path d="M12 16v2M10 20h4"/>
+      <path d="M8.5 8.5L7 7M15.5 8.5L17 7M12 6V4"/>
+    </svg><span data-i18n="nav_consult">상담</span>
+  </button>
   <button onclick="switchTab('report')" id="tnReport" data-event="nav_리포트" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;color:#5a4830;font-size:12px;font-weight:600;letter-spacing:0.5px;transition:color 0.2s;">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -2716,13 +2723,6 @@
       <line x1="9" y1="13" x2="15" y2="13"/>
       <line x1="9" y1="17" x2="13" y2="17"/>
     </svg><span data-i18n="nav_report">리포트</span>
-  </button>
-  <button onclick="switchTab('consult')" id="tnConsult" data-event="nav_상담" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;color:#5a4830;font-size:12px;font-weight:600;letter-spacing:0.5px;transition:color 0.2s;">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="11" r="5"/>
-      <path d="M12 16v2M10 20h4"/>
-      <path d="M8.5 8.5L7 7M15.5 8.5L17 7M12 6V4"/>
-    </svg><span data-i18n="nav_consult">상담</span>
   </button>
   <button onclick="switchTab('mypage')" id="tnMypage" data-event="nav_마이페이지" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;color:#5a4830;font-size:12px;font-weight:600;letter-spacing:0.5px;transition:color 0.2s;position:relative;">
     <span style="position:relative;display:inline-flex;">
@@ -6960,7 +6960,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       why_sys_label: 'PICO Lab의 6중 교차검증 시스템',
       why_sys_title: '5,000년 인류의 지혜를<br><span style="color:var(--gold);">AI가 함께 살펴봐요</span>',
       why_sys_sub: '결정은 천천히 · 안 따라도 괜찮아요 · 마음의 결을 알아두는 도구로',
-      why_saju_title: '사주 (四柱)',
+      why_saju_title: '사주',
       why_saju_desc: '타고난 성향과 대운 흐름',
       why_saju_btn: '사주 분석',
       why_astro_title: '서양 점성술',
@@ -6969,10 +6969,10 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       why_vedic_title: '베딕 점성술',
       why_vedic_desc: '인도 점성술로 보는 시기별 운',
       why_vedic_btn: '베딕 분석',
-      why_ziwei_title: '자미두수 紫微斗數',
+      why_ziwei_title: '자미두수',
       why_ziwei_desc: '열두 궁으로 보는 삶의 영역',
       why_ziwei_btn: '자미 분석',
-      why_qimen_title: '기문둔갑 奇門遁甲',
+      why_qimen_title: '기문둔갑',
       why_qimen_desc: '언제 움직이면 좋은지',
       why_qimen_btn: '기문 포국',
       why_tarot_title: '타로카드',
