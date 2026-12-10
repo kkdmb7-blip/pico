@@ -114,6 +114,37 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var $ = function (id) { return document.getElementById(id); };
 
+  // ── 요금 (2026-12-11) ──────────────────────────────────────────
+  // 첫 통화 3분 무료(사람·기기당 한 번), 그 뒤 30초 25 Orb(분당 500원).
+  // 쓴 시간은 **워커가 서버 시계로** 센다 — 이 화면이 보내는 숫자는 쓰이지 않는다.
+  var BILL = null;   // { session, total, free, price, won, logged, done }
+  function deviceId() {
+    var d = null;
+    try { d = localStorage.getItem('pico_device'); } catch (e) {}
+    if (!d) {
+      d = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      try { localStorage.setItem('pico_device', d); } catch (e) {}
+    }
+    return d;
+  }
+  function authHead() {
+    var t = null; try { t = localStorage.getItem('pico_session'); } catch (e) {}
+    return t ? { Authorization: 'Bearer ' + t } : {};
+  }
+  function billPost(path, body, keepalive) {
+    return fetch(WORKER + path, {
+      method: 'POST', keepalive: !!keepalive,
+      headers: Object.assign({ 'Content-Type': 'application/json' }, authHead()),
+      body: JSON.stringify(body),
+    }).then(function (r) { return r.json().then(function (d) { d._status = r.status; return d; }); });
+  }
+  function billEnd(reason) {
+    if (!BILL || BILL.done) return Promise.resolve(null);
+    BILL.done = true;
+    return billPost('/aicall/end', { session: BILL.session, reason: reason || '통화 끝' }, true).catch(function () { return null; });
+  }
+  window.addEventListener('pagehide', function () { billEnd('화면을 닫음'); });
+
   // 저장된 피코랩 프로필이 있으면 채워 둔다
   try {
     var p = JSON.parse(localStorage.getItem('pico_profile') || 'null');
@@ -190,9 +221,28 @@
     return d;
   }
   var clockT = null;
+  var mmss = function (s) { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function startClock() {
     var t0 = Date.now();
-    clockT = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); $('clock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
+    clockT = setInterval(function () {
+      var s = Math.floor((Date.now() - t0) / 1000);
+      var txt = mmss(s);
+      if (BILL) {
+        var left = BILL.total - s;
+        txt += ' · 남은 ' + mmss(left);
+        if (s > BILL.free) txt += ' · ' + (Math.ceil((s - BILL.free) / 30) * BILL.price) + ' Orb';
+        // 45초 남으면 미리 더 잡아 둔다(로그인한 사람만). 실패하면 그 시간에 끝난다.
+        if (left <= 45 && BILL.logged && !BILL.extending) {
+          BILL.extending = true;
+          billPost('/aicall/extend', { session: BILL.session }).then(function (d) {
+            if (d && d.ok) { BILL.total = d.total_seconds; BILL.extending = false; }
+            else status(d && d.error === 'insufficient' ? 'Orb 가 모자라요. 잠시 뒤 통화가 끝나요.' : '시간 연장을 못 했어요.');
+          }).catch(function () {});
+        }
+        if (left <= 0) { hangUp(BILL.free && BILL.total <= BILL.free ? '무료 3분이 끝났어요.' : '시간이 다 됐어요.'); return; }
+      }
+      $('clock').textContent = txt;
+    }, 1000);
   }
 
   // ── 말하기: 문장 단위로 목소리 만들며 차례로 재생 ──────────────
@@ -360,21 +410,27 @@
     call.speaker = null;
     listen();
   };
-  $('bHang').onclick = function () {
+  function hangUp(why) {
     if (!call) return;
     call.alive = false;
     stopListen();
     if (call.speaker) call.speaker.stop();
     clearInterval(clockT);
     setState('', '통화 끝');
-    status('통화를 끊었어요. 아래 대화와 원고는 그대로 남아 있어요.');
+    status((why ? why + ' ' : '통화를 끊었어요. ') + '아래 대화와 원고는 그대로 남아 있어요.');
     $('bStart').disabled = false; $('bStart').textContent = '다시 걸기';
     $('form').classList.remove('hide');
-  };
+    billEnd(why || '손님이 끊음').then(function (d) {
+      if (!d || !d.ok) return;
+      status((why ? why + ' ' : '') + (d.charged
+        ? Math.ceil(d.seconds / 30) * 30 + '초 · ' + d.charged + ' Orb 썼어요' + (d.refunded ? ' (' + d.refunded + ' Orb 돌려드렸어요)' : '')
+        : '무료로 이용하셨어요.'));
+    });
+  }
+  $('bHang').onclick = function () { hangUp(''); };
 
-  $('bStart').onclick = function () {
+  function doStart() {
     var date = $('fDate').value;
-    if (!date) { alert('생년월일을 넣어 주세요.'); return; }
     var time = $('fTime').value;
     var name = $('fName').value.trim();
     var gender = $('fGender').value;
@@ -440,6 +496,29 @@
         status('준비 실패: ' + e.message);
         addLog('ai', '(연결에 문제가 생겼어요. 끊고 다시 걸어 주세요.)');
       });
+  }
+
+  // 통화 시작 = 요금 먼저 연다. 무료 3분이 남아 있으면 로그인 없이도 열린다.
+  $('bStart').onclick = function () {
+    if (!$('fDate').value) { alert('생년월일을 넣어 주세요.'); return; }
+    $('bStart').disabled = true;
+    status('연결 중…');
+    billPost('/aicall/start', { device: deviceId(), topic: TOPIC }).then(function (d) {
+      if (!d || !d.ok) {
+        $('bStart').disabled = false;
+        var e = d && d.error;
+        if (e === 'need_login') status('무료 3분을 이미 쓰셨어요. 로그인하고 Orb 를 채우면 이어서 할 수 있어요.');
+        else if (e === 'insufficient') status('Orb 가 모자라요. 30초에 ' + ((d && d.price_30s) || 25) + ' Orb 예요.');
+        else status('연결 실패: ' + (e || '알 수 없음'));
+        return;
+      }
+      BILL = {
+        session: d.session, total: d.total_seconds, free: d.free_seconds,
+        price: d.price_30s, won: d.orb_won, logged: !!d.logged_in, done: false, extending: false,
+      };
+      status(d.free_trial ? '첫 3분은 무료예요.' : '30초에 ' + d.price_30s + ' Orb');
+      doStart();
+    }).catch(function (err) { $('bStart').disabled = false; status('연결 실패: ' + err.message); });
   };
 })();
 </script>
