@@ -61,6 +61,7 @@
     <div class="row">
       <div><label>목소리</label>
         <select id="fVoice">
+          <option value="tc:tc_61c2f70c343884babeed840b" selected>숙희 · 할머니 (타입캐스트, 사장님 선택)</option>
           <option value="ko-KR-Chirp3-HD-Aoede">여 1 (고급)</option>
           <option value="ko-KR-Chirp3-HD-Kore">여 2 (고급)</option>
           <option value="ko-KR-Chirp3-HD-Leda">여 3 (고급)</option>
@@ -131,8 +132,20 @@
   audio.setAttribute('playsinline', '');
   var ttsCache = {};
   function clean(t) { return String(t || '').replace(/[*#_`>\[\]()（）]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  // 타입캐스트가 막히면(무료 계정은 서버 요청을 '이상 사용'으로 막는다, 12-10) 이 목소리로 대신 말한다 — 통화가 끊기지 않게
+  var FALLBACK_VOICE = 'ko-KR-Chirp3-HD-Aoede';
+  var warnedFallback = false;
   function tts(text) {
     var voice = $('fVoice').value, rate = parseFloat($('fRate').value);
+    if (voice.indexOf('tc:') === 0) {
+      return ttsOne(text, voice, rate).catch(function (e) {
+        if (!warnedFallback) { warnedFallback = true; status('타입캐스트 목소리가 막혀서 구글 목소리로 대신 말해요 (' + String(e.message).slice(0, 60) + ')'); }
+        return ttsOne(text, FALLBACK_VOICE, rate);
+      });
+    }
+    return ttsOne(text, voice, rate);
+  }
+  function ttsOne(text, voice, rate) {
     var k = voice + '|' + rate + '|' + text;
     if (!ttsCache[k]) ttsCache[k] = fetch(WORKER + '/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text, voice: voice, rate: rate }) })
       .then(function (r) { return r.json(); })
