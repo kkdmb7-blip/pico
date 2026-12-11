@@ -81,6 +81,11 @@
     <div class="row">
       <div><label>목소리</label>
         <select id="fVoice">
+          <option value="el:pFZP5JQG7iQjIQuC4Bku">Lily · 여 (일레븐랩스)</option>
+          <option value="el:XrExE9yKIg1WjnnlVkGX">Matilda · 여 (일레븐랩스)</option>
+          <option value="el:cgSgspJ2msm6clMCkdW9">Jessica · 여 (일레븐랩스)</option>
+          <option value="el:pqHfZKP75CvOlQylNhV4">Bill · 할아버지 (일레븐랩스)</option>
+          <option value="el:nPczCjzI2devNBz1zQrb">Brian · 남 중년 (일레븐랩스)</option>
           <option value="tc:tc_61c2f70c343884babeed840b">숙희 · 할머니 (타입캐스트, 사장님 선택)</option>
           <option value="tc:tc_69c1f8e4f8842d80fbe7fa4f">웅이 · 아이 (타입캐스트)</option>
           <option value="tc:tc_6699eb3849dfac016c29444c">시우 · 아이 (타입캐스트)</option>
@@ -200,14 +205,14 @@
     dongja: { name: '애기동자 복동이', voice: 'tc:tc_69c1f8e4f8842d80fbe7fa4f', fallback: 'ko-KR-Chirp3-HD-Kore',
       note: '유료 캐릭터 · 일곱 살 꼬마 동자, 반말 섞인 귀여운 말투.',
       hello: function (who) { return '안녕! 나는 피코랩 애기동자 복동이야. 나는 사람 아니고 AI 동자야. ' + who + ' 사주 지금 바로 봐 줄게!'; } },
-    dosa: { name: '지리산 청운 도사', voice: 'tc:tc_6b0791c34c3f2c057a9cf199', fallback: 'ko-KR-Chirp3-HD-Charon',
+    dosa: { name: '지리산 청운 도사', voice: 'el:pqHfZKP75CvOlQylNhV4', fallback: 'ko-KR-Chirp3-HD-Charon',
       note: '유료 캐릭터 · 지리산 노도사, "허허, 자네…" 옛말투.',
       hello: function (who) { return '허허, 어서 오게. 나는 지리산 청운 도사일세. 사람이 아니라 AI 도사라네. ' + who + ' 사주를 펼쳐 보겠네.'; } },
     halmae: { name: '숙희 할매', voice: 'tc:tc_61c2f70c343884babeed840b', fallback: 'ko-KR-Chirp3-HD-Leda',
       note: '유료 캐릭터 · 시장통 정 많은 할머니, 구수한 반말.',
       hello: function (who) { return '아이고 어서 와, 우리 강아지. 나는 숙희 할매여. 사람 말고 AI 할매여. ' + who + ' 사주 한번 보자잉.'; } },
     // 타로: 손님에게는 사주를 말하지 않는다(인사에도 '사주' 금지). 생년월일은 '탄생 카드'를 보려고 받는 것으로.
-    fortuna: { name: '포르투나 여신', voice: 'ko-KR-Chirp3-HD-Zephyr', fallback: 'ko-KR-Chirp3-HD-Zephyr', tarot: true,
+    fortuna: { name: '포르투나 여신', voice: 'el:pFZP5JQG7iQjIQuC4Bku', fallback: 'ko-KR-Chirp3-HD-Zephyr', tarot: true,
       note: '유료 캐릭터 · 운명의 여신 타로. 카드는 손님이 직접 뽑고, 사주라는 말은 하지 않는다.',
       hello: function (who) { return '어서 와요, 나는 운명의 여신 포르투나예요. 사람이 아니라 AI 타로 상담사랍니다. ' + who + '의 탄생 카드를 펼쳐 볼게요.'; } }
   };
@@ -283,7 +288,7 @@
   }
   function tts(text, prev) {
     var voice = $('fVoice').value, rate = parseFloat($('fRate').value);
-    if (voice.indexOf('tc:') === 0) {
+    if (voice.indexOf('tc:') === 0 || voice.indexOf('el:') === 0) {
       return tcSlot(function () { return ttsOne(text, voice, rate, prev); }).catch(function (e) {
         if (!warnedFallback) { warnedFallback = true; status('타입캐스트 목소리가 막혀서 구글 목소리로 대신 말해요 (' + String(e.message).slice(0, 60) + ')'); }
         return ttsOne(text, persona().fallback || FALLBACK_VOICE, rate);
