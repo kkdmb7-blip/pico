@@ -530,7 +530,7 @@
         };
         if (BILL && BILL.total > BILL.free) call.startPrep();
         else { clearInterval(deepT); step(2, '무료 3분은 기본 풀이로 봐 드려요', true); }
-        return post({ action: 'quick', key: KEY, sd: sd });
+        return post({ action: 'quick', key: KEY, sd: sd, name: name, gender: gender });
       })
       .then(function (d) {
         if (!call || !call.alive) return;
