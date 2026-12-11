@@ -45,10 +45,18 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>AI 상담사 하람 · 통화 시험</h1>
+  <h1>AI 상담사 통화 시험</h1>
   <div class="sub">품질 확인용 화면입니다. 손님에게는 아직 보이지 않아요. 크롬(안드로이드·PC)에서 가장 잘 됩니다.</div>
 
   <div class="card" id="form">
+    <label>상담사</label>
+    <select id="fPersona">
+      <option value="apprentice">견습 도사 별이 · 무료</option>
+      <option value="dongja">애기동자 복동이 · 유료 캐릭터</option>
+      <option value="dosa">지리산 청운 도사 · 유료 캐릭터</option>
+      <option value="halmae">숙희 할매 · 유료 캐릭터</option>
+    </select>
+    <div class="sub" id="personaNote" style="margin:6px 0 0"></div>
     <div class="row">
       <div><label>이름(선택)</label><input id="fName" placeholder="예: 찬희"></div>
       <div><label>성별</label><select id="fGender"><option value="male">남</option><option value="female">여</option></select></div>
@@ -61,7 +69,16 @@
     <div class="row">
       <div><label>목소리</label>
         <select id="fVoice">
-          <option value="tc:tc_61c2f70c343884babeed840b" selected>숙희 · 할머니 (타입캐스트, 사장님 선택)</option>
+          <option value="tc:tc_61c2f70c343884babeed840b">숙희 · 할머니 (타입캐스트, 사장님 선택)</option>
+          <option value="tc:tc_69c1f8e4f8842d80fbe7fa4f">웅이 · 아이 (타입캐스트)</option>
+          <option value="tc:tc_6699eb3849dfac016c29444c">시우 · 아이 (타입캐스트)</option>
+          <option value="tc:tc_60db308484130840f23e6ca0">하준 · 아이 (타입캐스트)</option>
+          <option value="tc:tc_624cccbcadcd568510764d65">건우 · 아이 (타입캐스트)</option>
+          <option value="tc:tc_6b0791c34c3f2c057a9cf199">대런 · 할아버지 (타입캐스트)</option>
+          <option value="tc:tc_61095ebc03c0e5b98f8ba69c">신다린 · 할아버지 (타입캐스트)</option>
+          <option value="tc:tc_60ad08c829e878c3c7d73965">창배 · 할아버지 (타입캐스트)</option>
+          <option value="tc:tc_5ebea13564afaf00087fc2e7">영길 · 할아버지 (타입캐스트)</option>
+          <option value="tc:tc_66bc600762cab997910b107b">로버트 · 할아버지 (타입캐스트)</option>
           <option value="ko-KR-Chirp3-HD-Aoede">여 1 (고급)</option>
           <option value="ko-KR-Chirp3-HD-Kore">여 2 (고급)</option>
           <option value="ko-KR-Chirp3-HD-Leda">여 3 (고급)</option>
@@ -159,6 +176,32 @@
   if (!KEY) { $('bStart').disabled = true; $('form').insertAdjacentHTML('beforeend', '<div class="sub" style="color:var(--red);margin-top:10px">시험 열쇠가 든 주소로 열어 주세요.</div>'); }
   if (!SR) $('form').insertAdjacentHTML('beforeend', '<div class="sub" style="color:var(--red);margin-top:10px">이 브라우저는 음성 인식이 안 돼요. 크롬으로 열어 주세요.</div>');
 
+  // ── 상담사 캐릭터 (12-10 사장님: 기본은 무료 견습생, 캐릭터는 유료) ──────────────
+  // 서버(fortuna-silk lib/ai-call.js PERSONAS)와 같은 키. 말투는 서버가, 이름·인사·목소리는 여기서.
+  // fallback: 타입캐스트가 막혔을 때 대신 쓸 구글 목소리(캐릭터와 가장 가까운 것)
+  var PERSONA = {
+    apprentice: { name: '견습 도사 별이', voice: 'ko-KR-Chirp3-HD-Aoede', fallback: 'ko-KR-Chirp3-HD-Aoede',
+      note: '무료 · 지리산 도사의 견습생. 풀이 근거는 다른 상담사와 똑같다.',
+      hello: function (who) { return '안녕하세요, 피코랩 견습 도사 별이예요. 저는 사람이 아니라 AI 상담사예요. ' + who + ' 사주를 바로 펼쳐 볼게요.'; } },
+    dongja: { name: '애기동자 복동이', voice: 'tc:tc_69c1f8e4f8842d80fbe7fa4f', fallback: 'ko-KR-Chirp3-HD-Kore',
+      note: '유료 캐릭터 · 일곱 살 꼬마 동자, 반말 섞인 귀여운 말투.',
+      hello: function (who) { return '안녕! 나는 피코랩 애기동자 복동이야. 나는 사람 아니고 AI 동자야. ' + who + ' 사주 지금 바로 봐 줄게!'; } },
+    dosa: { name: '지리산 청운 도사', voice: 'tc:tc_6b0791c34c3f2c057a9cf199', fallback: 'ko-KR-Chirp3-HD-Charon',
+      note: '유료 캐릭터 · 지리산 노도사, "허허, 자네…" 옛말투.',
+      hello: function (who) { return '허허, 어서 오게. 나는 지리산 청운 도사일세. 사람이 아니라 AI 도사라네. ' + who + ' 사주를 펼쳐 보겠네.'; } },
+    halmae: { name: '숙희 할매', voice: 'tc:tc_61c2f70c343884babeed840b', fallback: 'ko-KR-Chirp3-HD-Leda',
+      note: '유료 캐릭터 · 시장통 정 많은 할머니, 구수한 반말.',
+      hello: function (who) { return '아이고 어서 와, 우리 강아지. 나는 숙희 할매여. 사람 말고 AI 할매여. ' + who + ' 사주 한번 보자잉.'; } }
+  };
+  function persona() { return PERSONA[$('fPersona').value] || PERSONA.apprentice; }
+  function applyPersona() {
+    var p = persona();
+    $('fVoice').value = p.voice;
+    $('personaNote').textContent = p.note;
+  }
+  $('fPersona').onchange = applyPersona;
+  applyPersona();
+
   // ── 소리 ─────────────────────────────────────────────
   var audio = new Audio();
   audio.setAttribute('playsinline', '');
@@ -180,7 +223,7 @@
     if (voice.indexOf('tc:') === 0) {
       return tcSlot(function () { return ttsOne(text, voice, rate, prev); }).catch(function (e) {
         if (!warnedFallback) { warnedFallback = true; status('타입캐스트 목소리가 막혀서 구글 목소리로 대신 말해요 (' + String(e.message).slice(0, 60) + ')'); }
-        return ttsOne(text, FALLBACK_VOICE, rate);
+        return ttsOne(text, persona().fallback || FALLBACK_VOICE, rate);
       });
     }
     return ttsOne(text, voice, rate);
@@ -298,7 +341,7 @@
     var sp = splitter(function (s) { speaker.say(s); });
     fetch(SILK + '/api/ai-call', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'turn', key: KEY, brief: call.brief, history: call.history, text: userText })
+      body: JSON.stringify({ action: 'turn', key: KEY, persona: $('fPersona').value, brief: call.brief, history: call.history, text: userText })
     }).then(function (r) {
       if (!r.ok) return r.text().then(function (t) { throw new Error(t.slice(0, 200)); });
       var rd = r.body.getReader(), dec = new TextDecoder();
@@ -399,7 +442,7 @@
   // ── 단추 ─────────────────────────────────────────────
   $('bPreview').onclick = function () {
     $('bPreview').disabled = true;
-    tts('안녕하세요, 피코랩 상담사 하람이에요. 오늘은 어떤 게 궁금해서 전화 주셨어요?').then(play).catch(function (e) { alert('목소리를 못 만들었어요: ' + e.message); })
+    tts(persona().hello('손님')).then(play).catch(function (e) { alert('목소리를 못 만들었어요: ' + e.message); })
       .then(function () { $('bPreview').disabled = false; });
   };
   $('bText').onclick = function () {
@@ -445,7 +488,7 @@
     try { audio.play().catch(function () {}); audio.pause(); } catch (e) {}   // 휴대폰에서 소리 잠금 풀기(누른 순간에)
 
     var who = name ? name + '님' : '손님';
-    var hello = '안녕하세요, 피코랩 AI 상담사 하람입니다. 저는 사람이 아니라 AI 상담사예요. ' + who + ' 사주를 바로 펼쳐 볼게요.';
+    var hello = persona().hello(who);
     setState('talk', '인사 중');
     addLog('ai', hello);
     var helloDone = tts(hello).then(play);
