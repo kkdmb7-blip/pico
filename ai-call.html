@@ -41,6 +41,17 @@
   details summary { cursor:pointer; color:var(--muted); font-size:13px; }
   pre { white-space:pre-wrap; font-size:13px; color:#cfcabf; }
   .hide { display:none; }
+  /* 타로 카드 고르기 (포르투나 여신) */
+  #tarotBox { margin:14px 0 4px; text-align:center; }
+  #tarotBox .msg { color:var(--gold); font-size:14px; margin-bottom:10px; }
+  #tarotBox .deck { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  #tarotBox .tc { width:62px; height:104px; border-radius:8px; border:1px solid #6b5a33; background:#2a2418;
+    background-image:repeating-linear-gradient(45deg,#3a3120 0 6px,#2a2418 6px 12px); cursor:pointer; transition:transform .15s; }
+  #tarotBox .tc.on { transform:translateY(-8px); border-color:var(--gold); }
+  #tarotBox .picked { display:flex; gap:10px; justify-content:center; margin-top:8px; }
+  #tarotBox .picked figure { margin:0; width:96px; }
+  #tarotBox .picked img { width:96px; border-radius:8px; border:1px solid #6b5a33; display:block; }
+  #tarotBox .picked figcaption { font-size:12px; color:var(--muted); margin-top:4px; }
 </style>
 </head>
 <body>
@@ -55,6 +66,7 @@
       <option value="dongja">애기동자 복동이 · 유료 캐릭터</option>
       <option value="dosa">지리산 청운 도사 · 유료 캐릭터</option>
       <option value="halmae">숙희 할매 · 유료 캐릭터</option>
+      <option value="fortuna">포르투나 여신 · 타로 · 유료 캐릭터</option>
     </select>
     <div class="sub" id="personaNote" style="margin:6px 0 0"></div>
     <div class="row">
@@ -104,6 +116,7 @@
   <div class="card hide" id="callCard">
     <div id="status"></div>
     <div id="steps" style="font-size:13px;color:var(--muted);line-height:1.8"></div>
+    <div id="tarotBox" class="hide"></div>
     <div id="bigState" style="text-align:center;padding:34px 0 26px;font-size:20px;font-weight:700">연결 중</div>
     <div style="text-align:center"><button id="bText" style="font-size:12px;padding:6px 10px;color:var(--muted)">글로도 보기 (확인용)</button></div>
     <!-- 음성 상담이라 글은 기본으로 숨긴다(12-10 사장님). 확인할 때만 펼친다. -->
@@ -119,6 +132,7 @@
   <span class="grow"><span class="dot" id="dot"></span><span id="state">대기</span> <span id="clock" style="color:var(--muted);font-size:13px"></span></span>
   <button id="bDone" class="main" style="padding:12px 18px">다 말했어요</button>
   <button id="bInterrupt" class="hide">말 끊기</button>
+  <button id="bCards" class="hide">새 질문 카드</button>
   <button id="bHang" class="stop">끊기</button>
 </div></div>
 
@@ -191,13 +205,62 @@
       hello: function (who) { return '허허, 어서 오게. 나는 지리산 청운 도사일세. 사람이 아니라 AI 도사라네. ' + who + ' 사주를 펼쳐 보겠네.'; } },
     halmae: { name: '숙희 할매', voice: 'tc:tc_61c2f70c343884babeed840b', fallback: 'ko-KR-Chirp3-HD-Leda',
       note: '유료 캐릭터 · 시장통 정 많은 할머니, 구수한 반말.',
-      hello: function (who) { return '아이고 어서 와, 우리 강아지. 나는 숙희 할매여. 사람 말고 AI 할매여. ' + who + ' 사주 한번 보자잉.'; } }
+      hello: function (who) { return '아이고 어서 와, 우리 강아지. 나는 숙희 할매여. 사람 말고 AI 할매여. ' + who + ' 사주 한번 보자잉.'; } },
+    // 타로: 손님에게는 사주를 말하지 않는다(인사에도 '사주' 금지). 생년월일은 '탄생 카드'를 보려고 받는 것으로.
+    fortuna: { name: '포르투나 여신', voice: 'ko-KR-Chirp3-HD-Zephyr', fallback: 'ko-KR-Chirp3-HD-Zephyr', tarot: true,
+      note: '유료 캐릭터 · 운명의 여신 타로. 카드는 손님이 직접 뽑고, 사주라는 말은 하지 않는다.',
+      hello: function (who) { return '어서 와요, 나는 운명의 여신 포르투나예요. 사람이 아니라 AI 타로 상담사랍니다. ' + who + '의 탄생 카드를 펼쳐 볼게요.'; } }
   };
   function persona() { return PERSONA[$('fPersona').value] || PERSONA.apprentice; }
+
+  // ── 타로 카드 (memox 와 같은 78장, 라이더-웨이트 원본 · 역방향 없음) ──────────────
+  var TAROT = (function () {
+    var major = ['바보','마법사','여교황','여황제','황제','교황','연인','전차','힘','은둔자','운명의 바퀴','정의','매달린 사람','죽음','절제','악마','탑','별','달','태양','심판','세계'];
+    var suits = [['완드','w'],['컵','c'],['검','s'],['펜타클','p']], nums = ['에이스','2','3','4','5','6','7','8','9','10','페이지','나이트','퀸','킹'];
+    var out = [];
+    major.forEach(function (n, i) { out.push({ name: n, img: 'img/tarot/m' + (i < 10 ? '0' : '') + i + '.webp' }); });
+    suits.forEach(function (su) { nums.forEach(function (n, i) { out.push({ name: su[0] + ' ' + n, img: 'img/tarot/' + su[1] + (i < 9 ? '0' : '') + (i + 1) + '.webp' }); }); });
+    return out;
+  })();
+  function rand(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+  function shuffled() { var a = TAROT.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // 질문을 들으면 카드 7장을 엎어 보여 주고, 손님이 3장을 고르면 그 카드와 함께 질문을 보낸다
+  function tarotDraw(question) {
+    var deck = shuffled().slice(0, 7), picked = [], box = $('tarotBox');
+    box.classList.remove('hide');
+    box.innerHTML = '<div class="msg">마음속으로 질문을 떠올리며 세 장을 골라 주세요</div><div class="deck"></div><div class="picked"></div>';
+    setState('', '카드를 골라 주세요');
+    var d = box.querySelector('.deck');
+    deck.forEach(function (c) {
+      var el = document.createElement('div'); el.className = 'tc';
+      el.onclick = function () {
+        if (picked.length >= 3 || el.classList.contains('on')) return;
+        el.classList.add('on'); picked.push(c);
+        if (picked.length === 3) reveal();
+      };
+      d.appendChild(el);
+    });
+    function reveal() {
+      var pos = ['과거', '현재', '미래'];
+      d.innerHTML = '';
+      box.querySelector('.msg').textContent = '그대가 고른 카드';
+      box.querySelector('.picked').innerHTML = picked.map(function (c, i) {
+        return '<figure><img src="' + c.img + '" alt=""><figcaption>' + pos[i] + ' · ' + c.name + '</figcaption></figure>';
+      }).join('');
+      call.cardsDrawn = true;
+      var line = '(뽑은 카드: 과거 ' + picked[0].name + ', 현재 ' + picked[1].name + ', 미래 ' + picked[2].name + ')';
+      addLog('me', '[카드] ' + picked.map(function (c) { return c.name; }).join(' · '));
+      call.heardAt = Date.now();
+      aiTurn(question + '\n' + line);
+    }
+  }
+  // 새 질문이면 다시 뽑는다: 처음 질문, '카드'·'뽑' 이 들어간 말, [새 질문 카드] 단추
+  function needCards(t) { return !call.cardsDrawn || call.wantNewCards || /카드|뽑/.test(t); }
   function applyPersona() {
     var p = persona();
     $('fVoice').value = p.voice;
     $('personaNote').textContent = p.note;
+    $('bCards').classList.toggle('hide', !p.tarot);
   }
   $('fPersona').onchange = applyPersona;
   applyPersona();
@@ -406,6 +469,7 @@
       status('');
       call.heardAt = Date.now();
       addLog('me', t);
+      if (persona().tarot && needCards(t)) { call.wantNewCards = false; tarotDraw(t); return; }
       aiTurn(t);
     }
     function start() {
@@ -449,6 +513,7 @@
     var on = $('textArea').classList.toggle('hide');
     $('bText').textContent = on ? '글로도 보기 (확인용)' : '글 숨기기';
   };
+  $('bCards').onclick = function () { if (call) { call.wantNewCards = true; status('새 질문을 말씀해 주세요. 카드를 새로 펼칠게요.'); } };
   $('bDone').onclick = function () { if (call && call.finishListen) call.finishListen(); };
   $('bInterrupt').onclick = function () {
     if (!call) return;
@@ -540,6 +605,7 @@
         return helloDone.then(function () {
           if (!call || !call.alive) return;
           call.heardAt = Date.now();
+          if (persona().tarot) { aiTurn('(통화 연결됨. 타로 상담이다. 사주라는 말은 절대 하지 말고, 손님 이름을 부르며 "탄생 카드로 보니" 하고 성향을 한 문장으로 말한 다음, [짚을 거리]의 지난 일 하나를 "카드가 그러는데" 하며 짚어 가볍게 확인하고, 오늘 어떤 게 궁금한지 물어봐라. 아직 카드는 뽑지 않았다.)', true); return; }
           aiTurn(TOPIC
             ? '(통화 연결됨. 사주를 봤다. 네 캐릭터 말투 그대로, 손님 이름을 부르며 사주에서 느껴지는 성향을 한 문장으로 말하고, [짚을 거리]의 지난 일 하나를 짚어 "그러지 않으셨어요?" 하고 가볍게 확인한 다음, 손님이 「' + TOPIC + '」 때문에 전화했다는 걸 이미 안다는 듯이 바로 그 주제로 들어가라. 그 주제에 대해 궁금한 것 한 가지만 물어봐라.)'
             : '(통화 연결됨. 사주를 봤다. 네 캐릭터 말투 그대로, 손님 이름을 부르며 사주에서 느껴지는 성향을 한 문장으로 말하고, [짚을 거리]의 지난 일 하나를 짚어 "그러지 않으셨어요?" 하고 가볍게 확인한 다음, 오늘 어떤 게 궁금해서 전화하셨는지 물어봐라.)', true);
