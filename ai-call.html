@@ -559,7 +559,9 @@
     var helloDone = tts(hello).then(play);
 
     var steps = [];
-    function step(i, text, done) { steps[i] = (done ? '✓ ' : '… ') + text; $('steps').innerHTML = steps.filter(Boolean).map(function (x) { return '<div>' + x + '</div>'; }).join(''); }
+    // 타로(포르투나)는 손님 화면에 사주를 조금도 드러내지 않는다 — 준비 단계 글도 카드 말로 바꾼다(12-11)
+    function tarotLabel(t) { return t.replace(/^사주 계산.*/, '탄생 카드 펼치기').replace('타고난 기운·달별 흐름 정리', '운명의 흐름 읽기').replace(/사주/g, '카드'); }
+    function step(i, text, done) { if (persona().tarot) text = tarotLabel(text); steps[i] = (done ? '✓ ' : '… ') + text; $('steps').innerHTML = steps.filter(Boolean).map(function (x) { return '<div>' + x + '</div>'; }).join(''); }
     $('steps').innerHTML = '';
     step(0, '사주 계산', false);
     var birthIso = date + 'T' + (time || '12:00') + ':00';
