@@ -595,7 +595,7 @@
             })
             .catch(function (e) { clearInterval(deepT); step(2, '깊은 풀이 실패 — 기본 풀이로 계속 (' + e.message + ')', true); });
         };
-        if (BILL && BILL.total > BILL.free) call.startPrep();
+        if (BILL && (BILL.total > BILL.free || BILL.unlimited)) call.startPrep();   // 사장님 계정은 깊은 풀이까지
         else { clearInterval(deepT); step(2, '무료 3분은 기본 풀이로 봐 드려요', true); }
         return post({ action: 'quick', key: KEY, sd: sd, name: name, gender: gender });
       })
@@ -629,16 +629,17 @@
       if (!d || !d.ok) {
         $('bStart').disabled = false;
         var e = d && d.error;
-        if (e === 'need_login') status('무료 3분을 이미 쓰셨어요. 로그인하고 Orb 를 채우면 이어서 할 수 있어요.');
+        if (e === 'need_login') { var st = $('status'); st.innerHTML = '무료 3분을 이미 쓰셨어요. <a href="index.html" style="color:var(--gold)">피코랩에서 카카오 로그인</a> 하고 이 화면을 다시 열면 이어서 할 수 있어요.'; }
         else if (e === 'insufficient') status('Orb 가 모자라요. 30초에 ' + ((d && d.price_30s) || 25) + ' Orb 예요.');
         else status('연결 실패: ' + (e || '알 수 없음'));
         return;
       }
       BILL = {
         session: d.session, total: d.total_seconds, free: d.free_seconds,
-        price: d.price_30s, won: d.orb_won, logged: !!d.logged_in, done: false, extending: false,
+        price: d.price_30s, won: d.orb_won, logged: !!d.logged_in, done: false, extending: false, unlimited: !!d.unlimited,
       };
-      status(d.free_trial ? '첫 3분은 무료예요.' : '30초에 ' + d.price_30s + ' Orb');
+      // 사장님 계정은 제한 없음(워커 AICALL_UNLIMITED, 12-11)
+      status(d.unlimited ? '사장님 계정 — 시간 제한·차감 없음' : d.free_trial ? '첫 3분은 무료예요.' : '30초에 ' + d.price_30s + ' Orb');
       doStart();
     }).catch(function (err) { $('bStart').disabled = false; status('연결 실패: ' + err.message); });
   };
