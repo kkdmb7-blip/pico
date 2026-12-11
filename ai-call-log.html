@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AI 통화 기록</title>
+<!--
+  AI 상담사 통화 기록 보기 (2026-12-11) — 사장님 전용.
+  비밀번호는 consult-admin.html 과 같은 워커 ADMIN_SECRET (이 기기 localStorage 'pico_admin_secret').
+  데이터: 워커 /admin/consult/aicall-turns → ai_call_turns(대화, 실키가 적음) + ai_call_sessions(정산).
+  전화번호는 적을 때 이미 가려져 있다.
+-->
+<style>
+  body { margin:0; background:#14161a; color:#e9e6df; font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; font-size:15px; line-height:1.55; }
+  .wrap { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:19px; margin:4px 0; }
+  .sub { color:#9a968c; font-size:13px; }
+  button { background:transparent; color:#e9e6df; border:1px solid #2c3038; border-radius:10px; padding:8px 12px; font-size:14px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; align-items:center; }
+  .call { background:#1d2026; border:1px solid #2c3038; border-radius:12px; margin:10px 0; }
+  .call.crisis { border-color:#d96b5f; }
+  .head { padding:12px; cursor:pointer; }
+  .head b { font-weight:700; }
+  .tag { display:inline-block; font-size:12px; padding:1px 7px; border-radius:8px; border:1px solid #2c3038; color:#9a968c; margin-left:4px; }
+  .tag.red { color:#ffb3a8; border-color:#d96b5f; }
+  .tag.gold { color:#c9a96a; border-color:#6b5a33; }
+  .body { display:none; padding:0 12px 12px; }
+  .call.open .body { display:block; }
+  .me, .ai { margin:6px 0; padding:8px 10px; border-radius:10px; white-space:pre-wrap; }
+  .me { background:#262a31; }
+  .ai { background:#1f241f; }
+  .t { font-size:11px; color:#9a968c; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AI 통화 기록</h1>
+  <div class="sub">AI 상담사가 실제로 뭐라고 했는지 봅니다. 줄을 누르면 대화가 펼쳐집니다. 손님 전화번호는 가려져 있습니다.</div>
+  <div class="bar">
+    <button id="bAll">전체</button>
+    <button id="bCrisis">위기 신호만</button>
+    <button id="bKey">비밀번호</button>
+    <span id="msg" class="sub"></span>
+  </div>
+  <div id="list"></div>
+</div>
+<script>
+(function () {
+  var API = 'https://fortuna.kkdmb7.workers.dev';
+  var NAME = { apprentice: '견습 도사 별이', dongja: '애기동자 복동이', dosa: '지리산 청운 도사', halmae: '숙희 할매', fortuna: '포르투나 여신' };
+  var $ = function (id) { return document.getElementById(id); };
+  function key() { return localStorage.getItem('pico_admin_secret') || ''; }
+  function setKey() { var k = prompt('관리 비밀번호 (상담 관리 화면과 같은 것)'); if (k) { localStorage.setItem('pico_admin_secret', k); load(false); } }
+  function esc(t) { return String(t || '').replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function kst(iso) { var d = new Date(Date.parse(iso) + 9 * 3600e3); return d.toISOString().slice(5, 16).replace('T', ' '); }
+  function load(crisisOnly) {
+    if (!key()) { setKey(); return; }
+    $('msg').textContent = '불러오는 중…';
+    fetch(API + '/admin/consult/aicall-turns?limit=600' + (crisisOnly ? '&crisis=1' : ''), { headers: { Authorization: 'Bearer ' + key() } })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || r.status); return d; }); })
+      .then(function (d) { render(d, crisisOnly); })
+      .catch(function (e) { $('msg').textContent = '못 불러왔어요: ' + e.message + (String(e.message) === 'forbidden' ? ' (비밀번호 확인)' : ''); });
+  }
+  function render(d, crisisOnly) {
+    var ses = {}; (d.sessions || []).forEach(function (s) { ses[s.id] = s; });
+    // 통화 번호로 묶는다. 번호가 없는 것(시험 스크립트 등)은 한 줄씩.
+    var groups = {}, order = [];
+    d.turns.forEach(function (t) {
+      var g = t.session_id || ('one-' + t.id);
+      if (!groups[g]) { groups[g] = []; order.push(g); }
+      groups[g].push(t);
+    });
+    $('msg').textContent = '통화 ' + order.length + '건 · 대화 ' + d.turns.length + '줄' + (crisisOnly ? ' (위기 신호만)' : '');
+    $('list').innerHTML = order.map(function (g) {
+      var ts = groups[g].slice().reverse(), s = ses[g] || null;
+      var crisis = ts.some(function (t) { return t.crisis; });
+      var who = !s ? '' : (d.unlimited || []).indexOf(s.user_id) >= 0 ? '사장님' : s.user_id ? '로그인 손님' : '비로그인';
+      var head = '<b>' + kst(ts[0].created_at) + '</b> · ' + esc(NAME[ts[0].persona] || ts[0].persona) + ' · ' + ts.length + '번 주고받음'
+        + (crisis ? '<span class="tag red">위기 신호</span>' : '')
+        + (who ? '<span class="tag">' + who + '</span>' : '')
+        + (s && s.topic ? '<span class="tag gold">' + esc(s.topic) + '</span>' : '')
+        + (s && s.charged ? '<span class="tag gold">' + s.charged + ' Orb</span>' : '')
+        + '<div class="t">' + esc((ts[ts.length - 1].user_text || '').slice(0, 60)) + '</div>';
+      var body = ts.map(function (t) {
+        var u = String(t.user_text || '');
+        if (/^\(통화 연결됨/.test(u)) u = '(통화 시작 — 첫마디 지시)';
+        return '<div class="me">' + esc(u) + '<div class="t">' + kst(t.created_at) + '</div></div><div class="ai">' + esc(t.ai_text) + '</div>';
+      }).join('');
+      return '<div class="call' + (crisis ? ' crisis' : '') + '"><div class="head">' + head + '</div><div class="body">' + body + '</div></div>';
+    }).join('') || '<div class="sub">아직 기록이 없어요.</div>';
+    Array.prototype.forEach.call(document.querySelectorAll('.call .head'), function (h) { h.onclick = function () { h.parentNode.classList.toggle('open'); }; });
+  }
+  $('bAll').onclick = function () { load(false); };
+  $('bCrisis').onclick = function () { load(true); };
+  $('bKey').onclick = setKey;
+  load(false);
+})();
+</script>
+</body>
+</html>
