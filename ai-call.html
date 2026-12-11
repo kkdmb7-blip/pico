@@ -121,6 +121,12 @@
   <div class="card hide" id="callCard">
     <div id="status"></div>
     <div id="steps" style="font-size:13px;color:var(--muted);line-height:1.8"></div>
+    <!-- 위기 안내(12-11): 손님이 스스로를 해칠 수 있다는 말을 하면 서버가 알려 주고 이 칸이 뜬다 -->
+    <div id="crisisBox" class="hide" style="margin:12px 0;padding:14px;border:1px solid #d96b5f;border-radius:12px;background:#2a1c1c;text-align:center">
+      <div style="font-size:15px;margin-bottom:10px">혼자 견디지 않아도 돼요. 지금 바로 이야기할 사람이 있어요.</div>
+      <a href="tel:109" style="display:inline-block;padding:12px 22px;border-radius:10px;border:1px solid #d96b5f;color:#ffb3a8;font-weight:700;text-decoration:none">자살예방 상담전화 109 (24시간)</a>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px">급할 땐 112 · 119</div>
+    </div>
     <div id="tarotBox" class="hide"></div>
     <div id="bigState" style="text-align:center;padding:34px 0 26px;font-size:20px;font-weight:700">연결 중</div>
     <div style="text-align:center"><button id="bText" style="font-size:12px;padding:6px 10px;color:var(--muted)">글로도 보기 (확인용)</button></div>
@@ -217,6 +223,7 @@
       hello: function (who) { return '어서 와요, 나는 운명의 여신 포르투나예요. 사람이 아니라 AI 타로 상담사랍니다. ' + who + '의 탄생 카드를 펼쳐 볼게요.'; } }
   };
   function persona() { return PERSONA[$('fPersona').value] || PERSONA.apprentice; }
+  function showCrisis() { var b = $('crisisBox'); if (b) { b.classList.remove('hide'); b.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
 
   // ── 타로 카드 (memox 와 같은 78장, 라이더-웨이트 원본 · 역방향 없음) ──────────────
   var TAROT = (function () {
@@ -409,9 +416,10 @@
     var sp = splitter(function (s) { speaker.say(s); });
     fetch(SILK + '/api/ai-call', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'turn', key: KEY, persona: $('fPersona').value, brief: call.brief, history: call.history, text: userText })
+      body: JSON.stringify({ action: 'turn', key: KEY, persona: $('fPersona').value, session: (typeof BILL !== 'undefined' && BILL && BILL.session) || null, brief: call.brief, history: call.history, text: userText })
     }).then(function (r) {
       if (!r.ok) return r.text().then(function (t) { throw new Error(t.slice(0, 200)); });
+      if (r.headers.get('X-Crisis') === '1') showCrisis();   // 서버가 위기 말을 잡았다 → 109 단추
       var rd = r.body.getReader(), dec = new TextDecoder();
       function step() {
         return rd.read().then(function (x) {
