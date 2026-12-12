@@ -1,14 +1,102 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>목소리 비교</title><style>body{background:#14161a;color:#e9e6df;font-family:-apple-system,"Malgun Gothic",sans-serif;max-width:520px;margin:0 auto;padding:16px}h2{font-size:16px;color:#c9a96a;margin:22px 0 8px}.r{margin:10px 0}.r div{font-size:14px;margin-bottom:4px}audio{width:100%}p{color:#9a968c;font-size:13px}</style></head><body><h1 style="font-size:19px">AI 상담사 목소리 비교</h1><p>모두 같은 문장: “찬희 님은 갑목 일간이라 곧게 뻗은 큰 나무 같은 분이에요. 이사는 2027년 6월 6일경부터 7월 초 사이가 좋습니다. 그때 움직이시면 일이 술술 풀려요.”</p><h2>★ 사장님이 일레벤랩스에서 고른 한국어 목소리 11 (2026-12-12)</h2>
-<div class="n">지금까지 써 본 일레벤랩스 목소리는 영어용 기본 목소리여서 한국말을 억지로 시킨 것이었습니다. 아래는 사장님이 계정에 담아 둔 <b>한국어 전용 목소리</b>입니다. 같은 문장으로 놓았습니다.</div>
-<div class="r"><b>1. Yooni - Natural & Clear</b><audio controls preload="none" src="ko_01.mp3"></audio></div>
-<div class="r"><b>2. Nara - Warm Korean Narration</b><audio controls preload="none" src="ko_02.mp3"></audio></div>
-<div class="r"><b>3. Hyein - Calm & Professional</b><audio controls preload="none" src="ko_03.mp3"></audio></div>
-<div class="r"><b>4. Haemi</b><audio controls preload="none" src="ko_04.mp3"></audio></div>
-<div class="r"><b>5. Chungman - Meditative, Clear and Soft</b><audio controls preload="none" src="ko_05.mp3"></audio></div>
-<div class="r"><b>6. IN - Calm & Friendly</b><audio controls preload="none" src="ko_06.mp3"></audio></div>
-<div class="r"><b>7. Gyeorina - Warm Storyteller</b><audio controls preload="none" src="ko_07.mp3"></audio></div>
-<div class="r"><b>8. Luna - Warm, affectionate Seoul accent.</b><audio controls preload="none" src="ko_08.mp3"></audio></div>
-<div class="r"><b>9. Clara - Korean Professional Educator</b><audio controls preload="none" src="ko_09.mp3"></audio></div>
-<div class="r"><b>10. Taek - Conversational, Engaging, Friendly</b><audio controls preload="none" src="ko_10.mp3"></audio></div>
-<div class="r"><b>11. Minho - Diplomatic, Clear and Steady</b><audio controls preload="none" src="ko_11.mp3"></audio></div>
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>목소리 비교</title><style>body{background:#14161a;color:#e9e6df;font-family:-apple-system,"Malgun Gothic",sans-serif;max-width:520px;margin:0 auto;padding:16px}h2{font-size:16px;color:#c9a96a;margin:22px 0 8px}.r{margin:10px 0}.r div{font-size:14px;margin-bottom:4px}audio{width:100%}p{color:#9a968c;font-size:13px}</style></head><body><h1 style="font-size:19px">AI 상담사 목소리 비교</h1><p>모두 같은 문장: “찬희 님은 갑목 일간이라 곧게 뻗은 큰 나무 같은 분이에요. 이사는 2027년 6월 6일경부터 7월 초 사이가 좋습니다. 그때 움직이시면 일이 술술 풀려요.”</p>
+<div id="pickBox" style="position:sticky;top:0;z-index:9;background:#1b1f26;border:1px solid #c9a96a;border-radius:12px;padding:12px;margin:10px 0 18px">
+  <div style="color:#c9a96a;font-size:15px;font-weight:700;margin-bottom:6px">★ 최종 후보</div>
+  <div id="pickList" style="font-size:14px"></div>
+  <div id="pickEmpty" style="color:#9a968c;font-size:13px">아래에서 들어 보고 <b>[후보]</b> 를 누르세요. 위에 쌓이고, ↑↓ 로 순서를 바꿉니다.</div>
+  <div id="pickSync" style="color:#6fbf73;font-size:12px;margin-top:8px"></div>
+  <button id="pickKey" style="margin-top:8px;background:transparent;color:#9a968c;border:1px solid #2c3038;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer">한 곳에 모으기</button>
+</div>
+<script>
+(function () {
+  var W = 'https://fortuna.kkdmb7.workers.dev';
+  // 열쇠는 주소에 넣지 않는다(방문 기록에 남아서) — 한 번 적어 두면 이 기기에 기억한다
+  var SEC = '';
+  try { SEC = localStorage.getItem('pico_admin_secret') || new URLSearchParams(location.search).get('admin_secret') || ''; } catch (e) {}
+  if (SEC) { try { localStorage.setItem('pico_admin_secret', SEC); } catch (e) {} }
+  var picks = [];
+  try { picks = JSON.parse(localStorage.getItem('pico_voice_picks') || '[]'); } catch (e) {}
+
+  function say(t, ok) { var e = document.getElementById('pickSync'); e.textContent = t; e.style.color = ok === false ? '#d96b5f' : '#6fbf73'; }
+  function save() {
+    try { localStorage.setItem('pico_voice_picks', JSON.stringify(picks)); } catch (e) {}
+    draw();
+    if (!SEC) { say('이 기기에만 저장돼요 — 아래 [한 곳에 모으기] 를 누르면 PC·휴대폰이 같아져요'); return; }
+    fetch(W + '/voice-picks?admin_secret=' + encodeURIComponent(SEC), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ picks: picks }),
+    }).then(function (r) { say(r.ok ? '저장됨 · PC 에서도 보여요' : '저장 안 됨 ' + r.status, r.ok); })
+      .catch(function () { say('저장 안 됨 (연결 실패)', false); });
+  }
+  function move(i, d) { var j = i + d; if (j < 0 || j >= picks.length) return; var t = picks[i]; picks[i] = picks[j]; picks[j] = t; save(); }
+  function drop(i) { picks.splice(i, 1); save(); }
+
+  function draw() {
+    var box = document.getElementById('pickList');
+    document.getElementById('pickEmpty').style.display = picks.length ? 'none' : '';
+    box.innerHTML = '';
+    picks.forEach(function (p, i) {
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #2c3038';
+      row.innerHTML = '<b style="color:#c9a96a;min-width:18px">' + (i + 1) + '</b>'
+        + '<span style="flex:1">' + p.label + (p.voice ? '' : ' <span style="color:#9a968c;font-size:12px">(목소리 번호 모름)</span>') + '</span>'
+        + '<audio controls preload="none" src="' + p.file + '" style="height:30px;max-width:150px"></audio>';
+      [['↑', function () { move(i, -1); }], ['↓', function () { move(i, 1); }], ['✕', function () { drop(i); }]]
+        .forEach(function (b) {
+          var el = document.createElement('button');
+          el.textContent = b[0];
+          el.style.cssText = 'background:transparent;color:#e9e6df;border:1px solid #2c3038;border-radius:8px;padding:4px 9px;cursor:pointer';
+          el.onclick = b[1]; row.appendChild(el);
+        });
+      box.appendChild(row);
+    });
+  }
+
+  // 줄마다 [후보] 단추 — 화면이 다 만들어진 뒤에 붙인다(이 글은 줄들보다 위에 있다)
+  document.addEventListener('DOMContentLoaded', function () {
+  Array.prototype.forEach.call(document.querySelectorAll('.r'), function (r) {
+    var a = r.querySelector('audio'), b = r.querySelector('b') || r.querySelector('div');
+    if (!a || !b) return;
+    var item = { label: b.textContent.trim(), file: a.getAttribute('src'), voice: r.getAttribute('data-voice') || '' };
+    var btn = document.createElement('button');
+    btn.textContent = '후보';
+    btn.style.cssText = 'margin-left:8px;background:transparent;color:#c9a96a;border:1px solid #c9a96a;border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer';
+    btn.onclick = function () {
+      var at = picks.findIndex(function (p) { return p.file === item.file; });
+      if (at >= 0) { picks.splice(at, 1); btn.textContent = '후보'; }
+      else { picks.push(item); btn.textContent = '빼기'; }
+      save();
+    };
+    r.appendChild(btn);
+    if (picks.some(function (p) { return p.file === item.file; })) btn.textContent = '빼기';
+  });
+  });
+
+  // PC·휴대폰 같이 보기 — 서버에 저장된 게 더 새 것이면 그걸 쓴다
+  fetch(W + '/voice-picks').then(function (r) { return r.json(); }).then(function (d) {
+    if (d && Array.isArray(d.picks) && d.picks.length && !picks.length) { picks = d.picks; draw(); say('PC·휴대폰에서 고른 것을 불러왔어요'); }
+  }).catch(function () {});
+
+  document.getElementById('pickKey').onclick = function () {
+    var k = prompt('관리 열쇠(ADMIN_SECRET)를 한 번만 적어 주세요. 이 기기에만 기억합니다.', '');
+    if (!k) return;
+    SEC = k.trim();
+    try { localStorage.setItem('pico_admin_secret', SEC); } catch (e) {}
+    save();
+  };
+
+  draw();
+})();
+</script>
+<h2>★ 사장님이 일레븐랩스에서 고른 한국어 목소리 11 (2026-12-12)</h2>
+<div class="n">지금까지 써 본 일레븐랩스 목소리는 영어용 기본 목소리여서 한국말을 억지로 시킨 것이었습니다. 아래는 사장님이 계정에 담아 둔 <b>한국어 전용 목소리</b>입니다. 같은 문장으로 놓았습니다.</div>
+<div class="r" data-voice="el:n2fbxG88jqAoaVPUy3IG"><b>1. Yooni - Natural & Clear</b><audio controls preload="none" src="ko_01.mp3"></audio></div>
+<div class="r" data-voice="el:qWofGdsKN4woEPGCzrdX"><b>2. Nara - Warm Korean Narration</b><audio controls preload="none" src="ko_02.mp3"></audio></div>
+<div class="r" data-voice="el:6Vgh4FaCc0SCcWPwcyXa"><b>3. Hyein - Calm & Professional</b><audio controls preload="none" src="ko_03.mp3"></audio></div>
+<div class="r" data-voice="el:ZjAPD4f11zlnEnZpKDgo"><b>4. Haemi</b><audio controls preload="none" src="ko_04.mp3"></audio></div>
+<div class="r" data-voice="el:8MwPLtBplylvbrksiBOC"><b>5. Chungman - Meditative, Clear and Soft</b><audio controls preload="none" src="ko_05.mp3"></audio></div>
+<div class="r" data-voice="el:CF2iYYL7UuESchF9spbI"><b>6. IN - Calm & Friendly</b><audio controls preload="none" src="ko_06.mp3"></audio></div>
+<div class="r" data-voice="el:1gYuTfEwELcoEo96wnGj"><b>7. Gyeorina - Warm Storyteller</b><audio controls preload="none" src="ko_07.mp3"></audio></div>
+<div class="r" data-voice="el:kZJ3sOVD7WvNyF75aJZW"><b>8. Luna - Warm, affectionate Seoul accent.</b><audio controls preload="none" src="ko_08.mp3"></audio></div>
+<div class="r" data-voice="el:fPtVl6M51i8NLwtxcui0"><b>9. Clara - Korean Professional Educator</b><audio controls preload="none" src="ko_09.mp3"></audio></div>
+<div class="r" data-voice="el:rCm09Tf1yMYbOyCRLDyB"><b>10. Taek - Conversational, Engaging, Friendly</b><audio controls preload="none" src="ko_10.mp3"></audio></div>
+<div class="r" data-voice="el:U1cJYS4EdbaHmfR7YzHd"><b>11. Minho - Diplomatic, Clear and Steady</b><audio controls preload="none" src="ko_11.mp3"></audio></div>
 <h2>억양 비교 — 높낮이·강조 조절 (같은 대사)</h2><p>① 지금 통화에 쓰는 방식 ② 설정값으로 높낮이를 크게 ③ v3 모델에 감정 표시(웃으며·속삭이듯·놀라며)를 넣은 것.</p><div class="r"><div>지리산 도사(Bill) · ① 지금 통화 방식(빠른 모델) — 만드는 데 1.3초</div><audio controls preload="none" src="90.mp3"></audio></div><div class="r"><div>지리산 도사(Bill) · ② 높낮이 크게(안정도↓ 표현↑) — 만드는 데 1.0초</div><audio controls preload="none" src="91.mp3"></audio></div><div class="r"><div>지리산 도사(Bill) · ③ v3 감정 표시(웃음·속삭임·강조) — 만드는 데 5.2초</div><audio controls preload="none" src="92.mp3"></audio></div><div class="r"><div>포르투나 여신(Lily) · ① 지금 통화 방식(빠른 모델) — 만드는 데 0.5초</div><audio controls preload="none" src="93.mp3"></audio></div><div class="r"><div>포르투나 여신(Lily) · ② 높낮이 크게(안정도↓ 표현↑) — 만드는 데 0.9초</div><audio controls preload="none" src="94.mp3"></audio></div><div class="r"><div>포르투나 여신(Lily) · ③ v3 감정 표시(웃음·속삭임·강조) — 만드는 데 5.2초</div><audio controls preload="none" src="95.mp3"></audio></div><h2>★ 우리만의 캐릭터 목소리 (일레븐랩스로 새로 만든 것 · 12-11)</h2><p>캐릭터마다 후보 6개(1~3번 기본, 4~6번 다른 느낌). 마음에 드는 번호를 알려 주세요(예: 도사 2번). 고른 목소리만 저장해 통화에 씁니다.</p><div style="margin:14px 0 4px;color:#c9a96a">견습 도사 별이</div><div class="r"><div>견습 도사 별이 1번</div><audio controls preload="none" src="el_apprentice_1.mp3"></audio></div><div class="r"><div>견습 도사 별이 2번</div><audio controls preload="none" src="el_apprentice_2.mp3"></audio></div><div class="r"><div>견습 도사 별이 3번</div><audio controls preload="none" src="el_apprentice_3.mp3"></audio></div><div class="r"><div>견습 도사 별이 4번 (차분한 버전)</div><audio controls preload="none" src="el_apprentice_4.mp3"></audio></div><div class="r"><div>견습 도사 별이 5번 (차분한 버전)</div><audio controls preload="none" src="el_apprentice_5.mp3"></audio></div><div class="r"><div>견습 도사 별이 6번 (차분한 버전)</div><audio controls preload="none" src="el_apprentice_6.mp3"></audio></div><div style="margin:14px 0 4px;color:#c9a96a">애기동자 복동이</div><div class="r"><div>애기동자 복동이 1번</div><audio controls preload="none" src="el_dongja_1.mp3"></audio></div><div class="r"><div>애기동자 복동이 2번</div><audio controls preload="none" src="el_dongja_2.mp3"></audio></div><div class="r"><div>애기동자 복동이 3번</div><audio controls preload="none" src="el_dongja_3.mp3"></audio></div><div class="r"><div>애기동자 복동이 4번 (개구쟁이 동자승 버전)</div><audio controls preload="none" src="el_dongja_4.mp3"></audio></div><div class="r"><div>애기동자 복동이 5번 (개구쟁이 동자승 버전)</div><audio controls preload="none" src="el_dongja_5.mp3"></audio></div><div class="r"><div>애기동자 복동이 6번 (개구쟁이 동자승 버전)</div><audio controls preload="none" src="el_dongja_6.mp3"></audio></div><div style="margin:14px 0 4px;color:#c9a96a">지리산 청운 도사</div><div class="r"><div>지리산 청운 도사 1번</div><audio controls preload="none" src="el_dosa_1.mp3"></audio></div><div class="r"><div>지리산 청운 도사 2번</div><audio controls preload="none" src="el_dosa_2.mp3"></audio></div><div class="r"><div>지리산 청운 도사 3번</div><audio controls preload="none" src="el_dosa_3.mp3"></audio></div><div class="r"><div>지리산 청운 도사 4번 (신선 버전)</div><audio controls preload="none" src="el_dosa_4.mp3"></audio></div><div class="r"><div>지리산 청운 도사 5번 (신선 버전)</div><audio controls preload="none" src="el_dosa_5.mp3"></audio></div><div class="r"><div>지리산 청운 도사 6번 (신선 버전)</div><audio controls preload="none" src="el_dosa_6.mp3"></audio></div><div style="margin:14px 0 4px;color:#c9a96a">숙희 할매</div><div class="r"><div>숙희 할매 1번</div><audio controls preload="none" src="el_halmae_1.mp3"></audio></div><div class="r"><div>숙희 할매 2번</div><audio controls preload="none" src="el_halmae_2.mp3"></audio></div><div class="r"><div>숙희 할매 3번</div><audio controls preload="none" src="el_halmae_3.mp3"></audio></div><div class="r"><div>숙희 할매 4번 (씩씩한 시장 할매 버전)</div><audio controls preload="none" src="el_halmae_4.mp3"></audio></div><div class="r"><div>숙희 할매 5번 (씩씩한 시장 할매 버전)</div><audio controls preload="none" src="el_halmae_5.mp3"></audio></div><div class="r"><div>숙희 할매 6번 (씩씩한 시장 할매 버전)</div><audio controls preload="none" src="el_halmae_6.mp3"></audio></div><div style="margin:14px 0 4px;color:#c9a96a">포르투나 여신</div><div class="r"><div>포르투나 여신 1번</div><audio controls preload="none" src="el_fortuna_1.mp3"></audio></div><div class="r"><div>포르투나 여신 2번</div><audio controls preload="none" src="el_fortuna_2.mp3"></audio></div><div class="r"><div>포르투나 여신 3번</div><audio controls preload="none" src="el_fortuna_3.mp3"></audio></div><div class="r"><div>포르투나 여신 4번 (장엄한 신탁 버전)</div><audio controls preload="none" src="el_fortuna_4.mp3"></audio></div><div class="r"><div>포르투나 여신 5번 (장엄한 신탁 버전)</div><audio controls preload="none" src="el_fortuna_5.mp3"></audio></div><div class="r"><div>포르투나 여신 6번 (장엄한 신탁 버전)</div><audio controls preload="none" src="el_fortuna_6.mp3"></audio></div><h2>일레븐랩스 기본 목소리 — 한국어 시험 (무료 계정)</h2><p>캐릭터 전용 목소리 만들기는 유료 요금제에서 됩니다. 여기는 일레븐랩스가 원래 가진 목소리가 한국어를 얼마나 자연스럽게 하는지 보는 용도입니다.</p><div class="r"><div>Lily · 여 (포르투나 여신 후보) · 고품질 모델 (1424ms)</div><audio controls preload="none" src="60.mp3"></audio></div><div class="r"><div>Lily · 여 (포르투나 여신 후보) · 빠른 모델 (500ms)</div><audio controls preload="none" src="61.mp3"></audio></div><div class="r"><div>Matilda · 여 (포르투나 여신 후보) · 고품질 모델 (926ms)</div><audio controls preload="none" src="62.mp3"></audio></div><div class="r"><div>Matilda · 여 (포르투나 여신 후보) · 빠른 모델 (407ms)</div><audio controls preload="none" src="63.mp3"></audio></div><div class="r"><div>Jessica · 여 (견습 도사 별이 후보) · 고품질 모델 (867ms)</div><audio controls preload="none" src="64.mp3"></audio></div><div class="r"><div>Jessica · 여 (견습 도사 별이 후보) · 빠른 모델 (397ms)</div><audio controls preload="none" src="65.mp3"></audio></div><div class="r"><div>Bill · 남 할아버지 (지리산 도사 후보) · 고품질 모델 (1053ms)</div><audio controls preload="none" src="66.mp3"></audio></div><div class="r"><div>Bill · 남 할아버지 (지리산 도사 후보) · 빠른 모델 (460ms)</div><audio controls preload="none" src="67.mp3"></audio></div><div class="r"><div>Brian · 남 중년 (지리산 도사 후보) · 고품질 모델 (1119ms)</div><audio controls preload="none" src="68.mp3"></audio></div><div class="r"><div>Brian · 남 중년 (지리산 도사 후보) · 빠른 모델 (414ms)</div><audio controls preload="none" src="69.mp3"></audio></div><h2>캐릭터 목소리 후보 (타입캐스트 공식 미리듣기 — 문장은 서로 다름)</h2><div class="r"><div>애기동자 후보 · 웅이</div><audio controls preload="none" src="https://static2.typecast.ai/c/260324_woony/woony_mixdown.mp3"></audio></div><div class="r"><div>애기동자 후보 · 시우</div><audio controls preload="none" src="https://static2.typecast.ai/c/audio_QA-approved_1761021415637/251017131334_6699eb3849dfac016c29444c_SSFM-V3_0.mp3"></audio></div><div class="r"><div>애기동자 후보 · 하준</div><audio controls preload="none" src="https://static2.typecast.ai/c/audio_QA-approved_1761021415637/250929142737_60db308484130840f23e6ca0_SSFM-V3_0.mp3"></audio></div><div class="r"><div>애기동자 후보 · 건우</div><audio controls preload="none" src="https://static2.typecast.ai/c/audio_QA-approved_1761021415637/250929140957_624cccbcadcd568510764d65_SSFM-V3_0.mp3"></audio></div><div class="r"><div>지리산 도사 후보 · 대런</div><audio controls preload="none" src="https://static2.typecast.ai/c/261126_darren/darren_mixdown.mp3"></audio></div><div class="r"><div>지리산 도사 후보 · 신다린</div><audio controls preload="none" src="https://static2.typecast.ai/c/audio_QA-approved_1761021415637/250929141852_61095ebc03c0e5b98f8ba69c_SSFM-V3_0.mp3"></audio></div><div class="r"><div>지리산 도사 후보 · 창배</div><audio controls preload="none" src="https://static2.typecast.ai/c/audio_QA-approved_1761021415637/250929142456_60ad08c829e878c3c7d73965_SSFM-V3_0.mp3"></audio></div><div class="r"><div>지리산 도사 후보 · 영길</div><audio controls preload="none" src="https://static2.typecast.ai/c/audio_QA-approved_1761021415637/250929142017_5ebea13564afaf00087fc2e7_SSFM-V3_0.mp3"></audio></div><div class="r"><div>지리산 도사 후보 · 로버트</div><audio controls preload="none" src="https://static2.typecast.ai/c/audio_QA-approved_1761021415637/250929141304_66bc600762cab997910b107b_SSFM-V3_0.mp3"></audio></div><div class="r"><div>숙희 할매 · 숙희</div><audio controls preload="none" src="https://static2.typecast.ai/c/audio_QA-approved_1761021415637/251017114448_61c2f70c343884babeed840b_SSFM-V3_0.mp3"></audio></div><h2>사장님이 고른 목소리</h2><div class="r"><div>숙희 · 할머니 (타입캐스트)</div><audio controls preload="none" src="21.mp3"></audio></div><h2>타입캐스트</h2><div class="r"><div>여 청년 희수</div><audio controls preload="none" src="01.mp3"></audio></div><div class="r"><div>여 청년 은경</div><audio controls preload="none" src="02.mp3"></audio></div><div class="r"><div>여 청년 서현</div><audio controls preload="none" src="03.mp3"></audio></div><div class="r"><div>여 중년 혜진</div><audio controls preload="none" src="04.mp3"></audio></div><div class="r"><div>여 중년 정숙</div><audio controls preload="none" src="05.mp3"></audio></div><div class="r"><div>할머니 순이</div><audio controls preload="none" src="06.mp3"></audio></div><div class="r"><div>남 청년 도윤</div><audio controls preload="none" src="07.mp3"></audio></div><div class="r"><div>남 중년 호성</div><audio controls preload="none" src="08.mp3"></audio></div><div class="r"><div>남 중년 상현</div><audio controls preload="none" src="09.mp3"></audio></div><div class="r"><div>남 중년 민욱</div><audio controls preload="none" src="10.mp3"></audio></div><div class="r"><div>남 중년 대진</div><audio controls preload="none" src="11.mp3"></audio></div><div class="r"><div>할아버지 대런</div><audio controls preload="none" src="12.mp3"></audio></div><h2>구글</h2><div class="r"><div>여 1 (지금 시험판 기본)</div><audio controls preload="none" src="13.mp3"></audio></div><div class="r"><div>여 2</div><audio controls preload="none" src="14.mp3"></audio></div><div class="r"><div>여 3</div><audio controls preload="none" src="15.mp3"></audio></div><div class="r"><div>여 4</div><audio controls preload="none" src="16.mp3"></audio></div><div class="r"><div>남 1</div><audio controls preload="none" src="17.mp3"></audio></div><div class="r"><div>남 2</div><audio controls preload="none" src="18.mp3"></audio></div><div class="r"><div>남 3</div><audio controls preload="none" src="19.mp3"></audio></div><div class="r"><div>남 4</div><audio controls preload="none" src="20.mp3"></audio></div></body></html>
