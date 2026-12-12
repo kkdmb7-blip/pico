@@ -4,7 +4,7 @@
     <div id="pickList"></div>
     <div id="pickEmpty" style="color:#9a968c;font-size:13px">아래에서 들어 보고 <b>[후보]</b> 를 누르세요.</div>
     <div style="display:flex;gap:6px;margin-top:10px;align-items:center">
-      <input id="pickKeyIn" placeholder="관리 열쇠 (한 번만)" style="flex:1;background:#0e1119;color:#e9e6df;border:1px solid #2c3038;border-radius:8px;padding:8px;font-size:13px">
+      <input id="pickKeyIn" placeholder="관리 열쇠 (한 번만)" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="flex:1;background:#0e1119;color:#e9e6df;border:1px solid #2c3038;border-radius:8px;padding:8px;font-size:13px">
       <button id="pickKeySave" style="background:transparent;color:#c9a96a;border:1px solid #c9a96a;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer">한 곳에 모으기</button>
     </div>
     <div id="pickSync" style="color:#6fbf73;font-size:12px;margin-top:6px"></div>
@@ -33,9 +33,14 @@
   function say(t, ok) { var e = $('pickSync'); e.textContent = t; e.style.color = ok === false ? '#d96b5f' : '#6fbf73'; }
   function push() {
     if (!SEC) { say('이 기기에만 저장돼요 — 열쇠를 적고 [한 곳에 모으기]'); return; }
+    var mask = SEC.length <= 2 ? SEC : SEC[0] + '…' + SEC[SEC.length - 1] + ' (' + SEC.length + '자)';
     fetch(W + '/voice-picks?admin_secret=' + encodeURIComponent(SEC), {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ picks: picks }),
-    }).then(function (r) { say(r.ok ? '저장됐어요 · PC 에서도 같이 보여요' : (r.status === 403 ? '열쇠가 틀려요' : '저장 안 됨 ' + r.status), r.ok); })
+    }).then(function (r) {
+      if (r.ok) { say('저장됐어요 · PC 에서도 같이 보여요'); return; }
+      if (r.status === 403) say('열쇠가 맞지 않아요 — 보낸 것: ' + mask + '. 첫 글자가 대문자로 바뀜을 수 있어요.', false);
+      else say('저장 안 됨 ' + r.status, false);
+    })
       .catch(function () { say('저장 안 됨 (연결 실패)', false); });
   }
   function save() { try { localStorage.setItem('pico_voice_picks', JSON.stringify(picks)); } catch (e) {} draw(); push(); }
@@ -102,7 +107,12 @@
     draw();
     // 다른 기기에서 고른 게 있으면 가져온다(이 기기가 아직 기본 하나뿐일 때만)
     fetch(W + '/voice-picks').then(function (r) { return r.json(); }).then(function (d) {
-      if (d && d.picks && d.picks.length && picks.length <= 1) { picks = d.picks; draw(); say('다른 기기에서 고른 것을 불러왔어요'); }
+      if (!d || !Array.isArray(d.picks) || !d.picks.length) return;
+      var add = d.picks.filter(function (x) { return !picks.some(function (p) { return p.file === x.file; }); });
+      if (!add.length) return;
+      picks = picks.concat(add); draw();
+      try { localStorage.setItem('pico_voice_picks', JSON.stringify(picks)); } catch (e) {}
+      say('다른 기기에서 고른 ' + add.length + '개를 더했어요');
     }).catch(function () {});
   });
 
