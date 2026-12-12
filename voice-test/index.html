@@ -8,6 +8,7 @@
       <button id="pickKeySave" style="background:transparent;color:#c9a96a;border:1px solid #c9a96a;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer">한 곳에 모으기</button>
     </div>
     <div id="pickSync" style="color:#6fbf73;font-size:12px;margin-top:6px"></div>
+  <div style="margin-top:6px"><span id="pickKeyHas" style="color:#9a968c;font-size:12px"></span> <button id="pickKeyShow" style="background:transparent;color:#9a968c;border:1px solid #2c3038;border-radius:8px;padding:3px 8px;font-size:12px;cursor:pointer">열쇠 보기</button></div>
   </div>
   <button id="pickBar" style="width:100%;background:#c9a96a;color:#14161a;border:0;padding:13px;font-size:15px;font-weight:700;cursor:pointer">★ 최종 후보 <span id="pickN">0</span>개 · 눌러서 보기</button>
 </div>
@@ -23,7 +24,11 @@
                        file: 'ko_08.mp3', voice: 'el:kZJ3sOVD7WvNyF75aJZW' };
   var picks = null;
   try { picks = JSON.parse(localStorage.getItem('pico_voice_picks') || 'null'); } catch (e) {}
-  if (!Array.isArray(picks)) picks = [DEFAULT_PICK];
+  var seeded = false;
+  try { seeded = localStorage.getItem('pico_voice_seeded') === '1'; } catch (e) {}
+  if (!Array.isArray(picks)) picks = [];
+  if (!picks.length && !seeded) picks = [DEFAULT_PICK];     // 빈 목록이면 기본을 넣어 준다
+  if (!seeded) { try { localStorage.setItem('pico_voice_seeded', '1'); } catch (e) {} }  // 한 번만 — ✕ 로 빼면 다시 안 넣는다
 
   function say(t, ok) { var e = $('pickSync'); e.textContent = t; e.style.color = ok === false ? '#d96b5f' : '#6fbf73'; }
   function push() {
@@ -63,11 +68,18 @@
     var pn = $('pickPanel');
     pn.style.display = pn.style.display === 'none' ? 'block' : 'none';
   };
+  function keyNote() {
+    $('pickKeyHas').textContent = SEC ? '이 기기가 열쇠를 기억하고 있어요.' : '이 기기에 기억된 열쇠가 없어요.';
+  }
+  $('pickKeyShow').onclick = function () {
+    if (!SEC) { say('이 기기에는 없어요 — 관리 화면을 써 본 기기에서 열어 보세요', false); return; }
+    $('pickKeyIn').value = SEC; say('이 칸에 넣었어요. 적어 두세요.');
+  };
   $('pickKeySave').onclick = function () {
     var k = ($('pickKeyIn').value || '').trim();
     if (!k) { say('열쇠를 적어 주세요', false); return; }
     SEC = k; try { localStorage.setItem('pico_admin_secret', SEC); } catch (e) {}
-    $('pickKeyIn').value = ''; push();
+    $('pickKeyIn').value = ''; keyNote(); push();
   };
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -94,6 +106,7 @@
     }).catch(function () {});
   });
 
+  keyNote();
   draw();
 })();
 </script>
