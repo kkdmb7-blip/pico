@@ -62,6 +62,7 @@
   <div class="card" id="form">
     <label>상담사</label>
     <select id="fPersona">
+      <option value="eunchae">AI 윤은채 · 윤은채 상담사 목소리</option>
       <option value="apprentice">견습 도사 별이 · 무료</option>
       <option value="dongja">애기동자 복동이 · 유료 캐릭터</option>
       <option value="dosa">지리산 청운 도사 · 유료 캐릭터</option>
@@ -216,6 +217,10 @@
   // 서버(fortuna-silk lib/ai-call.js PERSONAS)와 같은 키. 말투는 서버가, 이름·인사·목소리는 여기서.
   // fallback: 타입캐스트가 막혔을 때 대신 쓸 구글 목소리(캐릭터와 가장 가까운 것)
   var PERSONA = {
+    // 12-21 윤은채 상담사 목소리 복제(일레븐랩스 B, 워커가 v4 turbo 로 부름). 첫마디에 본인 아닌 AI 라고 밝힌다.
+    eunchae: { name: 'AI 윤은채', voice: 'el:Z4VwD8hx0wDTIqCdMXCn', fallback: 'ko-KR-Chirp3-HD-Kore',
+      note: '윤은채 상담사의 목소리와 상담 방식으로 만든 AI. 본인이 아니라는 걸 첫마디에 밝힌다.',
+      hello: function (who) { return '안녕하세요, 피코랩 AI 윤은채예요. 저는 윤은채 상담사 목소리로 만든 AI 상담사고, 윤은채 본인은 아니에요. ' + who + ' 사주를 바로 펼쳐 볼게요.'; } },
     apprentice: { name: '견습 도사 별이', voice: 'el:kZJ3sOVD7WvNyF75aJZW', fallback: 'ko-KR-Chirp3-HD-Aoede',
       note: '무료 · 지리산 도사의 견습생. 풀이 근거는 다른 상담사와 똑같다.',
       hello: function (who) { return '안녕하세요, 피코랩 견습 도사 별이예요. 저는 사람이 아니라 AI 상담사예요. ' + who + ' 사주를 바로 펼쳐 볼게요.'; } },
