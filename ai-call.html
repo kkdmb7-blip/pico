@@ -61,7 +61,7 @@
 <body>
 <div class="wrap">
   <h1>AI 상담사와 통화</h1>
-  <div class="sub">전화는 사람이 아니라 AI가 받아요.<br>첫 3분 무료, 그 뒤에는 누르셔야만 30초에 25 Orb.</div>
+  <div class="sub">전화는 사람이 아니라 AI가 받아요.<br>첫 3분 무료 · 이어서 하면 30초에 25 Orb</div>
   <div class="sub testonly">시험용 화면 — 손님에게는 아직 보이지 않아요.</div>
 
   <div class="card" id="form">
@@ -83,7 +83,7 @@
       <div><label>생년월일(양력)</label><input id="fDate" type="date"></div>
       <div><label>태어난 시각</label><input id="fTime" type="time"></div>
     </div>
-    <div class="sub" style="margin:6px 0 0">시각을 모르면 비워 두세요(정오로 계산하고 '시 모름'으로 풉니다).</div>
+    <div class="sub" style="margin:6px 0 0">태어난 시각을 모르면 비워 두세요.</div>
     <div class="row testonly">
       <div><label>목소리</label>
         <select id="fVoice">
@@ -154,10 +154,10 @@
     <!-- 무료 3분이 끝나갈 때: 누른 사람만 유료로 넘어간다(12-21) -->
     <div id="moreBox" class="askBox hide">무료 3분이 곧 끝나요.<br><button id="bMore">이어서 통화하기 · 30초 25 Orb</button></div>
     <!-- 통화가 끝나면 사람 상담으로. 위기 통화에서는 띄우지 않는다 -->
-    <div id="endBox" class="askBox hide">더 깊은 이야기는 사람 상담사와 나눠 보세요.<br><a href="consult.html">사람 상담사에게 이어서 묻기</a></div>
+    <div id="endBox" class="askBox hide">더 깊은 이야기가 필요하세요?<br><a href="consult.html">사람 상담사에게 이어서 묻기</a></div>
     <div id="tarotBox" class="hide"></div>
     <div id="bigState" style="text-align:center;padding:34px 0 26px;font-size:20px;font-weight:700">연결 중</div>
-    <div style="text-align:center"><button id="bText" style="font-size:12px;padding:6px 10px;color:var(--muted)">글로도 보기 (확인용)</button></div>
+    <div style="text-align:center"><button id="bText" style="font-size:12px;padding:6px 10px;color:var(--muted)">글로도 보기</button></div>
     <!-- 음성 상담이라 글은 기본으로 숨긴다(12-10 사장님). 확인할 때만 펼친다. -->
     <div id="textArea" class="hide">
       <div id="live"></div>
@@ -619,7 +619,7 @@
   };
   $('bText').onclick = function () {
     var on = $('textArea').classList.toggle('hide');
-    $('bText').textContent = on ? '글로도 보기 (확인용)' : '글 숨기기';
+    $('bText').textContent = on ? '글로도 보기' : '글 숨기기';
   };
   $('bCards').onclick = function () { if (call) { call.wantNewCards = true; status('새 질문을 말씀해 주세요. 카드를 새로 펼칠게요.'); } };
   $('bDone').onclick = function () { if (call && call.finishListen) call.finishListen(); };
