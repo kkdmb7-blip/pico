@@ -616,7 +616,8 @@
   $('bPreview').onclick = function () {
     unlockAudio();
     $('bPreview').disabled = true;
-    tts(persona().hello('손님')).then(play).catch(function (e) { alert('목소리를 못 만들었어요: ' + e.message); })
+    // 윤은채 복제 목소리는 통화 중에만 새로 만든다(사칭 막기) → 미리 듣기는 만들어 둔 인사말로
+    ($('fPersona').value === 'eunchae' ? Promise.resolve('img/eunchae_hello.mp3') : tts(persona().hello('손님'))).then(play).catch(function (e) { alert('목소리를 못 만들었어요: ' + e.message); })
       .then(function () { $('bPreview').disabled = false; });
   };
   $('bText').onclick = function () {
