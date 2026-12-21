@@ -1164,7 +1164,7 @@
     <img src="img/goddess/goddess.png" alt="FORTUNA"><span class="logo-text">FORTUNA</span>
   </div>
   <div style="display:flex;align-items:center;gap:10px;">
-    <button id="langToggleBtn" onclick="picoToggleLang()" style="background:transparent;border:1px solid var(--border-soft);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;letter-spacing:0.5px;cursor:pointer;color:var(--muted);line-height:1;transition:all 0.2s;">KO</button>
+    <button id="langToggleBtn" onclick="picoToggleLang()" style="display:none;background:transparent;border:1px solid var(--border-soft);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;letter-spacing:0.5px;cursor:pointer;color:var(--muted);line-height:1;transition:all 0.2s;">KO</button><script>/* 12-22: 일본어 단추 숨김(일본어 화면엔 AI 통화가 안 나옴). 이미 일본어로 바꾼 사람만 돌아갈 수 있게 보인다 */try{if(localStorage.getItem("pico_lang")==="ja")document.getElementById("langToggleBtn").style.display="";}catch(e){}</script>
     <button class="btn-kakao" id="btnKakao" onclick="kakaoLogin()" data-event="kakao_login">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1C4.134 1 1 3.582 1 6.757c0 1.904 1.178 3.584 2.98 4.624L3.2 14.2a.25.25 0 00.363.28l3.49-2.29c.31.03.622.047.947.047 3.866 0 7-2.582 7-5.48C15 3.582 11.866 1 8 1z" fill="#191919"/></svg>
       <span data-i18n="kakao_start">카카오로 시작하기</span>
@@ -1258,6 +1258,12 @@
 #todayGanjiHook div[style*="gap:8px"]{min-width:0;overflow:hidden;}
 #todayGanjiDate{overflow:hidden;text-overflow:ellipsis;}
 #todayGanjiTag{flex:none;}
+/* 12-22 리포트 탭: 칸마다 다르던 청록·보라·파랑·분홍을 금선 하나로 (AI 티 원칙) */
+html body #tabReport div[onclick*=".html"]{background:rgba(201,164,92,.05) !important;border:1px solid rgba(201,164,92,.22) !important;border-radius:14px !important;box-shadow:none !important;}
+html body #tabReport div[onclick*=".html"] > div:first-child{color:#c9a45c !important;}
+html body #tabReport div[onclick*=".html"] > div:nth-child(2){color:#ece4d2 !important;font-size:14px !important;}
+html body #tabReport div[onclick*=".html"] > div:nth-child(3){font-size:12px !important;line-height:1.5 !important;color:#a59d8c !important;}
+html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,92,.1) !important;border-color:rgba(201,164,92,.35) !important;}
 </style>
 <!-- 상담 전면 (2026-12-21 사장님) — 내용은 ask-counselors.js, AI 통화 공개는 aicall-config.js -->
 <section style="padding:22px 16px 20px;max-width:640px;margin:0 auto;position:relative;z-index:1;">
@@ -1265,11 +1271,12 @@
   <div data-ask="all"></div>
 </section>
 <script src="/aicall-config.js?v=2"></script>
-<script src="/ask-counselors.js?v=3"></script>
+<script src="/ask-counselors.js?v=4"></script>
 <!-- 여기부터는 뒤로 미룬 것들 (2026-12-21 사장님: 상담사를 앞에, 다른 기능은 뒤로) -->
-<div class="home-sec-h" style="margin-top:22px"><b data-i18n="solo_title">혼자 보는 운세</b></div>
-<!-- HERO (비로그인 전용) — 2026-12-08 간소화: 문구 한 줄 + 입력 한 곳 -->
-<script>(function(){try{if(localStorage.getItem('pico_user')){document.write('<style>.hero,#heroInputWrap{display:none}</style>');}}catch(e){}})();</script>
+<div class="home-sec-h" style="margin-top:22px"><b data-i18n="solo_title">혼자 보는 운세</b><span id="soloEdit" style="display:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px" onclick="var h=document.getElementById('heroInputWrap');h.style.setProperty('display','block','important');this.style.display='none';h.scrollIntoView({behavior:'smooth',block:'center'});">생일 바꾸기</span></div>
+<!-- HERO (비로그인 전용) — 2026-12-08 간소화: 문구 한 줄 + 입력 한 곳
+     12-22: 생일이 이미 저장돼 있으면(pico_profile) 입력칸도 숨기고 바로 오늘 점수부터. 바꾸려면 [생일 바꾸기] -->
+<script>(function(){try{var f=JSON.parse(localStorage.getItem('pico_profile')||'null');if(localStorage.getItem('pico_user')||(f&&f.year)){document.write('<style>.hero,#heroInputWrap{display:none}</style>');document.getElementById('soloEdit').style.display='';}}catch(e){}})();</script>
 <section class="hero">
   <div class="hero-glow"></div>
   <div class="hero-date" id="heroDate"></div>
@@ -1448,6 +1455,12 @@
         <p data-i18n="why_saju_desc">타고난 성향과 대운 흐름</p>
         <div data-i18n="why_saju_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:var(--gold);background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.3);border-radius:8px;padding:4px 10px;">사주 분석</div>
       </div>
+      <div class="why-card" onclick="openTarotIntro()" style="cursor:pointer;">
+        <h3 data-i18n="why_tarot_title">타로카드</h3>
+        <p data-i18n="why_tarot_desc">지금 마음에 걸린 질문 하나</p>
+        <div data-i18n="why_tarot_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#8a2a1c;background:rgba(106,74,160,0.1);border:1px solid rgba(106,74,160,0.35);border-radius:8px;padding:4px 10px;">카드 뽑기</div>
+      </div>
+      <div id="whyMore" style="display:none">
       <div class="why-card" onclick="openBirthModal('astro')" style="cursor:pointer;">
         <h3 data-i18n="why_astro_title">서양 점성술</h3>
         <p data-i18n="why_astro_desc">태어난 순간의 별자리 배치</p>
@@ -1468,10 +1481,6 @@
         <p data-i18n="why_qimen_desc">언제 움직이면 좋은지</p>
         <div data-i18n="why_qimen_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#3a8f4d;background:rgba(123,198,126,0.1);border:1px solid rgba(123,198,126,0.3);border-radius:8px;padding:4px 10px;">기문 포국</div>
       </div>
-      <div class="why-card" onclick="openTarotIntro()" style="cursor:pointer;">
-        <h3 data-i18n="why_tarot_title">타로카드</h3>
-        <p data-i18n="why_tarot_desc">지금 마음에 걸린 질문 하나</p>
-        <div data-i18n="why_tarot_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#8a2a1c;background:rgba(106,74,160,0.1);border:1px solid rgba(106,74,160,0.35);border-radius:8px;padding:4px 10px;">카드 뽑기</div>
       </div>
       <div class="why-card why-card-full" style="cursor:default;flex-direction:column;align-items:stretch;gap:10px;">
         <div class="why-card-body">
@@ -1485,6 +1494,7 @@
         </div>
       </div>
     </div>
+    <button type="button" id="whyMoreBtn" onclick="var m=document.getElementById('whyMore'),o=m.style.display!=='contents';m.style.display=o?'contents':'none';this.textContent=o?'접기':'다른 점술 더 보기 · 점성술·베딕·자미두수·기문둔갑';" style="display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;background:none;border:1px solid var(--pc-line2);color:var(--text2);font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">다른 점술 더 보기 · 점성술·베딕·자미두수·기문둔갑</button>
   </div>
 </section>
 <!-- 오늘의 추천 리포트 (로그인 + 프로필 있을 때만) -->
@@ -1509,11 +1519,11 @@
     // 추천 POOL
     var POOL = {
       qimen_today:    { icon:'pi-clock',     iconColor:'#9a3fc0', title:_rl==='ja'?'今日の奇門運勢':'오늘의 기문 운세',         desc:_rl==='ja'?'今日24時間の吉方·吉時·するべきこと':'오늘 24시간 길방·길시·하면 좋은 일',    orb:290 },
-      character:      { icon:'pi-crystal',   iconColor:'#a16d1f', title:_rl==='ja'?'生まれつきの気質分析':'타고난 기질 분석',   desc:_rl==='ja'?'45種の精密データで見る本質':'45종 정밀 데이터로 보는 본질',          orb:490 },
+      character:      { icon:'pi-crystal',   iconColor:'#a16d1f', title:_rl==='ja'?'生まれつきの気質分析':'타고난 기질 분석',   desc:_rl==='ja'?'45種の精密データで見る本質':'어떤 성향으로 태어났는지',          orb:490 },
       money:          { icon:'pi-coin',      iconColor:'#2a8577', title:_rl==='ja'?'財運·事業分析':'재물·사업 분석',           desc:_rl==='ja'?'財星·食傷·大運で見るお金の流れ':'재성·식상·대운으로 보는 돈의 흐름',     orb:690 },
       love:           { icon:'pi-heart',     iconColor:'#8b2447', title:_rl==='ja'?'恋愛·結婚分析':'연애·결혼 분석',          desc:_rl==='ja'?'官星·配偶者宮·神殺の精密分析':'관성·배우자궁·신살 정밀 분석',          orb:690 },
       daeun:          { icon:'pi-asc',       iconColor:'#7a4aa8', title:_rl==='ja'?'大運の流れ分析':'대운 흐름 분석',          desc:_rl==='ja'?'10年単位の人生の流れとタイミング':'10년 단위 인생 흐름과 타이밍',          orb:790 },
-      year:           { icon:'pi-sparkle',   iconColor:'#2e6ba8', title:_rl==='ja'?'今年の運勢詳細':'올해 운세 상세',          desc:_rl==='ja'?'歳運拡張·月運節気の精密データ':'세운확장·월운절기 정밀 데이터',         orb:490 },
+      year:           { icon:'pi-sparkle',   iconColor:'#2e6ba8', title:_rl==='ja'?'今年の運勢詳細':'올해 운세 상세',          desc:_rl==='ja'?'歳運拡張·月運節気の精密データ':'올해 달마다 좋은 때와 조심할 때',         orb:490 },
       summary:        { icon:'pi-sparkle',   iconColor:'#a16d1f', title:_rl==='ja'?'四柱ポイント要約':'사주 포인트 요약',       desc:_rl==='ja'?'3分診断 — 核心だけ素早く':'3분 진단 — 핵심만 빠르게',              orb:190 },
       classic:        { icon:'pi-book',      iconColor:'#8b5a2b', title:_rl==='ja'?'古典命理解釈':'고전 명리 해석',            desc:_rl==='ja'?'滴天髓·子平真詮·納音·調候':'적천수·자평진전·납음·조후',             orb:590 },
       qimen_taegil:   { icon:'pi-calendar',  iconColor:'#5a3fc0', title:_rl==='ja'?'奇門 14日の吉日':'기문 택일 14일',         desc:_rl==='ja'?'事業·契約·引越·面接の吉日推薦':'사업·계약·이사·면접 길일 추천',         orb:390 },
@@ -1610,8 +1620,8 @@
   } catch(e) { console.warn('[reco] init fail', e); }
 })();
 </script>
-<!-- 재미로 보기 (2026-12-08: MBTI·이름·도미넌트·행운·일기를 한 줄로) -->
-<section style="padding:0 0 24px;">
+<!-- 재미로 보기 (2026-12-08: MBTI·이름·도미넌트·행운·일기를 한 줄로) — 12-22 홈 단순화로 숨김(페이지는 그대로 있음) -->
+<section style="display:none;padding:0 0 24px;">
   <div class="home-sec-h"><b>재미로 보기</b><span>옆으로 넘겨 보세요 ›</span></div>
   <div class="fun-row">
     <a class="fun-card" href="mbti-saju.html"><div class="fun-ic"><i class="pi pi-user"></i></div><div class="fun-t">사주 MBTI</div><div class="fun-d">나의 16유형 상징</div></a>
@@ -1634,51 +1644,39 @@
   <!-- 헤더 -->
   <div style="padding:20px 4px 12px;">
     <div data-i18n="tab_report_title" style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:20px;font-weight:700;color:var(--gold);margin-bottom:4px;">나만의 리포트</div>
-    <div data-i18n="tab_report_sub" style="font-size:12px;color:var(--muted);">45종 정밀 계산 데이터 기반 · AI 융합 심층 분석</div>
+    <div data-i18n="tab_report_sub" style="font-size:12px;color:var(--muted);">내 사주로 궁금한 주제 하나를 깊게 풀어 드려요</div>
   </div>
 
   <!-- 1. 꼭 봐야 할 다섯 가지 -->
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 16px 16px;margin-bottom:10px;">
     <div style="margin-bottom:14px;">
       <div data-i18n="rep_sec1_title" style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;font-family:'PicoSerif','Noto Serif KR',serif;">나는 어떤 사람일까</div>
-      <div data-i18n="rep_sec1_sub" style="font-size:11px;color:var(--muted);">기질·재물·연애·대운·올해, 가장 궁금한 5가지</div>
+      <div data-i18n="rep_sec1_sub" style="font-size:11px;color:var(--muted);">기질·재물·연애·올해, 가장 많이 보는 네 가지</div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <div onclick="window.location.href='report.html?type=character'" style="background:linear-gradient(135deg,rgba(212,175,55,0.10),rgba(212,175,55,0.05));border:1px solid rgba(212,175,55,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(212,175,55,0.6)'" onmouseout="this.style.borderColor='rgba(212,175,55,0.25)'">
         <div style="font-size:20px;margin-bottom:6px;color:var(--gold);"><i class="pi pi-crystal"></i></div>
         <div data-i18n="rep_character_title" style="font-size:13px;font-weight:700;color:var(--gold);margin-bottom:5px;">타고난 기질 분석</div>
-        <div data-i18n="rep_character_desc" style="font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:10px;">45종 정밀 데이터 기반 — 일간·격국·강약수치로 보는 본질 분석</div>
+        <div data-i18n="rep_character_desc" style="font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:10px;">어떤 성향으로 태어났는지, 무엇에 강하고 약한지</div>
         <div class="orb-chip">490 Orb</div>
       </div>
       <div onclick="window.location.href='report.html?type=money'" style="background:linear-gradient(135deg,rgba(14,143,138,0.10),rgba(14,143,138,0.05));border:1px solid rgba(109,213,194,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(109,213,194,0.6)'" onmouseout="this.style.borderColor='rgba(109,213,194,0.25)'">
         <div style="font-size:20px;margin-bottom:6px;color:#2a8577;"><i class="pi pi-coin"></i></div>
         <div data-i18n="rep_money_title" style="font-size:13px;font-weight:700;color:#2a8577;margin-bottom:5px;">재물/사업 분석</div>
-        <div data-i18n="rep_money_desc" style="font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:10px;">정밀 재물운·대운교차 데이터로 보는 돈의 흐름과 직업 적성</div>
+        <div data-i18n="rep_money_desc" style="font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:10px;">돈이 들어오는 방식과 잘 맞는 일</div>
         <div class="orb-chip">690 Orb</div>
       </div>
       <div onclick="window.location.href='report.html?type=love'" style="background:linear-gradient(135deg,rgba(255,138,176,0.12),rgba(194,24,91,0.06));border:1px solid rgba(255,138,176,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(255,138,176,0.6)'" onmouseout="this.style.borderColor='rgba(255,138,176,0.25)'">
         <div style="font-size:20px;margin-bottom:6px;color:#8b2447;"><i class="pi pi-heart"></i></div>
         <div data-i18n="rep_love_title" style="font-size:13px;font-weight:700;color:#8b2447;margin-bottom:5px;">연애/결혼 분석</div>
-        <div data-i18n="rep_love_desc" style="font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:10px;">궁합·신살·특수패턴 정밀 분석으로 보는 연애와 인연</div>
+        <div data-i18n="rep_love_desc" style="font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:10px;">어떤 사람에게 끌리고 인연은 언제 오는지</div>
         <div class="orb-chip">690 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=daeun'" style="background:linear-gradient(135deg,rgba(180,143,255,0.12),rgba(106,58,160,0.06));border:1px solid rgba(180,143,255,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(180,143,255,0.6)'" onmouseout="this.style.borderColor='rgba(180,143,255,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#7a4aa8;"><i class="pi pi-asc"></i></div>
-        <div data-i18n="rep_daeun_title" style="font-size:13px;font-weight:700;color:#7a4aa8;margin-bottom:5px;">대운 흐름 분석</div>
-        <div data-i18n="rep_daeun_desc" style="font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:10px;">대운분리·세운교차·형충회합 정밀 데이터 기반 인생 흐름</div>
-        <div class="orb-chip">790 Orb</div>
       </div>
       <div onclick="window.location.href='report.html?type=year'" style="background:linear-gradient(135deg,rgba(122,196,255,0.12),rgba(46,107,168,0.06));border:1px solid rgba(122,196,255,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(122,196,255,0.6)'" onmouseout="this.style.borderColor='rgba(122,196,255,0.25)'">
         <div style="font-size:20px;margin-bottom:6px;color:#2e6ba8;"><i class="pi pi-sparkle"></i></div>
         <div data-i18n="rep_year_title" style="font-size:13px;font-weight:700;color:#2e6ba8;margin-bottom:5px;">올해 운세 상세</div>
-        <div data-i18n="rep_year_desc" style="font-size:10px;color:var(--muted);line-height:1.4;">세운확장·월운절기·운세종합점수 정밀 데이터 기반 올해 전략</div>
+        <div data-i18n="rep_year_desc" style="font-size:10px;color:var(--muted);line-height:1.4;">올해 달마다 좋은 때와 조심할 때</div>
         <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=summary'" style="background:linear-gradient(135deg,rgba(255,200,80,0.12),rgba(161,109,31,0.06));border:1px solid rgba(255,200,80,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(255,200,80,0.6)'" onmouseout="this.style.borderColor='rgba(255,200,80,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#a16d1f;"><i class="pi pi-sparkle"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#a16d1f;margin-bottom:5px;">사주 포인트 요약</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">핵심 3줄 + 올해 포인트 + 즉시 실천법</div>
-        <div class="orb-chip" style="margin-top:8px;">190 Orb</div>
       </div>
     </div>
   </div>
@@ -1686,6 +1684,18 @@
   <!-- 그 밖의 리포트: 2026-12-08 대표 6개만 먼저 보이고 나머지는 접어 둠 (지우지 않음) -->
   <button type="button" id="moreReportsBtn" onclick="var m=document.getElementById('moreReports');var o=m.style.display==='none';m.style.display=o?'block':'none';this.querySelector('span').textContent=o?'접기':'주제별 리포트 더 보기';" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px 0;margin:2px 0 10px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;"><i class="pi pi-down"></i><span>주제별 리포트 더 보기</span></button>
   <div id="moreReports" style="display:none;">
+  <!-- 12-22: 대운은 맨 위 네 칸에서 내려옴 -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 16px 16px;margin-bottom:10px;">
+    <div style="margin-bottom:14px;"><div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;font-family:'PicoSerif','Noto Serif KR',serif;">인생의 큰 흐름</div><div style="font-size:11px;color:var(--muted);">10년마다 바뀌는 운의 방향</div></div>
+  <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+      <div onclick="window.location.href='report.html?type=daeun'" style="background:linear-gradient(135deg,rgba(180,143,255,0.12),rgba(106,58,160,0.06));border:1px solid rgba(180,143,255,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(180,143,255,0.6)'" onmouseout="this.style.borderColor='rgba(180,143,255,0.25)'">
+        <div style="font-size:20px;margin-bottom:6px;color:#7a4aa8;"><i class="pi pi-asc"></i></div>
+        <div data-i18n="rep_daeun_title" style="font-size:13px;font-weight:700;color:#7a4aa8;margin-bottom:5px;">대운 흐름 분석</div>
+        <div data-i18n="rep_daeun_desc" style="font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:10px;">10년 단위로 보는 인생의 큰 흐름</div>
+        <div class="orb-chip">790 Orb</div>
+      </div>
+  </div>
+  </div>
 
   <!-- 2. 3분 사주 진단 -->
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 16px 16px;margin-bottom:10px;">
@@ -1715,13 +1725,13 @@
       <div onclick="window.location.href='report.html?type=month'" style="background:linear-gradient(135deg,rgba(180,143,255,0.12),rgba(106,58,160,0.06));border:1px solid rgba(180,143,255,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(180,143,255,0.6)'" onmouseout="this.style.borderColor='rgba(180,143,255,0.25)'">
         <div style="font-size:20px;margin-bottom:6px;color:#7a4aa8;"><i class="pi pi-moon"></i></div>
         <div style="font-size:13px;font-weight:700;color:#7a4aa8;margin-bottom:5px;">이번달 운세</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">월운절기·세운교차·형충회합 정밀 분석으로 보는 이번달</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.4;">이번 달 좋은 날과 조심할 날</div>
         <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
       </div>
       <div onclick="window.location.href='report.html?type=yongsin'" style="background:linear-gradient(135deg,rgba(255,200,80,0.12),rgba(161,109,31,0.06));border:1px solid rgba(255,200,80,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(255,200,80,0.6)'" onmouseout="this.style.borderColor='rgba(255,200,80,0.25)'">
         <div style="font-size:20px;margin-bottom:6px;color:#a16d1f;"><i class="pi pi-bolt"></i></div>
         <div style="font-size:13px;font-weight:700;color:#a16d1f;margin-bottom:5px;">용신 생활 가이드</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">용신재검증·조후·적천수·자평진전 정밀 데이터 기반 개운 전략</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.4;">나에게 맞는 색·방향·습관으로 운을 돕는 법략</div>
         <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
       </div>
     </div>
@@ -1769,7 +1779,7 @@
         <div style="position:absolute;top:8px;right:10px;font-size:9px;font-weight:800;letter-spacing:0.12em;color:#fdf7e0;background:linear-gradient(135deg,#1a4a4a,#3a8a8a);padding:3px 8px;border-radius:6px;">NEW</div>
         <div style="font-size:22px;margin-bottom:6px;color:#3a8a8a;"><i class="pi pi-calendar"></i></div>
         <div style="font-size:14px;font-weight:800;color:#1a4a4a;margin-bottom:5px;">내 12개월 정밀 캘린더</div>
-        <div style="font-size:11px;color:var(--muted);line-height:1.5;">12개월 막대 차트 + 분기별 정밀 + 정점월·저점월 분석</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.5;">열두 달 흐름을 한눈에, 가장 좋은 달과 힘든 달</div>
         <div class="orb-chip" style="margin-top:8px;background:rgba(58,138,138,0.18);color:#1a4a4a;">590 Orb</div>
       </div>
     </div>
@@ -1889,7 +1899,7 @@
       <div onclick="window.location.href='report.html?type=career_deep'" style="background:linear-gradient(135deg,rgba(100,220,150,0.12),rgba(45,134,89,0.06));border:1px solid rgba(100,220,150,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(100,220,150,0.6)'" onmouseout="this.style.borderColor='rgba(100,220,150,0.25)'">
         <div style="font-size:20px;margin-bottom:6px;color:#2d8659;"><i class="pi pi-target"></i></div>
         <div style="font-size:13px;font-weight:700;color:#2d8659;margin-bottom:5px;">직업·사업 심층</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">격국·직업적성·십성분포 정밀 분석</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.4;">나에게 맞는 일과 일하는 방식</div>
         <div class="orb-chip" style="margin-top:8px;">590 Orb</div>
       </div>
       <div onclick="window.location.href='report.html?type=classic'" style="background:linear-gradient(135deg,rgba(180,140,100,0.15),rgba(140,100,60,0.15));border:1px solid rgba(180,140,100,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(180,140,100,0.7)'" onmouseout="this.style.borderColor='rgba(180,140,100,0.3)'">
@@ -1929,7 +1939,7 @@
       <div onclick="window.location.href='report.html?type=ziwei_full'" style="background:linear-gradient(135deg,rgba(100,180,255,0.12),rgba(46,107,168,0.06));border:1px solid rgba(100,180,255,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(100,180,255,0.6)'" onmouseout="this.style.borderColor='rgba(100,180,255,0.25)'">
         <div style="font-size:20px;margin-bottom:6px;color:#2e6ba8;"><i class="pi pi-ziwei"></i></div>
         <div style="font-size:13px;font-weight:700;color:#2e6ba8;margin-bottom:5px;">자미두수 심층 분석</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">사주 정밀 데이터 + 명궁·재백·관록·부처 4궁 교차</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.4;">성격·돈·일·배우자 네 자리로 보는 삶</div>
         <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
       </div>
       <div onclick="window.location.href='report.html?type=triple'" style="background:linear-gradient(135deg,rgba(100,130,220,0.15),rgba(220,130,100,0.15));border:1px solid rgba(180,160,240,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(180,160,240,0.7)'" onmouseout="this.style.borderColor='rgba(180,160,240,0.3)'">
@@ -1969,7 +1979,7 @@
       <div onclick="window.location.href='report.html?type=vedic_yoga'" style="background:rgba(166,117,0,0.1);border:1px solid rgba(166,117,0,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(166,117,0,0.55)'" onmouseout="this.style.borderColor='rgba(166,117,0,0.3)'">
         <div style="font-size:20px;margin-bottom:6px;color:#a67500;"><i class="pi pi-gem"></i></div>
         <div style="font-size:13px;font-weight:700;color:#a67500;margin-bottom:4px;">내 차트의 요가 발견</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">라자·다나·판차마하푸루샤 요가 조합 심층 분석</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.4;">인도 점성술로 보는 타고난 복</div>
         <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
       </div>
       <div onclick="window.location.href='report.html?type=vedic_atmakaraka'" style="background:rgba(90,58,138,0.1);border:1px solid rgba(90,58,138,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(90,58,138,0.55)'" onmouseout="this.style.borderColor='rgba(90,58,138,0.3)'">
@@ -2047,7 +2057,7 @@
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 16px 16px;">
     <div style="margin-bottom:14px;">
       <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px;">프리미엄 PDF 리포트</div>
-      <div style="font-size:11px;color:var(--muted);">전문가 수준의 심층 분석을 PDF로 받아보세요</div>
+      <div style="font-size:11px;color:var(--muted);">길게 정리한 풀이를 PDF 파일로 받아요</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;">
       <div style="background:var(--surface2);border:1px solid rgba(154,122,38,0.25);border-radius:14px;padding:16px;">
@@ -2092,7 +2102,6 @@
     <div data-i18n="tab_consult_title" style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:20px;font-weight:700;color:var(--gold);margin-bottom:4px;">상담</div>
     <div data-i18n="tab_consult_sub" style="font-size:12px;color:var(--muted);">AI 또는 전문 상담사와 깊은 운세 상담을 나눠보세요.</div>
   </div>
-  <div data-ask="all"></div>
 </div>
 
 <!-- TAB: 마이페이지 -->
@@ -5814,7 +5823,9 @@ initHeroSelects();
 // ── 하단 탭 네비게이션 ─────────────────────────────────────
 var _currentTab = 'home';
 function switchTab(tab) {
-  var tabs = ['home','report','consult','mypage'];
+  // 12-22: '상담' 탭은 홈 맨 위와 똑같아서 없앰 → 아래 [상담] 단추는 상담 화면(사람 상담사·지난 상담·잔액)으로 간다
+  if (tab === 'consult') { try { localStorage.setItem('pico_consult_viewed','1'); } catch(e) {} location.href = 'consult.html'; return; }
+  var tabs = ['home','report','mypage'];
   tabs.forEach(function(t) {
     var el = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
     var btn = document.getElementById('tn' + t.charAt(0).toUpperCase() + t.slice(1));
@@ -5989,7 +6000,7 @@ function urlBase64ToUint8Array(base64String) {
   if (!initTab) {
     try { initTab = localStorage.getItem('pico_last_tab'); } catch(e) {}
   }
-  if (initTab && ['home','report','consult','mypage'].indexOf(initTab) !== -1) {
+  if (initTab && ['home','report','mypage'].indexOf(initTab) !== -1) {
     switchTab(initTab);
   } else {
     var btn = document.getElementById('tnHome');
@@ -6353,8 +6364,9 @@ function _urlBase64ToUint8Array(b64) {
         btn.textContent = '내 사주와 함께 보기 →';
         btn.onclick = function() { location.href = 'saju.html'; };
       } else {
-        btn.innerHTML = '가볍게 시작하기 · 500 Orb <span>→</span>';
-        btn.onclick = function() { try { kakaoLogin(); } catch(e) { location.href = '#'; } };
+        // 12-22: 무료 칸에 'Orb' 단추가 결제처럼 보여서 → 상담사에게 묻기(홈 맨 위)로
+        btn.innerHTML = '상담사에게 물어보기 <span>→</span>';
+        btn.onclick = function() { window.scrollTo({ top: 0, behavior: 'smooth' }); };
       }
       hook.style.display = 'block';
     })
@@ -6862,7 +6874,7 @@ window.togglePushSubscription = async function() {
   });
 })();
 </script>
-<script src="support-widget.js?v=2" defer></script>
+<script src="support-widget.js?v=3" defer></script>
 <script>
 (function(){
   document.addEventListener('copy',function(e){e.preventDefault();});
@@ -6925,7 +6937,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       nav_mypage: '마이페이지',
       // 탭 헤더
       tab_report_title: '나만의 리포트',
-      tab_report_sub: '45종 정밀 계산 데이터 기반 · AI 융합 심층 분석',
+      tab_report_sub: '내 사주로 궁금한 주제 하나를 깊게 풀어 드려요',
       tab_consult_title: '상담',
       tab_consult_sub: 'AI 또는 전문 상담사와 깊은 운세 상담을 나눠보세요.',
       tab_mypage_title: '마이페이지',
@@ -6983,17 +6995,17 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       why_tagline: '6가지가 같은 방향을 가리킬 때,<br>그 결을 한 번 들여다볼 만합니다.',
       // 리포트 카드
       rep_sec1_title: '나는 어떤 사람일까',
-      rep_sec1_sub: '기질·재물·연애·대운·올해, 가장 궁금한 5가지',
+      rep_sec1_sub: '기질·재물·연애·올해, 가장 많이 보는 네 가지',
       rep_character_title: '타고난 기질 분석',
-      rep_character_desc: '45종 정밀 데이터 기반 — 일간·격국·강약수치로 보는 본질 분석',
+      rep_character_desc: '어떤 성향으로 태어났는지, 무엇에 강하고 약한지',
       rep_money_title: '재물/사업 분석',
-      rep_money_desc: '정밀 재물운·대운교차 데이터로 보는 돈의 흐름과 직업 적성',
+      rep_money_desc: '돈이 들어오는 방식과 잘 맞는 일',
       rep_love_title: '연애/결혼 분석',
-      rep_love_desc: '궁합·신살·특수패턴 정밀 분석으로 보는 연애와 인연',
+      rep_love_desc: '어떤 사람에게 끌리고 인연은 언제 오는지',
       rep_daeun_title: '대운 흐름 분석',
-      rep_daeun_desc: '대운분리·세운교차·형충회합 정밀 데이터 기반 인생 흐름',
+      rep_daeun_desc: '10년 단위로 보는 인생의 큰 흐름',
       rep_year_title: '올해 운세 상세',
-      rep_year_desc: '세운확장·월운절기·운세종합점수 정밀 데이터 기반 올해 전략',
+      rep_year_desc: '올해 달마다 좋은 때와 조심할 때',
       // 사주 폼
       saju_modal_title: '만세력 보기',
       saju_modal_sub: '생년월일을 입력하면 사주 8자를 바로 확인할 수 있어요',

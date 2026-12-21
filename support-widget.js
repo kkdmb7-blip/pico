@@ -191,7 +191,8 @@
     var badge = document.getElementById('sw-badge');
     if (!badge) return;
     var unread = _messages.filter(function (m) { return m.sender === 'admin' && !m.read; }).length;
-    if (unread > 0) { badge.style.display = 'flex'; badge.textContent = unread > 9 ? '9+' : unread; }
+    if (unread > 0) { badge.style.display = 'flex'; badge.textContent = unread > 9 ? '9+' : unread;
+      var nd = document.getElementById('tnMypageDot'); if (nd) nd.style.display = 'flex'; }   // 홈에선 단추가 숨어 있으니 마이페이지 점으로
     else { badge.style.display = 'none'; }
   }
 
@@ -318,6 +319,13 @@
     if (tip) { tip.classList.remove('show'); tip.style.display = 'none'; }
   }
 
+  function syncVis() {
+    var btn = document.getElementById('sw-btn'), m = document.getElementById('tabMypage');
+    var on = !m || m.style.display !== 'none';
+    if (btn) btn.style.display = on ? 'flex' : 'none';
+    if (!on && _open) closePanel();
+  }
+
   // ── 초기화 ──
   function init() {
     buildUI();
@@ -328,15 +336,14 @@
       loadMessages(); // 배지 업데이트용 초기 로드
       setInterval(function () { if (!_open) loadMessages(); }, 60000);
     }
-    // 첫 진입 3초 뒤 말풍선 잠깐 표시, 하루 1회로 제한
-    try {
-      var last = +(localStorage.getItem('sw_tip_last') || 0);
-      if (Date.now() - last > 24 * 3600 * 1000) {
-        setTimeout(function () {
-          if (!_open) { showTooltip(); localStorage.setItem('sw_tip_last', String(Date.now())); }
-        }, 3000);
-      }
-    } catch (e) {}
+    // 12-22: 말풍선은 첫 화면 상담사 카드를 가려서 없앰. 단추는 마이페이지 탭에서만 보인다(답장이 오면 아래 마이페이지 점으로 알림)
+    hideTooltipForever();
+    syncVis();
+    if (typeof window.switchTab === 'function' && !window.switchTab._sw) {
+      var o = window.switchTab;
+      window.switchTab = function () { var r = o.apply(this, arguments); syncVis(); return r; };
+      window.switchTab._sw = 1;
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
