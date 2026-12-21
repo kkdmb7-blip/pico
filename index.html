@@ -1253,6 +1253,11 @@
 #todayGanjiName{color:var(--pc-red) !important;}
 #tabHome .fun-card .fun-ic{background:none;border:1px solid var(--pc-line2);color:var(--pc-ink);}
 .home-sec-h b{font-size:17px;}
+/* 12-21: 좁은 폰에서 '오늘의 결'·날짜·태그가 세로로 접히던 것 */
+#todayGanjiHook span{white-space:nowrap;}
+#todayGanjiHook div[style*="gap:8px"]{min-width:0;overflow:hidden;}
+#todayGanjiDate{overflow:hidden;text-overflow:ellipsis;}
+#todayGanjiTag{flex:none;}
 </style>
 <!-- 상담 전면 (2026-12-21 사장님) — 내용은 ask-counselors.js, AI 통화 공개는 aicall-config.js -->
 <section style="padding:22px 16px 20px;max-width:640px;margin:0 auto;position:relative;z-index:1;">
@@ -1260,7 +1265,7 @@
   <div data-ask="all"></div>
 </section>
 <script src="/aicall-config.js?v=2"></script>
-<script src="/ask-counselors.js?v=2"></script>
+<script src="/ask-counselors.js?v=3"></script>
 <!-- 여기부터는 뒤로 미룬 것들 (2026-12-21 사장님: 상담사를 앞에, 다른 기능은 뒤로) -->
 <div class="home-sec-h" style="margin-top:22px"><b data-i18n="solo_title">혼자 보는 운세</b></div>
 <!-- HERO (비로그인 전용) — 2026-12-08 간소화: 문구 한 줄 + 입력 한 곳 -->
@@ -6857,7 +6862,7 @@ window.togglePushSubscription = async function() {
   });
 })();
 </script>
-<script src="support-widget.js?v=1" defer></script>
+<script src="support-widget.js?v=2" defer></script>
 <script>
 (function(){
   document.addEventListener('copy',function(e){e.preventDefault();});

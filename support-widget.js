@@ -18,24 +18,20 @@
   // ── CSS 주입 ──
   var css = `
 #sw-btn {
-  position: fixed; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); right: 16px; z-index: 9980;
-  width: 46px; height: 46px; border-radius: 50%;
-  background: linear-gradient(135deg, #c9a84c, #7a5a10);
-  border: none; cursor: pointer;
-  box-shadow: 0 4px 14px rgba(122,90,16,0.3);
+  position: fixed; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); right: 14px; z-index: 9980;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(18,21,31,0.92);
+  border: 1px solid rgba(201,164,92,0.55); cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.35);
   display: flex; align-items: center; justify-content: center;
-  color: #fff9e0; font-size: 13.5px; font-weight: 700; letter-spacing: 0.02em;
-  font-family: 'Noto Sans KR','Pretendard Variable',Pretendard,sans-serif;
-  line-height: 1;
-  transition: transform 0.15s, box-shadow 0.2s;
-  animation: sw-pulse 2.4s ease-in-out infinite;
+  color: #e9d9b0; font-size: 13px; font-weight: 700; letter-spacing: -0.01em;
+  font-family: 'Pretendard Variable',Pretendard,sans-serif;
+  line-height: 1; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: border-color 0.2s, background 0.2s;
 }
-@keyframes sw-pulse {
-  0%, 100% { transform: scale(1); box-shadow: 0 4px 14px rgba(122,90,16,0.3), 0 0 0 0 rgba(201,168,76,0.5); }
-  50% { transform: scale(1.05); box-shadow: 0 6px 18px rgba(122,90,16,0.38), 0 0 0 9px rgba(201,168,76,0); }
-}
-#sw-btn:hover { animation-play-state: paused; transform: scale(1.08); }
-#sw-btn.sw-open { animation: none; }
+/* 12-21: 금빛 그라데이션·두근거림은 'AI 티' 원칙에 어긋나 걷음 — 먹빛 동그라미 + 가는 금선 */
+#sw-btn:hover { border-color: rgba(201,164,92,0.85); background: rgba(26,30,43,0.96); }
+#sw-btn.sw-open { border-color: rgba(201,164,92,0.85); }
 #sw-badge {
   position: absolute; top: -4px; right: -4px;
   background: #e53935; color: #fff; font-size: 10px; font-weight: 700;

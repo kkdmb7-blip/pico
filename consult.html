@@ -101,6 +101,13 @@
   .feat .k { font-size:12px; color:var(--sub); }
   .feat .nm { font-family:'PicoSerif',serif; font-weight:700; font-size:21px; }
   .feat .go { margin:auto 0 0; }
+  .feat.np { align-items:flex-start; padding:18px 16px 16px; gap:16px; }
+  .feat.np .img.av { width:76px; height:76px; min-height:0; border-radius:50%; font-size:32px; border:1px solid var(--line2); }
+  .feat.np .tx { padding:0; gap:5px; }
+  .feat.np .stt { position:static; align-self:flex-start; padding:0; font-size:12px; background:none !important; }
+  .feat.np .fav { top:12px; right:12px; bottom:auto; width:32px; height:32px; line-height:32px; font-size:16px; }
+  .feat.np .go { margin-top:10px; padding:10px 18px; align-self:flex-start; }
+  .feat .rt, .feat .tg, .feat .pr { font-size:13px; line-height:1.5; }
   .join { text-align:center; font-size:13px; color:var(--sub); margin-top:18px; } .join a { color:var(--red); }
 </style>
 <link rel="stylesheet" href="pico-calm.css">
@@ -139,7 +146,7 @@
 </div>
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="in" id="sheetIn"></div></div>
 <script src="/aicall-config.js?v=2"></script>
-<script src="/ask-counselors.js?v=2"></script>
+<script src="/ask-counselors.js?v=3"></script>
 <script src="consult-lib.js"></script>
 <script>
 var ORB_WON = 10, phoneReady = false, chat = null;
@@ -176,15 +183,17 @@ function render() {
   el.innerHTML = cs.map(function (c) {
     var i = all.indexOf(c), tags = c.tags || [];
     // 대표(배지 있는) 상담사는 '전체'에서 맨 위 가로로 크게 (A안 시안)
-    if (c.badge && filter === '전체' && cs.length > 1) {
-      return '<div class="pc feat ' + c.status + '" data-i="' + i + '">' +
-        '<div class="img">' + (c.photo_url ? '<img src="' + csEsc(c.photo_url) + '" alt="' + csEsc(c.name) + '">' : csEsc((c.name || '?').charAt(0))) +
-          '<span class="stt ' + c.status + '"><span class="dot ' + c.status + '"></span>' + stLabel(c) + '</span>' +
-          '<button class="fav' + (favs[c.id] ? ' on' : '') + '" data-fav="' + i + '">' + (favs[c.id] ? '♥' : '♡') + '</button></div>' +
-        '<div class="tx"><span class="k">' + csEsc(c.badge) + '</span><span class="nm">' + csEsc(c.name) + '</span>' +
+    // 한 명뿐이어도 가로 카드로(12-21: 사진 없을 때 정사각 빈 칸이 화면을 다 차지했다). 사진 없으면 이름 첫 글자 동그라미
+    if (cs.length === 1 || (c.badge && filter === '전체')) {
+      var st = '<span class="stt ' + c.status + '"><span class="dot ' + c.status + '"></span>' + stLabel(c) + '</span>',
+        fav = '<button class="fav' + (favs[c.id] ? ' on' : '') + '" data-fav="' + i + '" title="찜 — 상담을 켜면 알려 드려요">' + (favs[c.id] ? '♥' : '♡') + '</button>';
+      return '<div class="pc feat ' + c.status + (c.photo_url ? '' : ' np') + '" data-i="' + i + '">' +
+        (c.photo_url ? '<div class="img"><img src="' + csEsc(c.photo_url) + '" alt="' + csEsc(c.name) + '">' + st + fav + '</div>'
+          : '<div class="img av">' + csEsc((c.name || '?').charAt(0)) + '</div>' + fav) +
+        '<div class="tx">' + (c.photo_url ? '' : st) + (c.badge ? '<span class="k">' + csEsc(c.badge) + '</span>' : '') + '<span class="nm">' + csEsc(c.name) + '</span>' +
           '<span class="rt">' + (c.reviews ? '<b>★ ' + c.rating.toFixed(1) + '</b> · 후기 ' + csNum(c.reviews) + (c.career ? ' · ' : '') : '') + csEsc(c.career || '') + '</span>' +
           '<span class="tg">' + tags.slice(0, 3).map(csEsc).join(' · ') + '</span>' +
-          '<span class="pr">30초 ' + csNum(c.price_30s) + ' Orb</span>' +
+          '<span class="pr">30초 ' + csNum(c.price_30s) + ' Orb <span style="color:var(--sub)">· 10분 약 ' + won(c.price_30s * 20) + '</span></span>' +
           (c.can_chat ? '<button class="go" data-go="' + i + '" ' + (canStart(c) ? '' : 'disabled') + '>' + (c.status === 'online' ? '지금 상담하기' : stLabel(c)) + '</button>' : '') +
         '</div></div>';
     }
