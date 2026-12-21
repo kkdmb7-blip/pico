@@ -321,7 +321,7 @@
   }
   function ttsOne(text, voice, rate, prev) {
     var k = voice + '|' + rate + '|' + text;
-    if (!ttsCache[k]) ttsCache[k] = fetch(WORKER + '/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text, voice: voice, rate: rate, prev: prev || '' }) })
+    if (!ttsCache[k]) ttsCache[k] = fetch(WORKER + '/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text, voice: voice, rate: rate, prev: prev || '', session: (BILL && BILL.session) || '' }) })
       .then(function (r) { return r.json(); })
       .then(function (d) { if (!d.audioContent) throw new Error(d.error || 'tts'); return 'data:audio/mp3;base64,' + d.audioContent; });
     return ttsCache[k];
@@ -614,7 +614,7 @@
           if (call.prepStarted || !call.alive) return;
           call.prepStarted = true;
           step(2, '깊은 풀이 준비 중 (대화는 먼저 시작해요)', false);
-          post({ action: 'prep', key: KEY, sd: sd, name: name, gender: gender, birth: date + (time ? ' ' + time : ' (태어난 시 모름 — 시주는 참고만)') })
+          post({ action: 'prep', key: KEY, session: BILL && BILL.session, sd: sd, name: name, gender: gender, birth: date + (time ? ' ' + time : ' (태어난 시 모름 — 시주는 참고만)') })
             .then(function (d) {
               clearInterval(deepT);
               if (!call || !call.alive) return;
@@ -626,7 +626,7 @@
         };
         if (BILL && (BILL.total > BILL.free || BILL.unlimited)) call.startPrep();   // 사장님 계정은 깊은 풀이까지
         else { clearInterval(deepT); step(2, '무료 3분은 기본 풀이로 봐 드려요', true); }
-        return post({ action: 'quick', key: KEY, sd: sd, name: name, gender: gender });
+        return post({ action: 'quick', key: KEY, session: BILL && BILL.session, sd: sd, name: name, gender: gender });
       })
       .then(function (d) {
         if (!call || !call.alive) return;
