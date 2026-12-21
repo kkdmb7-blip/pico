@@ -10,7 +10,7 @@
 <meta property="og:title" content="AI 상담사와 통화 · 첫 3분 무료">
 <meta property="og:description" content="사주와 타로를 전화하듯 말로 물어보세요. AI 상담사 여섯 명 중에 골라서 통화해요. 첫 3분 무료, 전화는 사람이 아니라 AI가 받아요.">
 <meta property="og:url" content="https://picolab.kr/ai-call.html"><meta property="og:image" content="https://picolab.kr/img/aicall-og.jpg">
-<script src="/aicall-config.js"></script>
+<script src="/aicall-config.js?v=2"></script>
 <!--
   AI 상담사 음성 통화 시험판 (2026-12-10). 주소에 ?k=<시험 열쇠> 가 있어야 돈다(fortuna-silk AI_CALL_KEY).
   흐름: 생년월일 → 워커 /saju-test → 실키 /api/ai-call prep(Sonnet 5.5 원고) → 통화(말 듣기 → turn(Haiku 5.5) → 워커 /tts → 재생) 반복.
@@ -18,7 +18,7 @@
   12-21: 카카오 로그인해야 시작된다(무료 3분도). 공개 여부는 aicall-config.js. 열쇠 없이 열린 손님 화면은 body.guest — 시험용 칸을 숨긴다.
 -->
 <style>
-  :root { --bg:#14161a; --card:#1d2026; --line:#2c3038; --ink:#e9e6df; --muted:#9a968c; --gold:#c9a96a; --red:#d96b5f; }
+  :root { --bg:#12151f; --card:#1a1e2b; --line:#2f3546; --ink:#ece4d2; --muted:#a59d8c; --gold:#c9a96a; --red:#d96b5f; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; font-size:15px; line-height:1.55; }
   .wrap { max-width:520px; margin:0 auto; padding:18px 16px 120px; }
@@ -26,7 +26,7 @@
   .sub { color:var(--muted); font-size:13px; margin-bottom:16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
   label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
-  input, select { width:100%; background:#121418; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:15px; }
+  input, select { width:100%; background:#12151f; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:15px; }
   .row { display:flex; gap:8px; } .row > div { flex:1; }
   button { background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:15px; cursor:pointer; }
   button.main { border-color:var(--gold); color:var(--gold); font-weight:700; }
@@ -43,13 +43,26 @@
   .dot.listen { background:#6fbf73; } .dot.talk { background:var(--gold); } .dot.think { background:#7aa2d6; }
   .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(20,22,26,.96); border-top:1px solid var(--line); padding:10px 16px calc(10px + env(safe-area-inset-bottom)); }
   .bar .in { max-width:520px; margin:0 auto; display:flex; gap:8px; align-items:center; }
-  .bar .grow { flex:1; }
+  .bar .grow { flex:1; white-space:nowrap; } .bar button { white-space:nowrap; }
+  @media (max-width:480px) { .bar .in { flex-wrap:wrap; justify-content:flex-end; } .bar .grow { flex:1 0 100%; } .bar button { padding-left:12px; padding-right:12px; } }
   details summary { cursor:pointer; color:var(--muted); font-size:13px; }
   pre { white-space:pre-wrap; font-size:13px; color:#cfcabf; }
   .hide { display:none; }
   body.guest .testonly, body.guest #log .t, body:not(.guest) .guestonly { display:none !important; }
   .askBox { margin:12px 0; padding:14px; border:1px solid var(--gold); border-radius:12px; text-align:center; font-size:14px; }
   .askBox a, .askBox button { display:inline-block; margin-top:10px; padding:11px 18px; border-radius:10px; border:1px solid var(--gold); color:var(--gold); font-weight:700; font-size:15px; text-decoration:none; }
+  /* 상담사 고르기 — 얼굴을 누르면 아래 그림·소개가 바뀐다. 실제 값은 숨긴 #fPersona 가 들고 있다 */
+  #fPersona, label[for="fPersona"] { display:none; }
+  #faces { display:flex; gap:4px; justify-content:space-between; margin:2px 0 14px; }
+  #faces button { flex:1 1 0; min-width:0; padding:0; border:0; color:var(--muted); font-size:12px; line-height:1.3; white-space:nowrap; letter-spacing:-.04em; }
+  #faces img { width:100%; max-width:56px; aspect-ratio:1; border-radius:50%; border:2px solid transparent; opacity:.6; display:block; margin:0 auto 5px; }
+  #faces button[aria-pressed="true"] { color:var(--ink); } #faces button[aria-pressed="true"] img { border-color:var(--gold); opacity:1; }
+  #who { display:flex; gap:14px; align-items:center; margin-bottom:6px; }
+  #who img { flex:0 0 40%; width:40%; aspect-ratio:4/5; object-fit:cover; border-radius:12px; display:block; }
+  #who b { display:block; font-size:18px; line-height:1.35; word-break:keep-all; } #who p { margin:6px 0 0; font-size:14px; color:var(--muted); word-break:keep-all; } #who .q { color:#e9d9b0; }
+  #callPic { display:block; width:170px; aspect-ratio:1; object-fit:cover; object-position:50% 12%; border-radius:50%; border:2px solid var(--line); margin:14px auto 0; transition:border-color .3s; }
+  #callName { text-align:center; margin-top:10px; font-size:16px; font-weight:700; }
+  @media (max-width:345px) { .bar button { padding:10px 8px !important; font-size:14px; } #faces button { font-size:11px; } #callPic { width:140px; } }
   /* 타로 카드 고르기 (포르투나 여신) */
   #tarotBox { margin:14px 0 4px; text-align:center; }
   #tarotBox .msg { color:var(--gold); font-size:14px; margin-bottom:10px; }
@@ -70,7 +83,9 @@
   <div class="sub testonly">시험용 화면 — 손님에게는 아직 보이지 않아요.</div>
 
   <div class="card" id="form">
-    <label>상담사</label>
+    <div id="faces"></div>
+    <div id="who"></div>
+    <label for="fPersona">상담사</label>
     <select id="fPersona">
       <option value="eunchae">AI 윤은채 · 윤은채 상담사 목소리</option>
       <option value="apprentice">견습 도사 별이 · 밝고 또박또박</option>
@@ -79,7 +94,6 @@
       <option value="halmae">숙희 할매 · 구수한 반말</option>
       <option value="fortuna">포르투나 여신 · 타로</option>
     </select>
-    <div class="sub" id="personaNote" style="margin:6px 0 0"></div>
     <div class="row">
       <div><label>이름(선택)</label><input id="fName" placeholder="예: 찬희"></div>
       <div><label>성별</label><select id="fGender"><option value="male">남</option><option value="female">여</option></select></div>
@@ -162,7 +176,8 @@
     <!-- 통화가 끝나면 사람 상담으로. 위기 통화에서는 띄우지 않는다 -->
     <div id="endBox" class="askBox hide">더 깊은 이야기가 필요하세요?<br><a href="consult.html">사람 상담사에게 이어서 묻기</a></div>
     <div id="tarotBox" class="hide"></div>
-    <div id="bigState" style="text-align:center;padding:34px 0 26px;font-size:20px;font-weight:700">연결 중</div>
+    <img id="callPic" alt=""><div id="callName"></div>
+    <div id="bigState" style="text-align:center;padding:14px 0 22px;font-size:20px;font-weight:700">연결 중</div>
     <div style="text-align:center"><button id="bText" style="font-size:12px;padding:6px 10px;color:var(--muted)">글로도 보기</button></div>
     <!-- 음성 상담이라 글은 기본으로 숨긴다(12-10 사장님). 확인할 때만 펼친다. -->
     <div id="textArea" class="hide">
@@ -349,16 +364,27 @@
   }
   // 새 질문이면 다시 뽑는다: 처음 질문, '카드'·'뽑' 이 들어간 말, [새 질문 카드] 단추
   function needCards(t) { return !call.cardsDrawn || call.wantNewCards || /카드|뽑/.test(t); }
+  var CAST = window.CAST || [];
+  function castOf(id) { return CAST.filter(function (c) { return c.id === id; })[0] || { id: id, name: persona().name, line: '', who: persona().note }; }
+  function drawFaces() {
+    var have = Array.prototype.map.call($('fPersona').options, function (o) { return o.value; });
+    $('faces').innerHTML = CAST.filter(function (c) { return have.indexOf(c.id) >= 0; }).map(function (c) { return '<button type="button" data-p="' + c.id + '"><img src="img/cast/' + c.id + '_f.webp" alt="">' + c.short + '</button>'; }).join('');
+    $('faces').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; $('fPersona').value = b.dataset.p; applyPersona(); };
+  }
   function applyPersona() {
     var p = persona();
     $('fVoice').value = p.voice;
-    $('personaNote').textContent = p.note;
+    var c = castOf($('fPersona').value);
+    $('who').innerHTML = '<img src="img/cast/' + c.id + '.webp" alt=""><div><b>' + c.name + '</b><p class="q">“' + c.line + '”</p><p>' + c.who + '</p></div>';
+    $('callPic').src = 'img/cast/' + c.id + '.webp'; $('callName').textContent = c.name;
+    Array.prototype.forEach.call($('faces').children, function (b) { b.setAttribute('aria-pressed', b.dataset.p === c.id ? 'true' : 'false'); });
     $('bCards').classList.toggle('hide', !p.tarot);
   }
   if (GUEST && !OPEN.eunchae) { var eo = $('fPersona').querySelector('option[value="eunchae"]'); if (eo) eo.remove(); }
   if (backPersona && PERSONA[backPersona]) $('fPersona').value = backPersona;
   if (!$('fPersona').value) $('fPersona').selectedIndex = 0;
   $('fPersona').onchange = applyPersona;
+  drawFaces();
   applyPersona();
 
   // ── 소리 ─────────────────────────────────────────────
@@ -424,6 +450,7 @@
     $('dot').className = 'dot ' + (kind || '');
     $('state').textContent = text;
     $('bigState').textContent = text;
+    $('callPic').style.borderColor = kind === 'listen' ? '#6fbf73' : kind === 'talk' ? 'var(--gold)' : 'var(--line)';
     $('bigState').style.color = kind === 'listen' ? '#6fbf73' : kind === 'talk' ? 'var(--gold)' : kind === 'think' ? '#7aa2d6' : 'var(--ink)';
     $('bDone').classList.toggle('hide', kind !== 'listen');
     $('bInterrupt').classList.toggle('hide', kind !== 'talk');
@@ -622,7 +649,7 @@
     unlockAudio();
     $('bPreview').disabled = true;
     // 윤은채 복제 목소리는 통화 중에만 새로 만든다(사칭 막기) → 미리 듣기는 만들어 둔 인사말로
-    ($('fPersona').value === 'eunchae' ? Promise.resolve('img/eunchae_hello.mp3') : tts(persona().hello('손님'))).then(play).catch(function (e) { alert('목소리를 못 만들었어요: ' + e.message); })
+    (GUEST || $('fPersona').value === 'eunchae' ? Promise.resolve('img/cast/' + $('fPersona').value + '.mp3') : tts(persona().hello('손님'))).then(play).catch(function (e) { alert('목소리를 못 만들었어요: ' + e.message); })
       .then(function () { $('bPreview').disabled = false; });
   };
   $('bText').onclick = function () {

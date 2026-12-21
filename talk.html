@@ -26,6 +26,10 @@
   .lead{text-align:center;color:var(--text2);font-size:15px;margin:0 0 4px}
   .free{text-align:center;color:var(--gold-deep);font-size:15px;font-weight:700;margin:0 0 28px}
 
+  #pic{display:block;width:210px;aspect-ratio:4/5;object-fit:cover;border-radius:16px;border:1px solid rgba(201,164,92,.35);margin:-12px auto 20px}
+  #pic[hidden]{display:none}
+  .picked h1{font-size:26px}
+
   .cta{display:block;margin:0 auto 10px;padding:17px 46px;border-radius:999px;font-size:19px;font-weight:700;
        background:rgba(201,164,92,.14);color:#e9d9b0;border:1px solid rgba(201,164,92,.62);cursor:pointer}
   .cta:active{background:rgba(201,164,92,.24)}
@@ -70,6 +74,7 @@
 <div class="wrap">
   <div class="brand">PICO LAB</div>
 
+  <img id="pic" alt="" hidden>
   <h1>전화로<br>점 봐 줄게</h1>
   <p class="lead">생년월일만 알려주면<br>바로 전화가 걸려와요.</p>
   <p class="free">첫 3분 무료</p>
@@ -127,7 +132,17 @@
   </div>
 </div>
 
+<script src="/aicall-config.js?v=2"></script>
 <script>
+(function () {
+  // 홈에서 고른 상담사가 있으면 그 상담사가 맞아 준다
+  var c = (window.CAST || []).filter(function (x) { return x.id === new URLSearchParams(location.search).get('p'); })[0];
+  if (c) {
+    var im = document.getElementById('pic'); im.src = '/img/cast/' + c.id + '.webp'; im.hidden = false; document.body.classList.add('picked');
+    document.querySelector('h1').textContent = c.name; document.querySelector('.lead').innerHTML = '“' + c.line + '”<br>생년월일만 알려주면 바로 봐 드려요.';
+    if (c.id === 'fortuna') { document.querySelector('.step:nth-of-type(2) span').textContent = '화면에서 카드 세 장을 직접 골라요. 뽑은 카드로 바로 풀어 줘요.'; document.querySelector('.why').textContent = '탄생 카드를 펼치려면 태어난 날이 필요해요.'; }
+  }
+})();
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var KEY = new URLSearchParams(location.search).get('k') || '';
