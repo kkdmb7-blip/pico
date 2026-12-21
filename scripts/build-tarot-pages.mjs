@@ -83,7 +83,7 @@ out('/hwagok-tarot.html', page({ path: '/hwagok-tarot.html', img: '/img/tarot/m0
 <h2>찾아오시는 길</h2><p>서울 강서구 강서로 174, 더챔버 지하 2층 B206호<br>5호선 화곡역 1번 출구 앞이고 지하철과 이어져 있어요.<br>주차는 건물 뒤쪽 지하주차장 입구로 들어오세요. 무료예요.</p>
 <h2>예약</h2><p>상담 시간과 비용은 예약 화면에서 보실 수 있어요.<br>전화 <a href="tel:0507-1363-7251">0507-1363-7251</a></p><a class="cta" href="${BOOK}">예약하기</a><p><a href="/tarot-card/">타로카드 22장 의미 보기</a> · <a href="https://blog.naver.com/npltarot">블로그</a></p></main>` }));
 
-const PAGES = ['/', '/saju.html', '/astro.html', '/vedic.html', '/ziwei.html', '/qimen.html', '/tarot.html', '/gunghap2.html', '/mbti-saju.html', '/name-score.html', '/dominant.html', '/score.html', '/vedic-match.html', '/game-luck.html', '/consult.html', '/hwagok-tarot.html', '/tarot-card/', ...CARDS.map(c => `/tarot-card/${c.slug}.html`)];
+const PAGES = ['/', '/saju.html', '/astro.html', '/vedic.html', '/ziwei.html', '/qimen.html', '/tarot.html', '/gunghap2.html', '/mbti-saju.html', '/name-score.html', '/dominant.html', '/score.html', '/vedic-match.html', '/game-luck.html', '/consult.html', '/ai-call.html', '/hwagok-tarot.html', '/tarot-card/', ...CARDS.map(c => `/tarot-card/${c.slug}.html`)];
 out('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map(p => `<url><loc>${SITE}${p}</loc></url>`).join('\n')}\n</urlset>\n`);
 out('/robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /preview/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`카드 ${CARDS.length} · 블로그 연결 ${CARDS.filter(c => c.blog).length} · 사이트맵 ${PAGES.length}`);
