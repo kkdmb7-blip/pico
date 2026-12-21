@@ -1251,6 +1251,21 @@
 #tabHome .fun-card .fun-ic{background:none;border:1px solid var(--pc-line2);color:var(--pc-ink);}
 .home-sec-h b{font-size:17px;}
 </style>
+<!-- AI 상담사 통화 (2026-12-21) — aicall-config.js 의 open 이 true 이거나 주소에 ?k=열쇠 가 있을 때만 보인다 -->
+<script src="/aicall-config.js"></script>
+<section id="aicallHero" style="display:none;padding:18px 16px 0;max-width:640px;margin:0 auto;">
+  <a id="aicallLink" href="talk.html" class="memox-banner" style="text-decoration:none;" data-event="aicall_home">
+    <div class="memox-banner-left">
+      <div class="memox-banner-title" id="aicallTitle">AI 상담사와 통화하기</div>
+      <div class="memox-banner-desc">말로 물으면 말로 답해요 · 첫 3분 무료</div>
+    </div>
+    <div class="memox-banner-btn">전화 걸기 →</div>
+  </a>
+</section>
+<script>(function(){var c=window.AICALL||{},k=new URLSearchParams(location.search).get('k')||'';if(!c.open&&!k)return;
+  if(c.eunchae)document.getElementById('aicallTitle').textContent='AI 윤은채와 통화하기';
+  if(k)document.getElementById('aicallLink').href='talk.html?k='+encodeURIComponent(k);
+  document.getElementById('aicallHero').style.display='';})();</script>
 <!-- HERO (비로그인 전용) — 2026-12-08 간소화: 문구 한 줄 + 입력 한 곳 -->
 <script>(function(){try{if(localStorage.getItem('pico_user')){document.write('<style>.hero,#heroInputWrap{display:none}</style>');}}catch(e){}})();</script>
 <section class="hero">

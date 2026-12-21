@@ -116,13 +116,31 @@
     }).catch(function () {});
   });
 
+  // AI 윤은채 — 공개 파일로 두지 않고, 관리 열쇠를 보내 그때 만든다
+  document.addEventListener('DOMContentLoaded', function () {
+    $('eunBtn').onclick = function () {
+      var msg = $('eunMsg'), au = $('eunAudio');
+      if (!SEC) { $('pickPanel').style.display = 'block'; msg.textContent = '아래 칸에 관리 열쇠를 넣고 [한 곳에 모으기]를 누른 뒤 다시 눌러 주세요.'; return; }
+      msg.textContent = '만드는 중…'; $('eunBtn').disabled = true;
+      fetch(W + '/tts', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + SEC },
+        body: JSON.stringify({ voice: 'el:Z4VwD8hx0wDTIqCdMXCn', rate: 1, text: '안녕하세요, 피코랩 AI 윤은채예요. 저는 윤은채 상담사 목소리로 만든 AI 상담사고, 윤은채 본인은 아니에요. 올해 흐름부터 차근차근 볼게요.' }) })
+        .then(function (r) { return r.json().then(function (d) { if (!d.audioContent) throw new Error(r.status === 403 ? '관리 열쇠가 맞지 않아요' : (d.error || r.status)); return d.audioContent; }); })
+        .then(function (b) { au.src = 'data:audio/mp3;base64,' + b; au.style.display = 'block'; msg.textContent = ''; var p = au.play(); if (p && p.catch) p.catch(function () { msg.textContent = '▶ 를 눌러 주세요'; }); })
+        .catch(function (e) { msg.textContent = '안 됐어요: ' + e.message; })
+        .then(function () { $('eunBtn').disabled = false; });
+    };
+  });
+
   keyNote();
   draw();
 })();
 </script>
 
 <h2>★ 확정된 캐릭터 목소리 (2026-12-21)</h2>
-<div class="n">통화에서 실제로 나오는 소리 그대로입니다. AI 윤은채는 통화 안에서만 들을 수 있어요.</div>
+<div class="n">통화에서 실제로 나오는 소리 그대로입니다. AI 윤은채는 실제 사람 목소리라 관리 열쇠가 있는 기기에서만 들립니다.</div>
+<div id="eunRow" style="margin:10px 0"><b>AI 윤은채 — 윤은채 상담사 복제</b>
+<div style="margin-top:6px"><button id="eunBtn" style="background:transparent;color:#c9a96a;border:1px solid #c9a96a;border-radius:8px;padding:8px 16px;font-size:14px;cursor:pointer">들어 보기</button> <span id="eunMsg" style="font-size:13px;color:#9a968c"></span></div>
+<audio id="eunAudio" controls style="display:none;width:100%;margin-top:8px"></audio></div>
 <div class="r" data-voice="el:kZJ3sOVD7WvNyF75aJZW"><b>견습 도사 별이 — 루나</b><audio controls preload="none" src="ko_08.mp3"></audio></div>
 <div class="r" data-voice="el:dkaADDRjaTiGbMHAp6pI"><b>애기동자 복동이 — 전용 5번</b><audio controls preload="none" src="final_dongja.mp3"></audio></div>
 <div class="r" data-voice="el:gpAa1CAEwKYUZD0bunzz"><b>지리산 청운 도사 — 전용 3번</b><audio controls preload="none" src="final_dosa.mp3"></audio></div>

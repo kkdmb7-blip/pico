@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>AI 상담사 통화 (시험)</title>
+<title>AI 상담사와 통화 · 피코랩</title>
+<script src="/aicall-config.js"></script>
 <!--
   AI 상담사 음성 통화 시험판 (2026-12-10). 주소에 ?k=<시험 열쇠> 가 있어야 돈다(fortuna-silk AI_CALL_KEY).
   흐름: 생년월일 → 워커 /saju-test → 실키 /api/ai-call prep(Sonnet 5.5 원고) → 통화(말 듣기 → turn(Haiku 5.5) → 워커 /tts → 재생) 반복.
   반이중: AI 가 말하는 동안은 마이크를 끈다(자기 목소리를 다시 듣지 않게). 끼어들려면 [말 끊기].
-  Orb 정산은 아직 없다 — 품질 확인용.
+  12-21: 카카오 로그인해야 시작된다(무료 3분도). 공개 여부는 aicall-config.js. 열쇠 없이 열린 손님 화면은 body.guest — 시험용 칸을 숨긴다.
 -->
 <style>
   :root { --bg:#14161a; --card:#1d2026; --line:#2c3038; --ink:#e9e6df; --muted:#9a968c; --gold:#c9a96a; --red:#d96b5f; }
@@ -41,6 +42,9 @@
   details summary { cursor:pointer; color:var(--muted); font-size:13px; }
   pre { white-space:pre-wrap; font-size:13px; color:#cfcabf; }
   .hide { display:none; }
+  body.guest .testonly, body.guest #log .t, body:not(.guest) .guestonly { display:none !important; }
+  .askBox { margin:12px 0; padding:14px; border:1px solid var(--gold); border-radius:12px; text-align:center; font-size:14px; }
+  .askBox a, .askBox button { display:inline-block; margin-top:10px; padding:11px 18px; border-radius:10px; border:1px solid var(--gold); color:var(--gold); font-weight:700; font-size:15px; text-decoration:none; }
   /* 타로 카드 고르기 (포르투나 여신) */
   #tarotBox { margin:14px 0 4px; text-align:center; }
   #tarotBox .msg { color:var(--gold); font-size:14px; margin-bottom:10px; }
@@ -56,18 +60,19 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>AI 상담사 통화 시험</h1>
-  <div class="sub">품질 확인용 화면입니다. 손님에게는 아직 보이지 않아요. 크롬(안드로이드·PC)에서 가장 잘 됩니다.</div>
+  <h1>AI 상담사와 통화</h1>
+  <div class="sub">전화는 사람이 아니라 AI가 받아요.<br>첫 3분 무료, 그 뒤에는 누르셔야만 30초에 25 Orb.</div>
+  <div class="sub testonly">시험용 화면 — 손님에게는 아직 보이지 않아요.</div>
 
   <div class="card" id="form">
     <label>상담사</label>
     <select id="fPersona">
       <option value="eunchae">AI 윤은채 · 윤은채 상담사 목소리</option>
-      <option value="apprentice">견습 도사 별이 · 무료</option>
-      <option value="dongja">애기동자 복동이 · 유료 캐릭터</option>
-      <option value="dosa">지리산 청운 도사 · 유료 캐릭터</option>
-      <option value="halmae">숙희 할매 · 유료 캐릭터</option>
-      <option value="fortuna">포르투나 여신 · 타로 · 유료 캐릭터</option>
+      <option value="apprentice">견습 도사 별이 · 밝고 또박또박</option>
+      <option value="dongja">애기동자 복동이 · 귀여운 꼬마</option>
+      <option value="dosa">지리산 청운 도사 · 느긋한 옛말투</option>
+      <option value="halmae">숙희 할매 · 구수한 반말</option>
+      <option value="fortuna">포르투나 여신 · 타로</option>
     </select>
     <div class="sub" id="personaNote" style="margin:6px 0 0"></div>
     <div class="row">
@@ -79,7 +84,7 @@
       <div><label>태어난 시각</label><input id="fTime" type="time"></div>
     </div>
     <div class="sub" style="margin:6px 0 0">시각을 모르면 비워 두세요(정오로 계산하고 '시 모름'으로 풉니다).</div>
-    <div class="row">
+    <div class="row testonly">
       <div><label>목소리</label>
         <select id="fVoice">
           <option value="el:Z4VwD8hx0wDTIqCdMXCn">윤은채 상담사 복제 — AI 윤은채 확정</option>
@@ -133,8 +138,10 @@
       <button id="bPreview">목소리 미리 듣기</button>
       <button id="bStart" class="main">통화 시작</button>
     </div>
+    <div id="loginNote" class="sub hide" style="margin:10px 0 0">카카오로 로그인하면 이 화면으로 바로 돌아와요.    </div>
   </div>
 
+  <div id="startMsg" style="color:var(--gold);font-size:14px;margin:0 2px 12px"></div>
   <div class="card hide" id="callCard">
     <div id="status"></div>
     <div id="steps" style="font-size:13px;color:var(--muted);line-height:1.8"></div>
@@ -144,6 +151,10 @@
       <a href="tel:109" style="display:inline-block;padding:12px 22px;border-radius:10px;border:1px solid #d96b5f;color:#ffb3a8;font-weight:700;text-decoration:none">자살예방 상담전화 109 (24시간)</a>
       <div style="font-size:12px;color:var(--muted);margin-top:8px">급할 땐 112 · 119</div>
     </div>
+    <!-- 무료 3분이 끝나갈 때: 누른 사람만 유료로 넘어간다(12-21) -->
+    <div id="moreBox" class="askBox hide">무료 3분이 곧 끝나요.<br><button id="bMore">이어서 통화하기 · 30초 25 Orb</button></div>
+    <!-- 통화가 끝나면 사람 상담으로. 위기 통화에서는 띄우지 않는다 -->
+    <div id="endBox" class="askBox hide">더 깊은 이야기는 사람 상담사와 나눠 보세요.<br><a href="consult.html">사람 상담사에게 이어서 묻기</a></div>
     <div id="tarotBox" class="hide"></div>
     <div id="bigState" style="text-align:center;padding:34px 0 26px;font-size:20px;font-weight:700">연결 중</div>
     <div style="text-align:center"><button id="bText" style="font-size:12px;padding:6px 10px;color:var(--muted)">글로도 보기 (확인용)</button></div>
@@ -151,7 +162,7 @@
     <div id="textArea" class="hide">
       <div id="live"></div>
       <div id="log"></div>
-      <details id="briefBox" class="hide" style="margin-top:10px"><summary>AI 가 미리 만든 상담 원고 보기</summary><pre id="brief"></pre></details>
+      <details id="briefBox" class="hide testonly" style="margin-top:10px"><summary>AI 가 미리 만든 상담 원고 보기</summary><pre id="brief"></pre></details>
     </div>
   </div>
 </div>
@@ -168,8 +179,18 @@
 (function () {
   var WORKER = 'https://fortuna.kkdmb7.workers.dev';
   var SILK = 'https://fortuna-silk.vercel.app';
-  var KEY = new URLSearchParams(location.search).get('k') || '';
-  var TOPIC = new URLSearchParams(location.search).get('topic') || '';   // talk.html 에서 고른 주제(썸·연애 등)
+  // 카카오 로그인을 다녀오면 주소의 열쇠·주제가 사라진다 → 가기 전에 적어 두고 돌아와서 되살린다(30분 안)
+  try {
+    var rs = JSON.parse(localStorage.getItem('pico_aicall_resume') || 'null');
+    localStorage.removeItem('pico_aicall_resume');
+    if (rs && !location.search && Date.now() - rs.at < 1800e3) { history.replaceState(null, '', location.pathname + rs.search); var backPersona = rs.persona; }
+  } catch (e) {}
+  var Q = new URLSearchParams(location.search);
+  var KEY = Q.get('k') || '';
+  var OPEN = window.AICALL || { open: false, eunchae: false };
+  var GUEST = !KEY || Q.get('view') === 'guest';     // 열쇠 + view=guest = 손님이 볼 화면 미리 보기
+  if (GUEST) document.body.classList.add('guest');
+  var TOPIC = Q.get('topic') || '';   // talk.html 에서 고른 주제(썸·연애 등)
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -186,9 +207,32 @@
     }
     return d;
   }
-  function authHead() {
-    var t = null; try { t = localStorage.getItem('pico_session'); } catch (e) {}
-    return t ? { Authorization: 'Bearer ' + t } : {};
+  // pico_session 은 {token, uid, at} 묶음이다. 12-21 까지 묶음째 보내서 로그인한 사람도 늘 비로그인으로 처리됐다.
+  function sessionToken() {
+    try { var s = JSON.parse(localStorage.getItem('pico_session') || 'null'); return (s && s.token) || ''; } catch (e) { return ''; }
+  }
+  function authHead() { var t = sessionToken(); return t ? { Authorization: 'Bearer ' + t } : {}; }
+  function goLogin() {
+    saveProfile();
+    try {
+      localStorage.setItem('pico_aicall_resume', JSON.stringify({ search: location.search, persona: $('fPersona').value, at: Date.now() }));
+      localStorage.setItem('pico_after_login', '/ai-call.html');
+    } catch (e) {}
+    location.href = 'https://picolab.kr/index.html?kakao_login=1';
+  }
+  // 적어 둔 생년월일을 남긴다(로그인 다녀와도 그대로). index.html 과 같은 모양
+  function saveProfile() {
+    var d = $('fDate').value.split('-').map(Number), t = $('fTime').value;
+    if (!d[0] || !d[2]) return;
+    try {
+      localStorage.setItem('pico_profile', JSON.stringify({ name: $('fName').value.trim(), year: d[0], month: d[1], day: d[2],
+        hour: t ? Number(t.split(':')[0]) : '', minute: t ? Number(t.split(':')[1]) : '', gender: $('fGender').value === 'female' ? 'F' : 'M' }));
+    } catch (e) {}
+  }
+  function paintStart() {
+    var on = !!sessionToken();
+    $('bStart').textContent = on ? '통화 시작' : '카카오로 로그인하고 시작';
+    $('loginNote').classList.toggle('hide', on);
   }
   function billPost(path, body, keepalive) {
     return fetch(WORKER + path, {
@@ -210,13 +254,21 @@
     if (p && p.year) {
       $('fName').value = p.name || '';
       $('fDate').value = p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0');
-      if (p.hour != null && p.hour !== '') $('fTime').value = String(p.hour).padStart(2, '0') + ':00';
+      if (p.hour != null && p.hour !== '') $('fTime').value = String(p.hour).padStart(2, '0') + ':' + String(p.minute || 0).padStart(2, '0');
       if (p.gender === 'F' || p.gender === 'female') $('fGender').value = 'female';
     }
   } catch (e) {}
 
-  if (!KEY) { $('bStart').disabled = true; $('form').insertAdjacentHTML('beforeend', '<div class="sub" style="color:var(--red);margin-top:10px">시험 열쇠가 든 주소로 열어 주세요.</div>'); }
-  if (!SR) $('form').insertAdjacentHTML('beforeend', '<div class="sub" style="color:var(--red);margin-top:10px">이 브라우저는 음성 인식이 안 돼요. 크롬으로 열어 주세요.</div>');
+  function blockStart(html) { $('bStart').disabled = true; $('form').insertAdjacentHTML('beforeend', '<div class="sub" style="color:var(--red);margin-top:10px">' + html + '</div>'); }
+  paintStart();
+  if (!KEY && !OPEN.open) blockStart('아직 준비 중이에요. 곧 열게요.');
+  // 말을 못 알아듣는 브라우저(카톡 안 화면 등)에서 시작하면 무료 3분만 날린다 → 시작을 막고 다른 브라우저로 보낸다
+  else if (!SR) {
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    blockStart('이 화면에서는 말을 알아듣지 못해요. ' + (/KAKAOTALK/i.test(navigator.userAgent)
+      ? '<a style="color:var(--gold)" href="kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href) + '">' + (ios ? '사파리' : '크롬') + '로 열기</a>'
+      : (ios ? '사파리' : '크롬') + '로 열어 주세요.'));
+  }
 
   // ── 상담사 캐릭터 (12-10 사장님: 기본은 무료 견습생, 캐릭터는 유료) ──────────────
   // 서버(fortuna-silk lib/ai-call.js PERSONAS)와 같은 키. 말투는 서버가, 이름·인사·목소리는 여기서.
@@ -225,23 +277,23 @@
   var PERSONA = {
     // 12-21 윤은채 상담사 목소리 복제(일레븐랩스 B, 워커가 v4 turbo 로 부름). 첫마디에 본인 아닌 AI 라고 밝힌다.
     eunchae: { name: 'AI 윤은채', voice: 'el:Z4VwD8hx0wDTIqCdMXCn', fallback: 'ko-KR-Chirp3-HD-Kore',
-      note: '윤은채 상담사의 목소리와 상담 방식으로 만든 AI. 본인이 아니라는 걸 첫마디에 밝힌다.',
+      note: '윤은채 상담사의 목소리와 상담 방식으로 만든 AI예요. 본인이 받는 전화는 아니에요.',
       hello: function (who) { return '안녕하세요, 피코랩 AI 윤은채예요. 저는 윤은채 상담사 목소리로 만든 AI 상담사고, 윤은채 본인은 아니에요. ' + who + ' 사주를 바로 펼쳐 볼게요.'; } },
     apprentice: { name: '견습 도사 별이', voice: 'el:kZJ3sOVD7WvNyF75aJZW', fallback: 'ko-KR-Chirp3-HD-Aoede',
-      note: '무료 · 지리산 도사의 견습생. 풀이 근거는 다른 상담사와 똑같다.',
+      note: '지리산 도사의 견습생. 스승님께 배운 대로 꼼꼼히 봐 드려요.',
       hello: function (who) { return '안녕하세요, 피코랩 견습 도사 별이예요. 저는 사람이 아니라 AI 상담사예요. ' + who + ' 사주를 바로 펼쳐 볼게요.'; } },
     dongja: { name: '애기동자 복동이', voice: 'el:dkaADDRjaTiGbMHAp6pI', fallback: 'ko-KR-Chirp3-HD-Kore',
-      note: '유료 캐릭터 · 일곱 살 꼬마 동자, 반말 섞인 귀여운 말투.',
+      note: '일곱 살 꼬마 동자. 반말 섞인 귀여운 말투예요.',
       hello: function (who) { return '안녕! 나는 피코랩 애기동자 복동이야. 나는 사람 아니고 AI 동자야. ' + who + ' 사주 지금 바로 봐 줄게!'; } },
     dosa: { name: '지리산 청운 도사', voice: 'el:gpAa1CAEwKYUZD0bunzz', fallback: 'ko-KR-Chirp3-HD-Charon',
-      note: '유료 캐릭터 · 지리산 노도사, "허허, 자네…" 옛말투.',
+      note: '지리산에서 내려온 노도사. "허허, 자네…" 옛말투예요.',
       hello: function (who) { return '허허, 어서 오게. 나는 지리산 청운 도사일세. 사람이 아니라 AI 도사라네. ' + who + ' 사주를 펼쳐 보겠네.'; } },
     halmae: { name: '숙희 할매', voice: 'el:UXNZMCDl4k4fWq7XQTh2', fallback: 'ko-KR-Chirp3-HD-Leda',
-      note: '유료 캐릭터 · 시장통 정 많은 할머니, 구수한 반말.',
+      note: '시장통 정 많은 할머니. 구수하게 봐 드려요.',
       hello: function (who) { return '아이고 어서 와, 우리 강아지. 나는 숙희 할매여. 사람 말고 AI 할매여. ' + who + ' 사주 한번 보자잉.'; } },
     // 타로: 손님에게는 사주를 말하지 않는다(인사에도 '사주' 금지). 생년월일은 '탄생 카드'를 보려고 받는 것으로.
     fortuna: { name: '포르투나 여신', voice: 'el:qeazTPfllnBzlzrwS9F6', fallback: 'ko-KR-Chirp3-HD-Zephyr', tarot: true,
-      note: '유료 캐릭터 · 운명의 여신 타로. 카드는 손님이 직접 뽑고, 사주라는 말은 하지 않는다.',
+      note: '운명의 여신 타로. 카드 세 장을 직접 뽑으시면 풀어 드려요.',
       hello: function (who) { return '어서 와요, 나는 운명의 여신 포르투나예요. 사람이 아니라 AI 타로 상담사랍니다. ' + who + '의 탄생 카드를 펼쳐 볼게요.'; } }
   };
   function persona() { return PERSONA[$('fPersona').value] || PERSONA.apprentice; }
@@ -296,12 +348,23 @@
     $('personaNote').textContent = p.note;
     $('bCards').classList.toggle('hide', !p.tarot);
   }
+  if (GUEST && !OPEN.eunchae) { var eo = $('fPersona').querySelector('option[value="eunchae"]'); if (eo) eo.remove(); }
+  if (backPersona && PERSONA[backPersona]) $('fPersona').value = backPersona;
+  if (!$('fPersona').value) $('fPersona').selectedIndex = 0;
   $('fPersona').onchange = applyPersona;
   applyPersona();
 
   // ── 소리 ─────────────────────────────────────────────
   var audio = new Audio();
   audio.setAttribute('playsinline', '');
+  // 아이폰 사파리는 '누른 그 순간'에 소리를 한 번 틀어야 뒤에 나오는 목소리도 들린다 → 소리 없는 0.1초를 먼저 튼다
+  function unlockAudio() {
+    var n = 800, s = 'RIFF' + le(36 + n, 4) + 'WAVEfmt ' + le(16, 4) + le(1, 2) + le(1, 2) + le(8000, 4) + le(8000, 4) + le(1, 2) + le(8, 2) + 'data' + le(n, 4);
+    function le(v, b) { var o = ''; while (b--) { o += String.fromCharCode(v & 255); v >>= 8; } return o; }
+    audio.onended = audio.onerror = null;
+    audio.src = 'data:audio/wav;base64,' + btoa(s + new Array(n + 1).join('\x80'));
+    var pr = audio.play(); if (pr && pr.catch) pr.catch(function () {});
+  }
   var ttsCache = {};
   function clean(t) { return String(t || '').replace(/[*#_`>\[\]()（）]/g, ' ').replace(/\s+/g, ' ').trim(); }
   // 타입캐스트가 막히면(무료 계정은 서버 요청을 '이상 사용'으로 막는다, 12-10) 이 목소리로 대신 말한다 — 통화가 끊기지 않게
@@ -319,15 +382,22 @@
     var voice = $('fVoice').value, rate = parseFloat($('fRate').value);
     if (voice.indexOf('tc:') === 0 || voice.indexOf('el:') === 0) {
       return tcSlot(function () { return ttsOne(text, voice, rate, prev); }).catch(function (e) {
-        if (!warnedFallback) { warnedFallback = true; status('정한 목소리가 안 나와서 다른 목소리로 대신 말해요 (' + String(e.message).slice(0, 60) + ')'); }
+        if (!warnedFallback && !GUEST) { warnedFallback = true; status('정한 목소리가 안 나와서 다른 목소리로 대신 말해요 (' + String(e.message).slice(0, 60) + ')'); }
         return ttsOne(text, persona().fallback || FALLBACK_VOICE, rate);
       });
     }
     return ttsOne(text, voice, rate);
   }
+  // 관리 열쇠를 기억하는 기기(사장님)는 통화 전에도 윤은채 목소리를 미리 들을 수 있다. 통화 중에는 통화 번호로 확인한다.
+  function ttsHead() {
+    var h = { 'Content-Type': 'application/json' }, s = '';
+    try { s = KEY ? localStorage.getItem('pico_admin_secret') || '' : ''; } catch (e) {}
+    if (s && !BILL && /^[\x21-\x7e]+$/.test(s)) h.Authorization = 'Bearer ' + s;
+    return h;
+  }
   function ttsOne(text, voice, rate, prev) {
     var k = voice + '|' + rate + '|' + text;
-    if (!ttsCache[k]) ttsCache[k] = fetch(WORKER + '/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text, voice: voice, rate: rate, prev: prev || '', session: (BILL && BILL.session) || '' }) })
+    if (!ttsCache[k]) ttsCache[k] = fetch(WORKER + '/tts', { method: 'POST', headers: ttsHead(), body: JSON.stringify({ text: text, voice: voice, rate: rate, prev: prev || '', session: (BILL && BILL.session) || '' }) })
       .then(function (r) { return r.json(); })
       .then(function (d) { if (!d.audioContent) throw new Error(d.error || 'tts'); return 'data:audio/mp3;base64,' + d.audioContent; });
     return ttsCache[k];
@@ -371,8 +441,10 @@
         var left = BILL.total - s;
         txt += ' · 남은 ' + mmss(left);
         if (s > BILL.free) txt += ' · ' + (Math.ceil((s - BILL.free) / 30) * BILL.price) + ' Orb';
-        // 45초 남으면 미리 더 잡아 둔다(로그인한 사람만). 실패하면 그 시간에 끝난다.
-        if (left <= 45 && BILL.logged && !BILL.extending) {
+        // 무료 체험은 1분 남았을 때 물어본다 — 누르지 않으면 3분에 그냥 끝난다(묻지 않고 Orb 를 쓰지 않는다)
+        if (BILL.trial && left <= 60) $('moreBox').classList.remove('hide');
+        // 이미 유료인 통화는 45초 남으면 미리 더 잡아 둔다. 실패하면 그 시간에 끝난다.
+        if (left <= 45 && BILL.logged && !BILL.trial && !BILL.extending) {
           BILL.extending = true;
           billPost('/aicall/extend', { session: BILL.session }).then(function (d) {
             if (d && d.ok) {
@@ -540,6 +612,7 @@
 
   // ── 단추 ─────────────────────────────────────────────
   $('bPreview').onclick = function () {
+    unlockAudio();
     $('bPreview').disabled = true;
     tts(persona().hello('손님')).then(play).catch(function (e) { alert('목소리를 못 만들었어요: ' + e.message); })
       .then(function () { $('bPreview').disabled = false; });
@@ -556,6 +629,8 @@
     call.speaker = null;
     listen();
   };
+  // 통화 칸(status)은 시작 전에 숨어 있어서 안내가 안 보였다 → 시작 단추 밑에 쓴다
+  function say(html) { $('startMsg').innerHTML = html; }
   function hangUp(why) {
     if (!call) return;
     call.alive = false;
@@ -563,7 +638,9 @@
     if (call.speaker) call.speaker.stop();
     clearInterval(clockT);
     setState('', '통화 끝');
-    status((why ? why + ' ' : '통화를 끊었어요. ') + '아래 대화와 원고는 그대로 남아 있어요.');
+    status(why || '통화를 끊었어요.');
+    $('moreBox').classList.add('hide'); $('bar').classList.add('hide');
+    if ($('crisisBox').classList.contains('hide')) $('endBox').classList.remove('hide');
     $('bStart').disabled = false; $('bStart').textContent = '다시 걸기';
     $('form').classList.remove('hide');
     billEnd(why || '손님이 끊음').then(function (d) {
@@ -574,6 +651,19 @@
     });
   }
   $('bHang').onclick = function () { hangUp(''); };
+  $('bMore').onclick = function () {
+    if (!BILL || BILL.extending) return;
+    BILL.extending = true; $('bMore').disabled = true;
+    billPost('/aicall/extend', { session: BILL.session }).then(function (d) {
+      BILL.extending = false; $('bMore').disabled = false;
+      if (d && d.ok) {
+        BILL.total = d.total_seconds; BILL.trial = false; $('moreBox').classList.add('hide');
+        status('이어서 통화해요. 무료 3분 뒤부터 30초에 ' + BILL.price + ' Orb');
+        if (call && call.startPrep) call.startPrep();
+      } else if (d && d.error === 'insufficient') status('Orb 가 모자라요(250 Orb 필요). 충전은 통화가 끝난 뒤에 할 수 있어요.');
+      else status('이어서 하기가 안 됐어요. 다시 눌러 주세요.');
+    }).catch(function () { BILL.extending = false; $('bMore').disabled = false; status('이어서 하기가 안 됐어요. 다시 눌러 주세요.'); });
+  };
 
   function doStart() {
     var date = $('fDate').value;
@@ -582,10 +672,9 @@
     var gender = $('fGender').value;
     $('bStart').disabled = true;
     $('form').classList.add('hide'); $('callCard').classList.remove('hide'); $('bar').classList.remove('hide');
-    $('log').innerHTML = ''; $('briefBox').classList.add('hide');
+    $('log').innerHTML = ''; $('briefBox').classList.add('hide'); $('endBox').classList.add('hide'); $('moreBox').classList.add('hide'); $('crisisBox').classList.add('hide');
     call = { alive: true, history: [], brief: '' };
     startClock();
-    try { audio.play().catch(function () {}); audio.pause(); } catch (e) {}   // 휴대폰에서 소리 잠금 풀기(누른 순간에)
 
     var who = name ? name + '님' : '손님';
     var hello = persona().hello(who);
@@ -601,7 +690,8 @@
     step(0, '사주 계산', false);
     var birthIso = date + 'T' + (time || '12:00') + ':00';
     var t0 = Date.now();
-    var deepT = setInterval(function () { if (steps[2] && steps[2].indexOf('…') === 0) step(2, '깊은 풀이 준비 중 ' + Math.round((Date.now() - t0) / 1000) + '초 (대화는 먼저 시작해요)', false); }, 1000);
+    var mine = call;
+    var deepT = setInterval(function () { if (!mine.alive) { clearInterval(deepT); return; } if (steps[2] && steps[2].indexOf('…') === 0) step(2, '깊은 풀이 준비 중 ' + Math.round((Date.now() - t0) / 1000) + '초 (대화는 먼저 시작해요)', false); }, 1000);
     var post = function (body) {
       return fetch(SILK + '/api/ai-call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ('오류 ' + r.status)); return d; }); });
@@ -631,7 +721,7 @@
             .catch(function (e) { clearInterval(deepT); step(2, '깊은 풀이 실패 — 기본 풀이로 계속 (' + e.message + ')', true); });
         };
         if (BILL && (BILL.total > BILL.free || BILL.unlimited)) call.startPrep();   // 사장님 계정은 깊은 풀이까지
-        else { clearInterval(deepT); step(2, '무료 3분은 기본 풀이로 봐 드려요', true); }
+        else step(2, '무료 3분은 기본 풀이로 봐 드려요', true);
         return post({ action: 'quick', key: KEY, session: BILL && BILL.session, sd: sd, name: name, gender: gender });
       })
       .then(function (d) {
@@ -655,28 +745,34 @@
       });
   }
 
-  // 통화 시작 = 요금 먼저 연다. 무료 3분이 남아 있으면 로그인 없이도 열린다.
+  // 통화 시작 = 요금 먼저 연다. 무료 3분도 카카오 로그인이 있어야 한다(12-21).
   $('bStart').onclick = function () {
     if (!$('fDate').value) { alert('생년월일을 넣어 주세요.'); return; }
+    var bd = $('fDate').value.split('-').map(Number), nw = new Date();
+    var age = nw.getFullYear() - bd[0] - ((nw.getMonth() + 1) * 100 + nw.getDate() < bd[1] * 100 + bd[2] ? 1 : 0);
+    if (age < 15) { alert('만 15세부터 쓸 수 있어요.'); return; }
+    if (!sessionToken()) { goLogin(); return; }
+    unlockAudio();
     $('bStart').disabled = true;
-    status('연결 중…');
+    say('연결 중…');
     billPost('/aicall/start', { device: deviceId(), topic: TOPIC }).then(function (d) {
       if (!d || !d.ok) {
         $('bStart').disabled = false;
         var e = d && d.error;
-        if (e === 'need_login') { var st = $('status'); st.innerHTML = '무료 3분을 이미 쓰셨어요. <a href="index.html" style="color:var(--gold)">피코랩에서 카카오 로그인</a> 하고 이 화면을 다시 열면 이어서 할 수 있어요.'; }
-        else if (e === 'insufficient') status('Orb 가 모자라요. 30초에 ' + ((d && d.price_30s) || 25) + ' Orb 예요.');
-        else status('연결 실패: ' + (e || '알 수 없음'));
+        if (e === 'need_login') { try { localStorage.removeItem('pico_session'); } catch (x) {} paintStart(); say('로그인이 오래돼서 풀렸어요. 다시 로그인해 주세요.'); }
+        else if (e === 'insufficient') say('무료 3분을 다 쓰셨고 Orb 가 모자라요(지금 ' + (d.orb_balance || 0) + ' Orb, 통화하려면 250 Orb). <a href="charge.html" style="color:var(--gold)">충전하기</a>');
+        else say('연결 실패: ' + (e || '알 수 없음'));
         return;
       }
       BILL = {
         session: d.session, total: d.total_seconds, free: d.free_seconds,
-        price: d.price_30s, won: d.orb_won, logged: !!d.logged_in, done: false, extending: false, unlimited: !!d.unlimited,
+        price: d.price_30s, won: d.orb_won, trial: !!d.free_trial, logged: !!d.logged_in, done: false, extending: false, unlimited: !!d.unlimited,
       };
+      say('');
       // 사장님 계정은 제한 없음(워커 AICALL_UNLIMITED, 12-11)
       status(d.unlimited ? '사장님 계정 — 시간 제한·차감 없음' : d.free_trial ? '첫 3분은 무료예요.' : '30초에 ' + d.price_30s + ' Orb');
       doStart();
-    }).catch(function (err) { $('bStart').disabled = false; status('연결 실패: ' + err.message); });
+    }).catch(function (err) { $('bStart').disabled = false; say('연결 실패: ' + err.message); });
   };
 })();
 </script>
