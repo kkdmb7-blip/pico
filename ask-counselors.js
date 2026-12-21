@@ -52,7 +52,7 @@
     var on = cs.filter(function (c) { return c.status === 'online'; })[0], c = on || cs.filter(function (x) { return x.badge; })[0] || cs[0];
     Array.prototype.forEach.call(document.querySelectorAll('.ask-human'), function (a) {
       a.querySelector('b').textContent = c.name + ' 상담사';
-      a.querySelector('small').innerHTML = on ? '<span class="ask-on">지금 상담 가능</span> · 1:1 채팅' : (c.status === 'busy' ? '지금 상담 중' : '지금은 쉬는 중') + (c.hours ? ' · ' + esc(c.hours) : '');
+      a.querySelector('small').innerHTML = on ? '<span class="ask-on">지금 상담 가능</span> · 1:1 채팅' : (c.status === 'busy' ? '상담 중' : '쉬는 중') + (c.hours ? ' · ' + esc(c.hours) : '');
       if (on) { a.querySelector('.ask-btn').textContent = '상담하기'; a.parentNode.insertBefore(a, a.parentNode.firstChild); a.style.borderTop = '0'; if (a.nextSibling) a.nextSibling.style.borderTop = '1px solid rgba(201,164,92,.16)'; }
     });
   }).catch(function () {});
