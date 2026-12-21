@@ -197,6 +197,7 @@
 
     var q = [];
     if (KEY) q.push('k=' + encodeURIComponent(KEY));
+    var who = new URLSearchParams(location.search).get('p'); if (who) q.push('p=' + encodeURIComponent(who));   // 홈에서 고른 상담사
     if (topic) q.push('topic=' + encodeURIComponent(topic));
     location.href = 'ai-call.html' + (q.length ? '?' + q.join('&') : '');
   };

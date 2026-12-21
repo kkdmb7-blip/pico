@@ -850,11 +850,11 @@
   .btn-kakao {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    background: #FEE500;
-    color: #191919;
-    border: none;
+    gap: 5px;
+    padding: 7px 9px;
+    background: rgba(254,229,0,0.09);
+    color: #ece4d2;
+    border: 1px solid rgba(254,229,0,0.34);
     border-radius: 10px;
     font-size: 13px;
     font-weight: 700;
@@ -863,7 +863,8 @@
     white-space: nowrap;
     transition: all 0.2s;
   }
-  .btn-kakao:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(254,229,0,0.3); }
+  .btn-kakao:hover { background: rgba(254,229,0,0.15); }
+  .btn-kakao svg path { fill: #dcc85a; }
   .user-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
   #userArea { display: flex; align-items: center; gap: 10px; }
   #userNameDisplay { font-size: 13px; color: var(--text); max-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1251,21 +1252,13 @@
 #tabHome .fun-card .fun-ic{background:none;border:1px solid var(--pc-line2);color:var(--pc-ink);}
 .home-sec-h b{font-size:17px;}
 </style>
-<!-- AI 상담사 통화 (2026-12-21) — aicall-config.js 의 open 이 true 이거나 주소에 ?k=열쇠 가 있을 때만 보인다 -->
-<script src="/aicall-config.js"></script>
-<section id="aicallHero" style="display:none;padding:18px 16px 0;max-width:640px;margin:0 auto;">
-  <a id="aicallLink" href="talk.html" class="memox-banner" style="text-decoration:none;" data-event="aicall_home">
-    <div class="memox-banner-left">
-      <div class="memox-banner-title" id="aicallTitle">AI 상담사와 통화하기</div>
-      <div class="memox-banner-desc">말로 물으면 말로 답해요 · 첫 3분 무료</div>
-    </div>
-    <div class="memox-banner-btn">전화 걸기 →</div>
-  </a>
+<!-- 상담 전면 (2026-12-21 사장님) — 내용은 ask-counselors.js, AI 통화 공개는 aicall-config.js -->
+<section style="padding:22px 16px 20px;max-width:640px;margin:0 auto;position:relative;z-index:1;">
+  <h2 data-i18n="ask_title" style="font-size:22px;font-weight:700;line-height:1.4;margin:0 4px 12px;">궁금한 걸 바로 물어보세요</h2>
+  <div data-ask="all"></div>
 </section>
-<script>(function(){var c=window.AICALL||{},k=new URLSearchParams(location.search).get('k')||'';if(!c.open&&!k)return;
-  if(c.eunchae)document.getElementById('aicallTitle').textContent='AI 윤은채와 통화하기';
-  if(k)document.getElementById('aicallLink').href='talk.html?k='+encodeURIComponent(k);
-  document.getElementById('aicallHero').style.display='';})();</script>
+<script src="/aicall-config.js"></script>
+<script src="/ask-counselors.js"></script>
 <!-- HERO (비로그인 전용) — 2026-12-08 간소화: 문구 한 줄 + 입력 한 곳 -->
 <script>(function(){try{if(localStorage.getItem('pico_user')){document.write('<style>.hero,#heroInputWrap{display:none}</style>');}}catch(e){}})();</script>
 <section class="hero">
@@ -1436,15 +1429,6 @@
   fit(); [800,2000,4000,8000].forEach(function(t){ setTimeout(fit,t); });
   document.addEventListener('click', function(){ setTimeout(fit,50); });
 })();</script>
-<div style="padding:16px 16px;">
-  <div class="memox-banner" onclick="window.location.href='https://kkdmb7-blip.github.io/memox/'" >
-    <div class="memox-banner-left">
-      <div class="memox-banner-title">AI 사주 상담</div>
-      <div data-i18n="memox_desc" class="memox-banner-desc">궁금한 것을 내 사주로 바로 물어보세요</div>
-    </div>
-    <div data-i18n="memox_btn" class="memox-banner-btn">상담 시작 →</div>
-  </div>
-</div>
 <!-- 분석 바로가기 (2026-12-08 간소화: 궁합 세 칸 → 한 칸) -->
 <section class="section-why">
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px 16px 16px;">
@@ -2099,24 +2083,7 @@
     <div data-i18n="tab_consult_title" style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:20px;font-weight:700;color:var(--gold);margin-bottom:4px;">상담</div>
     <div data-i18n="tab_consult_sub" style="font-size:12px;color:var(--muted);">AI 또는 전문 상담사와 깊은 운세 상담을 나눠보세요.</div>
   </div>
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;">
-    <a href="consult.html" style="display:flex;align-items:center;gap:14px;padding:16px;background:var(--surface2);border:1px solid rgba(194,120,78,0.3);border-radius:14px;text-decoration:none;color:var(--text);transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(194,120,78,0.6)'" onmouseout="this.style.borderColor='rgba(194,120,78,0.3)'">
-      <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,rgba(194,120,78,0.25),rgba(232,168,124,0.1));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;"><i class="pi pi-person"></i></div>
-      <div>
-        <div data-i18n="consult_pro_title" style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:15px;font-weight:700;margin-bottom:3px;">전문 상담사 연결</div>
-        <div data-i18n="consult_pro_desc" style="font-size:12px;color:var(--muted);line-height:1.5;">사주·타로 상담사와 1:1 채팅 · 쓴 시간만큼만</div>
-      </div>
-      <div data-i18n="consult_pro_badge" style="font-size:11px;font-weight:600;color:#a16d1f;background:rgba(161,109,31,0.1);border:1px solid rgba(161,109,31,0.35);border-radius:8px;padding:4px 10px;flex-shrink:0;">1:1 상담</div>
-    </a>
-    <a href="https://kkdmb7-blip.github.io/memox/" target="_blank" style="display:flex;align-items:center;gap:14px;padding:16px;background:var(--surface2);border:1px solid rgba(138,42,28,0.3);border-radius:14px;text-decoration:none;color:var(--text);transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(138,42,28,0.6)'" onmouseout="this.style.borderColor='rgba(138,42,28,0.3)'">
-      <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,rgba(138,42,28,0.3),rgba(160,127,212,0.15));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;"><i class="pi pi-sparkle"></i></div>
-      <div>
-        <div data-i18n="consult_ai_title" style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:15px;font-weight:700;margin-bottom:3px;">AI 운세 상담</div>
-        <div data-i18n="consult_ai_desc" style="font-size:12px;color:var(--muted);line-height:1.5;">사주·점성술·기문 기반의 AI 심층 분석</div>
-      </div>
-      <div data-i18n="consult_ai_badge" style="font-size:11px;font-weight:600;color:#7a4aa8;background:rgba(180,143,255,0.1);border:1px solid rgba(180,143,255,0.3);border-radius:8px;padding:4px 10px;flex-shrink:0;">무료</div>
-    </a>
-  </div>
+  <div data-ask="all"></div>
 </div>
 
 <!-- TAB: 마이페이지 -->
@@ -2129,8 +2096,8 @@
     <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:48px 24px;text-align:center;">
       <div data-i18n-html="myp_guest_title" style="font-size:15px;color:var(--muted);margin-bottom:8px;line-height:1.8;">카카오로 가볍게 시작하면<br>지난 분석과 프로필을 같이 챙겨드려요.</div>
       <div data-i18n="myp_guest_sub" style="font-size:11.5px;color:var(--muted);margin-bottom:20px;line-height:1.65;opacity:0.8;">로그인 없이 둘러봐도 괜찮고, 결정은 천천히 해도 돼요.</div>
-      <button onclick="kakaoLogin()" style="display:inline-flex;align-items:center;gap:8px;padding:13px 28px;background:#FEE500;color:#191919;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;">
-        <img src="https://developers.kakao.com/assets/img/about/logos/kakaolink/kakaolink_btn_small.png" style="width:18px;height:18px;">카카오로 시작하기
+      <button class="btn-kakao" onclick="kakaoLogin()" style="display:inline-flex;padding:12px 22px;font-size:14px;">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1C4.134 1 1 3.582 1 6.757c0 1.904 1.178 3.584 2.98 4.624L3.2 14.2a.25.25 0 00.363.28l3.49-2.29c.31.03.622.047.947.047 3.866 0 7-2.582 7-5.48C15 3.582 11.866 1 8 1z"/></svg>카카오로 시작하기
       </button>
     </div>
   </div>
@@ -6963,6 +6930,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       score_detail_link: '자세히 보기 →',
       journey_title: '오늘 이렇게 활용해보세요',
       // memox / 이름
+      ask_title: '궁금한 걸 바로 물어보세요',
       memox_desc: '궁금한 것을 내 사주로 바로 물어보세요',
       memox_btn: '상담 시작 →',
       name_label: '이름 수리 · 작명',
@@ -7088,6 +7056,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       score_detail_link: '詳しく見る →',
       journey_title: '今日はこう活用してみて',
       // memox / 이름
+      ask_title: '気になること、すぐ聞いてみましょう',
       memox_desc: '四柱推命+西洋占星+奇門+紫微 融合リアルタイムチャット',
       memox_btn: '相談を始める →',
       name_label: '姓名判断 · 命名',

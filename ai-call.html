@@ -187,6 +187,7 @@
   } catch (e) {}
   var Q = new URLSearchParams(location.search);
   var KEY = Q.get('k') || '';
+  if (!backPersona && Q.get('p')) backPersona = Q.get('p');   // 홈에서 고른 상담사
   var OPEN = window.AICALL || { open: false, eunchae: false };
   var GUEST = !KEY || Q.get('view') === 'guest';     // 열쇠 + view=guest = 손님이 볼 화면 미리 보기
   if (GUEST) document.body.classList.add('guest');
