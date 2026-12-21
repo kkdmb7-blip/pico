@@ -82,6 +82,11 @@
     <div class="row">
       <div><label>목소리</label>
         <select id="fVoice">
+          <option value="el:Z4VwD8hx0wDTIqCdMXCn">윤은채 상담사 복제 — AI 윤은채 확정</option>
+          <option value="el:dkaADDRjaTiGbMHAp6pI">피코랩 동자 — 복동이 확정</option>
+          <option value="el:gpAa1CAEwKYUZD0bunzz">피코랩 도사 — 청운 도사 확정</option>
+          <option value="el:UXNZMCDl4k4fWq7XQTh2">피코랩 할매 — 숙희 할매 확정</option>
+          <option value="el:qeazTPfllnBzlzrwS9F6">피코랩 여신 — 포르투나 확정</option>
           <option value="el:kZJ3sOVD7WvNyF75aJZW">루나 · 여, 따뜻한 서울말 — 사장님 선택 (일레븐랩스 한국어)</option>
           <option value="el:n2fbxG88jqAoaVPUy3IG">유니 · 여, 맑고 자연스러움 (일레븐랩스 한국어)</option>
           <option value="el:qWofGdsKN4woEPGCzrdX">나라 · 여, 따뜻한 내레이션 (일레븐랩스 한국어)</option>
@@ -215,7 +220,8 @@
 
   // ── 상담사 캐릭터 (12-10 사장님: 기본은 무료 견습생, 캐릭터는 유료) ──────────────
   // 서버(fortuna-silk lib/ai-call.js PERSONAS)와 같은 키. 말투는 서버가, 이름·인사·목소리는 여기서.
-  // fallback: 타입캐스트가 막혔을 때 대신 쓸 구글 목소리(캐릭터와 가장 가까운 것)
+  // 12-21 목소리 확정: 여섯 명 모두 일레븐랩스. 동자·도사·할매·여신은 우리가 새로 만든 전용 목소리(타입캐스트는 서버에서 403 이라 뺐다).
+  // fallback: 일레븐랩스가 안 될 때(글자 수 소진 등) 대신 쓸 구글 목소리(캐릭터와 가장 가까운 것)
   var PERSONA = {
     // 12-21 윤은채 상담사 목소리 복제(일레븐랩스 B, 워커가 v4 turbo 로 부름). 첫마디에 본인 아닌 AI 라고 밝힌다.
     eunchae: { name: 'AI 윤은채', voice: 'el:Z4VwD8hx0wDTIqCdMXCn', fallback: 'ko-KR-Chirp3-HD-Kore',
@@ -224,17 +230,17 @@
     apprentice: { name: '견습 도사 별이', voice: 'el:kZJ3sOVD7WvNyF75aJZW', fallback: 'ko-KR-Chirp3-HD-Aoede',
       note: '무료 · 지리산 도사의 견습생. 풀이 근거는 다른 상담사와 똑같다.',
       hello: function (who) { return '안녕하세요, 피코랩 견습 도사 별이예요. 저는 사람이 아니라 AI 상담사예요. ' + who + ' 사주를 바로 펼쳐 볼게요.'; } },
-    dongja: { name: '애기동자 복동이', voice: 'tc:tc_69c1f8e4f8842d80fbe7fa4f', fallback: 'ko-KR-Chirp3-HD-Kore',
+    dongja: { name: '애기동자 복동이', voice: 'el:dkaADDRjaTiGbMHAp6pI', fallback: 'ko-KR-Chirp3-HD-Kore',
       note: '유료 캐릭터 · 일곱 살 꼬마 동자, 반말 섞인 귀여운 말투.',
       hello: function (who) { return '안녕! 나는 피코랩 애기동자 복동이야. 나는 사람 아니고 AI 동자야. ' + who + ' 사주 지금 바로 봐 줄게!'; } },
-    dosa: { name: '지리산 청운 도사', voice: 'el:pqHfZKP75CvOlQylNhV4', fallback: 'ko-KR-Chirp3-HD-Charon',
+    dosa: { name: '지리산 청운 도사', voice: 'el:gpAa1CAEwKYUZD0bunzz', fallback: 'ko-KR-Chirp3-HD-Charon',
       note: '유료 캐릭터 · 지리산 노도사, "허허, 자네…" 옛말투.',
       hello: function (who) { return '허허, 어서 오게. 나는 지리산 청운 도사일세. 사람이 아니라 AI 도사라네. ' + who + ' 사주를 펼쳐 보겠네.'; } },
-    halmae: { name: '숙희 할매', voice: 'tc:tc_61c2f70c343884babeed840b', fallback: 'ko-KR-Chirp3-HD-Leda',
+    halmae: { name: '숙희 할매', voice: 'el:UXNZMCDl4k4fWq7XQTh2', fallback: 'ko-KR-Chirp3-HD-Leda',
       note: '유료 캐릭터 · 시장통 정 많은 할머니, 구수한 반말.',
       hello: function (who) { return '아이고 어서 와, 우리 강아지. 나는 숙희 할매여. 사람 말고 AI 할매여. ' + who + ' 사주 한번 보자잉.'; } },
     // 타로: 손님에게는 사주를 말하지 않는다(인사에도 '사주' 금지). 생년월일은 '탄생 카드'를 보려고 받는 것으로.
-    fortuna: { name: '포르투나 여신', voice: 'el:pFZP5JQG7iQjIQuC4Bku', fallback: 'ko-KR-Chirp3-HD-Zephyr', tarot: true,
+    fortuna: { name: '포르투나 여신', voice: 'el:qeazTPfllnBzlzrwS9F6', fallback: 'ko-KR-Chirp3-HD-Zephyr', tarot: true,
       note: '유료 캐릭터 · 운명의 여신 타로. 카드는 손님이 직접 뽑고, 사주라는 말은 하지 않는다.',
       hello: function (who) { return '어서 와요, 나는 운명의 여신 포르투나예요. 사람이 아니라 AI 타로 상담사랍니다. ' + who + '의 탄생 카드를 펼쳐 볼게요.'; } }
   };
@@ -313,7 +319,7 @@
     var voice = $('fVoice').value, rate = parseFloat($('fRate').value);
     if (voice.indexOf('tc:') === 0 || voice.indexOf('el:') === 0) {
       return tcSlot(function () { return ttsOne(text, voice, rate, prev); }).catch(function (e) {
-        if (!warnedFallback) { warnedFallback = true; status('타입캐스트 목소리가 막혀서 구글 목소리로 대신 말해요 (' + String(e.message).slice(0, 60) + ')'); }
+        if (!warnedFallback) { warnedFallback = true; status('정한 목소리가 안 나와서 다른 목소리로 대신 말해요 (' + String(e.message).slice(0, 60) + ')'); }
         return ttsOne(text, persona().fallback || FALLBACK_VOICE, rate);
       });
     }
