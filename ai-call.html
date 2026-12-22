@@ -816,9 +816,16 @@
         // 돈을 내고 시간이 붙으면(시작부터든, 도중에 연장이든) 그때 만들어 바꿔 끼운다.
         call.startPrep = function () {
           if (call.prepStarted || !call.alive) return;
+          // 시험 모드(12-22): 사장님 계정·시험 열쇠 통화는 깊은 원고(Sonnet, 한 번에 수백 원)를 만들지 않는다.
+          // 깊은 풀이까지 시험할 때만 주소 끝에 &deep=1
+          if ((KEY || (BILL && BILL.unlimited)) && Q.get('deep') !== '1') {
+            call.prepStarted = true;
+            step(2, '시험 모드 — 깊은 풀이는 건너뛰어요 (비용 절약)', true);
+            return;
+          }
           call.prepStarted = true;
           step(2, '깊은 풀이 준비 중 (대화는 먼저 시작해요)', false);
-          post({ action: 'prep', key: KEY, persona: PID, topic: TOPIC, session: BILL && BILL.session, sd: sd, name: name, gender: gender, birth: date + (time ? ' ' + time : ' (태어난 시 모름 — 시주는 참고만)') })
+          post({ action: 'prep', key: KEY, deep: Q.get('deep') === '1', persona: PID, topic: TOPIC, session: BILL && BILL.session, sd: sd, name: name, gender: gender, birth: date + (time ? ' ' + time : ' (태어난 시 모름 — 시주는 참고만)') })
             .then(function (d) {
               clearInterval(deepT);
               if (!call || !call.alive) return;
@@ -828,7 +835,7 @@
             })
             .catch(function (e) { clearInterval(deepT); step(2, '깊은 풀이 실패 — 기본 풀이로 계속 (' + e.message + ')', true); });
         };
-        if (BILL && (BILL.total > BILL.free || BILL.unlimited)) call.startPrep();   // 사장님 계정은 깊은 풀이까지
+        if (BILL && (BILL.total > BILL.free || BILL.unlimited)) call.startPrep();   // 사장님 계정은 시험 모드(위에서 건너뜀)
         else step(2, '무료 3분은 기본 풀이로 봐 드려요', true);
         return post({ action: 'quick', key: KEY, persona: PID, topic: TOPIC, session: BILL && BILL.session, sd: sd, name: name, gender: gender });
       })
