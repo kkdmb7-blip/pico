@@ -85,12 +85,13 @@ nav {
 }
 
 .btn-kakao {
-  display:flex; align-items:center; gap:8px; padding:8px 16px;
-  background:#fee500; color:#3c1e1e; border:none; border-radius:10px;
+  display:flex; align-items:center; gap:6px; padding:7px 12px;
+  background:rgba(254, 229, 0, 0.09); color:#f1e3a6; border:1px solid rgba(254, 229, 0, 0.34); border-radius:10px;
   font-size:13px; font-weight:700; font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;
   cursor:pointer; white-space:nowrap; transition:all 0.2s;
 }
-.btn-kakao:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(254,229,0,0.35); }
+.btn-kakao:hover { background:rgba(254, 229, 0, 0.16); }
+@media (max-width:340px) { .btn-kakao { padding:6px 10px; font-size:12px; } .btn-kakao svg { display:none; } }
 
 .user-avatar { width:30px; height:30px; border-radius:50%; object-fit:cover; border:1.5px solid var(--border); }
 #userNameDisplay { font-size:13px; font-weight:500; color:var(--text); max-width:80px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -355,7 +356,7 @@ select option { background:var(--surface2); color:var(--text); }
   <div class="hero">
     <div class="hero-eyebrow">사주 정밀 분석</div>
     <h1 class="hero-title">나만의 사주 리포트</h1>
-    <p class="hero-sub">타고난 기질부터 2026년 운세까지<br>AI 심층 분석으로 나를 이해합니다</p>
+    <p class="hero-sub">타고난 기질부터 올해 운세까지<br>AI 심층 분석으로 나를 이해합니다</p>
   </div>
 
   <!-- Step 1 -->
@@ -640,6 +641,19 @@ function setProgress(pct) {
   } catch(e) {}
   updateNav();
 
+  // 12-22: 주소에 생일이 없으면 저장된 내 생일(pico_profile)로 채운다 — 홈·리포트 탭에서 바로 온 손님이 '사주 정보가 없습니다'에 막히던 것
+  try {
+    var _q0 = new URLSearchParams(location.search);
+    var _pp = JSON.parse(localStorage.getItem('pico_profile') || 'null');
+    if (!_q0.get('year') && _pp && _pp.year && _pp.month && _pp.day) {
+      _q0.set('year', _pp.year); _q0.set('month', _pp.month); _q0.set('day', _pp.day);
+      if (_pp.hour !== '' && _pp.hour != null && !isNaN(+_pp.hour)) _q0.set('hour', +_pp.hour);
+      if (_pp.gender) _q0.set('gender', /^(M|male|남)/i.test(_pp.gender) ? 'male' : 'female');
+      if (_pp.name && _pp.name !== '게스트') _q0.set('name', _pp.name);
+      history.replaceState(null, '', location.pathname + '?' + _q0.toString());
+    }
+  } catch (e) {}
+
   // URL 파라미터
   var p = new URLSearchParams(location.search);
   var year = p.get('year'), month = p.get('month'), day = p.get('day');
@@ -647,10 +661,10 @@ function setProgress(pct) {
 
   var card = document.getElementById('infoCard');
   if (!year || !month || !day) {
-    card.innerHTML = '<div class="info-missing">사주 정보가 없습니다. <a href="saju.html">사주 분석 페이지</a>에서 시작해주세요.</div>';
+    card.innerHTML = '<div class="info-missing">먼저 생일을 알려 주세요. <a href="/saju.html">사주 보러 가기 ›</a></div>';
   } else {
     var gl = gender === 'male' ? '남성' : gender === 'female' ? '여성' : '-';
-    var hl = (hour !== null && hour !== '') ? hour + '시' : '시간 미입력';
+    var hl = (hour !== null && hour !== '') ? hour + '시' : '모름';
     card.innerHTML =
       '<div class="info-row"><span class="info-key">이름</span><span class="info-val hl">' + (name || '미입력') + '</span></div>' +
       '<div class="info-row"><span class="info-key">생년월일</span><span class="info-val">' + year + '년 ' + month + '월 ' + day + '일</span></div>' +
@@ -744,7 +758,7 @@ async function handleGenerate() {
   var partnerIlju = document.getElementById('partnerIlju').value;
   var relationType = document.getElementById('relationType').value;
 
-  var hour = p.get('hour') || '0';
+  var hour = p.get('hour') || '';   // 12-22: 모르면 비워 보낸다(워커가 시주 빼고 계산). 예전엔 '0'시로 계산됐음
   var minute = p.get('minute') || '0';
   var gender = p.get('gender') || 'male';
   var midnightType = p.get('midnightType') || '';

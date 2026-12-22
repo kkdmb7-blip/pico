@@ -75,7 +75,7 @@ export default async function handler(req, res) {
 ① 당신의 일주 (유명인 사례 포함)
 ② 타고난 기질과 강점
 ③ 지금 이 시기 (대운 흐름으로 위로)
-④ 2026년 올해의 흐름
+④ ${new Date(Date.now() + 9 * 3600e3).getUTCFullYear()}년 올해의 흐름
 ⑤ 당신의 용신 실생활 활용법
 ⑥ 이달의 운세
 ⑦ 맞춤 행동 전략 (테마별 조언)${관계공략 ? '\n⑧ 상대방 일주 관계 공략법' : ''}
