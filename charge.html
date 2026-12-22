@@ -1066,7 +1066,7 @@ async function handleRedirectResult() {
     var totalOrb = pack.orb + (pack.firstOnly && isFirstCharge ? (pack.bonus || 0) : 0);
     await chargeOrb(pack, totalOrb, paymentId, paymentId);
     hideLoading();
-    toast('<i class="pi pi-check"></i> ' + totalOrb.toLocaleString() + ' Orb 충전 완료!', 3000);
+    toast(totalOrb.toLocaleString() + ' Orb 충전 완료!', 3000);
   } catch(e) {
     hideLoading();
     toast('결제는 잘 마무리됐어요. Orb 저장만 잠시 막혀, picolab.kr 고객센터에서 바로 도와드릴게요.', 4000);
