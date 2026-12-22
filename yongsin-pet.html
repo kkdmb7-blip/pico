@@ -564,10 +564,11 @@ nav {
 .action-btn .btn-icon { font-size: 22px; }
 .action-btn .btn-desc { font-size: 10px; font-weight: 500; opacity: 0.75; letter-spacing: 0.02em; }
 .action-btn:active { transform: scale(0.95); }
-.btn-feed  { background: rgba(138,42,28,0.07); color:#8a2a1c; border-color:rgba(138,42,28,0.42); box-shadow:none; }
-.btn-play  { background: linear-gradient(135deg,#1a6630,#145228); color:#fcf7ea; border-color:#145228; box-shadow:0 2px 8px rgba(26,102,48,0.22); }
-.btn-sleep { background: linear-gradient(135deg,#1565c0,#0d47a1); color:#fcf7ea; border-color:#0d47a1; box-shadow:0 2px 8px rgba(21,101,192,0.22); }
-.btn-orb   { background: linear-gradient(135deg,#8a6a15,#6a4f0c); color:#fcf7ea; border-color:#5a4008; box-shadow:0 2px 8px rgba(138,106,21,0.22); }
+/* 12-22: 원색 그라데이션 단추 → 다른 화면처럼 반투명 + 테두리 (색은 은은하게만 구분) */
+.btn-feed  { background: rgba(201,164,92,0.08); color:#e9d9b0; border-color:rgba(201,164,92,0.45); box-shadow:none; }
+.btn-play  { background: rgba(120,170,120,0.08); color:#cfe3c9; border-color:rgba(120,170,120,0.45); box-shadow:none; }
+.btn-sleep { background: rgba(120,150,200,0.08); color:#cdd8ee; border-color:rgba(120,150,200,0.45); box-shadow:none; }
+.btn-orb   { background: rgba(201,164,92,0.12); color:#e9d9b0; border-color:rgba(201,164,92,0.55); box-shadow:none; }
 
 /* INFO CARD */
 .info-card {
@@ -659,16 +660,16 @@ nav {
 <div class="wrap">
   <div class="page-header">
     <div class="page-title">용신 키우기</div>
-    <div class="page-sub">내 사주의 용신을 키워 행운을 불러오세요</div>
+    <div class="page-sub">나에게 필요한 기운을 작은 친구로 키워요</div>
   </div>
 
   <!-- 원소 선택 탭 -->
   <div class="element-tabs" id="elemTabs">
-    <button class="elem-btn wood"  onclick="selectElement('wood')" >목(木)</button>
-    <button class="elem-btn fire"  onclick="selectElement('fire')" >화(火)</button>
-    <button class="elem-btn earth" onclick="selectElement('earth')">토(土)</button>
-    <button class="elem-btn metal" onclick="selectElement('metal')">금(金)</button>
-    <button class="elem-btn water" onclick="selectElement('water')">수(水)</button>
+    <button class="elem-btn wood"  onclick="selectElement('wood')" >나무</button>
+    <button class="elem-btn fire"  onclick="selectElement('fire')" >불</button>
+    <button class="elem-btn earth" onclick="selectElement('earth')">흙</button>
+    <button class="elem-btn metal" onclick="selectElement('metal')">쇠</button>
+    <button class="elem-btn water" onclick="selectElement('water')">물</button>
   </div>
 
   <!-- 펫 카드 -->
@@ -1317,7 +1318,7 @@ function renderSlotTabs() {
 
 function render() {
   if (!state.element) {
-    var emptyMsg = activeSlot === 'slot1' ? '용신 원소를 선택해서 소환하세요!' : '희신 원소를 선택해서 소환하세요!';
+    var emptyMsg = activeSlot === 'slot1' ? '위에서 하나 골라 불러 보세요. 나에게 필요한 기운은 사주 분석에서 알 수 있어요' : '두 번째로 도움 되는 기운을 골라 불러 보세요';
     document.getElementById('petMessage').textContent = emptyMsg;
     ['wood','fire','earth','metal','water'].forEach(function(e) {
       document.getElementById('pet-' + e).style.display = 'none';
