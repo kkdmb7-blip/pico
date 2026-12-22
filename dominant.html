@@ -145,7 +145,7 @@ select.input option{background:#fff;color:var(--text);}
   background:
     radial-gradient(ellipse 90% 60% at 50% 20%, rgba(var(--planet-rgb),0.22) 0%, transparent 60%),
     radial-gradient(ellipse 70% 50% at 50% 100%, rgba(var(--planet-rgb),0.1) 0%, transparent 70%),
-    linear-gradient(180deg, #fffaf0 0%, var(--surface) 100%);
+    linear-gradient(180deg, #1d2232 0%, var(--surface) 100%);   /* 12-22: 밤 화면 — 예전 흰 그라데이션에 행성색 글씨가 묻혔음 */
   border:1px solid rgba(var(--planet-rgb),0.35);
   box-shadow:
     0 10px 36px rgba(var(--planet-rgb),0.15),
@@ -212,7 +212,7 @@ select.input option{background:#fff;color:var(--text);}
 .result-pill{
   position:relative;z-index:1;
   display:inline-block;font-size:12px;letter-spacing:0.02em;
-  color:var(--planet);
+  color:color-mix(in srgb, var(--planet) 45%, #fff);
   background:linear-gradient(135deg, rgba(var(--planet-rgb),0.22), rgba(var(--planet-rgb),0.1));
   border:1px solid rgba(var(--planet-rgb),0.45);
   border-radius:18px;padding:6px 16px;margin-bottom:16px;font-weight:700;text-transform:uppercase;
@@ -222,7 +222,7 @@ select.input option{background:#fff;color:var(--text);}
 .result-planet{
   position:relative;z-index:1;
   font-family:'PicoSerif','Noto Serif KR',serif;font-size:42px;font-weight:700;
-  background:linear-gradient(135deg, var(--planet) 0%, rgba(var(--planet-rgb),0.72) 100%);
+  background:linear-gradient(135deg, color-mix(in srgb, var(--planet) 40%, #fff) 0%, color-mix(in srgb, var(--planet) 60%, #fff) 100%);
   -webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;color:transparent;
   letter-spacing:0.04em;margin-bottom:4px;line-height:1.15;
@@ -238,7 +238,7 @@ select.input option{background:#fff;color:var(--text);}
 .result-keyword{
   position:relative;z-index:1;
   display:inline-block;margin-bottom:6px;
-  font-size:13px;color:var(--planet);font-weight:600;
+  font-size:13px;color:color-mix(in srgb, var(--planet) 45%, #fff);font-weight:600;
   letter-spacing:0.05em;
   transition:color 0.5s;
 }
@@ -268,7 +268,7 @@ select.input option{background:#fff;color:var(--text);}
 }
 .traits-header-title{
   font-family:'PicoSerif','Noto Serif KR',serif;font-size:17px;font-weight:700;
-  color:var(--planet);margin-bottom:4px;transition:color 0.5s;
+  color:color-mix(in srgb, var(--planet) 45%, #fff);margin-bottom:4px;transition:color 0.5s;
 }
 .traits-header-title::before,.traits-header-title::after{
   content:'✦';display:inline-block;margin:0 10px;opacity:0.55;font-size:12px;
@@ -291,7 +291,7 @@ select.input option{background:#fff;color:var(--text);}
 .trait-item:last-child{margin-bottom:0;}
 .trait-item:hover{transform:translateX(2px);border-color:rgba(var(--planet-rgb),0.35);}
 .trait-title{
-  font-size:13.5px;font-weight:700;color:var(--planet);
+  font-size:13.5px;font-weight:700;color:color-mix(in srgb, var(--planet) 45%, #fff);
   margin-bottom:4px;transition:color 0.5s;letter-spacing:-0.01em;
 }
 .trait-desc{font-size:13px;color:var(--text2);line-height:1.75;}
@@ -441,7 +441,7 @@ select.input option{background:#fff;color:var(--text);}
           <span class="result-icon" id="resultIcon"></span>
         </div>
       </div>
-      <div class="result-pill" id="resultPill">DOMINANT PLANET</div>
+      <div class="result-pill" id="resultPill">나의 핵심 행성</div>
       <div class="result-planet" id="resultPlanet"></div>
       <div class="result-planet-en" id="resultPlanetEn"></div>
       <div class="result-keyword" id="resultKeyword"></div>
@@ -524,6 +524,15 @@ var currentDominant = null;
   mEl.addEventListener('change', updateDays);
   updateDays();
   populateDomProfileSelect();
+  // 12-22: 저장된 내 생일이 있으면 처음부터 채워 둔다(예전엔 '내 정보'를 눌러야 했고, 지역도 비어 있어 한 번 더 막혔음)
+  try {
+    var _mp = JSON.parse(localStorage.getItem('pico_profile') || 'null');
+    if (_mp && _mp.year) {
+      _fillDomFields(_normalizeDomProfile(_mp));
+      var _pl = document.getElementById('calcPlace'), _c = String(_mp.city || '서울').replace(/(특별시|광역시|특별자치시|특별자치도|시)$/, '');
+      if (_pl && !_pl.value) { _pl.value = _c; if (!_pl.value) _pl.value = '서울'; }
+    }
+  } catch (e) {}
 })();
 
 function _normalizeDomProfile(p) {
@@ -925,7 +934,7 @@ async function calcDominant() {
     document.documentElement.style.setProperty('--planet-rgb', info.rgb);
 
     document.getElementById('resultIcon').textContent = info.emoji;
-    document.getElementById('resultPill').textContent = 'DOMINANT PLANET';
+    document.getElementById('resultPill').textContent = '나의 핵심 행성';
     document.getElementById('resultPlanet').textContent = info.name;
     document.getElementById('resultPlanetEn').textContent = info.en;
     document.getElementById('resultKeyword').textContent = info.keyword;

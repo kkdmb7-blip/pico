@@ -133,7 +133,7 @@ select.input option{background:#fff;color:var(--text);}
   background:
     radial-gradient(ellipse 90% 60% at 50% 18%, rgba(var(--type-rgb),0.22) 0%, transparent 60%),
     radial-gradient(ellipse 70% 50% at 50% 100%, rgba(var(--type-rgb),0.11) 0%, transparent 70%),
-    linear-gradient(180deg, #fffaf0 0%, var(--surface) 100%);
+    linear-gradient(180deg, #1d2232 0%, var(--surface) 100%);
   border:1px solid rgba(var(--type-rgb),0.35);
   box-shadow:0 10px 36px rgba(var(--type-rgb),0.15), 0 2px 8px rgba(60,40,20,0.08);
   transition:border-color 0.5s, box-shadow 0.5s;
@@ -167,7 +167,7 @@ select.input option{background:#fff;color:var(--text);}
 .result-pill{
   position:relative;z-index:1;
   display:inline-block;font-size:12px;letter-spacing:0.02em;
-  color:var(--type);
+  color:color-mix(in srgb, var(--type) 45%, #fff);
   background:linear-gradient(135deg, rgba(var(--type-rgb),0.22), rgba(var(--type-rgb),0.1));
   border:1px solid rgba(var(--type-rgb),0.45);
   border-radius:18px;padding:6px 16px;margin-bottom:14px;font-weight:700;text-transform:uppercase;
@@ -181,7 +181,7 @@ select.input option{background:#fff;color:var(--text);}
 .result-title{
   position:relative;z-index:1;
   font-family:'PicoSerif','Noto Serif KR',serif;font-size:36px;font-weight:700;
-  color:var(--type);
+  color:color-mix(in srgb, var(--type) 45%, #fff);
   letter-spacing:-0.01em;margin-bottom:6px;line-height:1.25;
   text-shadow:0 2px 12px rgba(var(--type-rgb),0.2);
 }
@@ -196,10 +196,10 @@ select.input option{background:#fff;color:var(--text);}
   padding:7px 16px;border-radius:100px;
   background:rgba(var(--type-rgb),0.1);
   border:1px solid rgba(var(--type-rgb),0.35);
-  font-size:11.5px;font-weight:700;color:var(--type);letter-spacing:0.05em;
+  font-size:11.5px;font-weight:700;color:color-mix(in srgb, var(--type) 45%, #fff);letter-spacing:0.05em;
 }
 .rarity-badge::before{
-  content:'✦';font-size:11px;color:var(--type);animation:twinkle 2.4s ease-in-out infinite;
+  content:'✦';font-size:11px;color:color-mix(in srgb, var(--type) 45%, #fff);animation:twinkle 2.4s ease-in-out infinite;
 }
 .result-divider{
   position:relative;z-index:1;
@@ -219,7 +219,7 @@ select.input option{background:#fff;color:var(--text);}
   background:rgba(var(--type-rgb),0.08);
   border:1px solid rgba(var(--type-rgb),0.32);
   border-radius:100px;
-  font-size:11px;color:var(--type);font-weight:700;letter-spacing:0.05em;
+  font-size:11px;color:color-mix(in srgb, var(--type) 45%, #fff);font-weight:700;letter-spacing:0.05em;
 }
 .hero-mbti-tag::before{
   content:'';width:5px;height:5px;border-radius:50%;
@@ -241,7 +241,7 @@ select.input option{background:#fff;color:var(--text);}
   pointer-events:none;
 }
 .mbti-eyebrow{
-  font-size:12px;letter-spacing:0.02em;color:var(--type);
+  font-size:12px;letter-spacing:0.02em;color:color-mix(in srgb, var(--type) 45%, #fff);
   font-weight:700;
   margin-bottom:14px;position:relative;z-index:1;opacity:0.85;
 }
@@ -252,7 +252,7 @@ select.input option{background:#fff;color:var(--text);}
 .mbti-code{
   font-family:'PicoSerif','Cinzel','Noto Serif KR',serif;
   font-size:42px;font-weight:700;letter-spacing:5px;
-  color:var(--type);line-height:1;
+  color:color-mix(in srgb, var(--type) 45%, #fff);line-height:1;
   text-shadow:0 2px 14px rgba(var(--type-rgb),0.25);
 }
 .mbti-name{
@@ -270,7 +270,7 @@ select.input option{background:#fff;color:var(--text);}
   position:relative;z-index:1;font-style:italic;letter-spacing:0.01em;
   padding-top:12px;border-top:1px dashed rgba(var(--type-rgb),0.22);
 }
-.mbti-note span{font-weight:700;color:var(--type);font-style:normal;}
+.mbti-note span{font-weight:700;color:color-mix(in srgb, var(--type) 45%, #fff);font-style:normal;}
 
 /* 4축 점수 막대 */
 .mbti-bars{
@@ -283,7 +283,7 @@ select.input option{background:#fff;color:var(--text);}
   width:54px;text-align:right;color:var(--text2);font-weight:700;
   display:flex;align-items:center;justify-content:flex-end;gap:4px;
 }
-.mbti-bar-label-l strong{color:var(--type);font-size:13px;}
+.mbti-bar-label-l strong{color:color-mix(in srgb, var(--type) 45%, #fff);font-size:13px;}
 .mbti-bar-label-r{
   width:54px;text-align:left;color:var(--muted);
   display:flex;align-items:center;gap:4px;
@@ -308,7 +308,7 @@ select.input option{background:#fff;color:var(--text);}
   padding:0;border-top:1px dashed rgba(var(--type-rgb),0.22);padding-top:14px;
 }
 .mbti-evidence summary{
-  cursor:pointer;font-size:12px;color:var(--type);font-weight:700;letter-spacing:0.05em;
+  cursor:pointer;font-size:12px;color:color-mix(in srgb, var(--type) 45%, #fff);font-weight:700;letter-spacing:0.05em;
   list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;
   padding:8px 12px;border-radius:8px;
   background:rgba(var(--type-rgb),0.06);
@@ -326,7 +326,7 @@ select.input option{background:#fff;color:var(--text);}
 }
 .mbti-evi-axis-head{
   display:flex;align-items:center;gap:8px;margin-bottom:8px;
-  font-size:12px;font-weight:800;color:var(--type);letter-spacing:0.05em;
+  font-size:12px;font-weight:800;color:color-mix(in srgb, var(--type) 45%, #fff);letter-spacing:0.05em;
 }
 .mbti-evi-axis-head strong{font-size:16px;font-family:'PicoSerif','Noto Serif KR',serif;letter-spacing:0.1em;}
 .mbti-evi-axis ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px;}
@@ -335,14 +335,14 @@ select.input option{background:#fff;color:var(--text);}
   padding-left:14px;position:relative;
 }
 .mbti-evi-axis li::before{
-  content:'·';position:absolute;left:5px;color:var(--type);font-weight:800;
+  content:'·';position:absolute;left:5px;color:color-mix(in srgb, var(--type) 45%, #fff);font-weight:800;
 }
 .mbti-evi-footer{
   margin-top:12px;font-size:12px;color:var(--muted);line-height:1.7;
   padding:10px 12px;background:rgba(var(--type-rgb),0.04);border-radius:8px;
   border:1px dashed rgba(var(--type-rgb),0.22);letter-spacing:-0.005em;
 }
-.mbti-evi-footer strong{color:var(--type);font-weight:700;}
+.mbti-evi-footer strong{color:color-mix(in srgb, var(--type) 45%, #fff);font-weight:700;}
 
 /* ═══════ 4축 카드 ═══════ */
 .axes-card{
@@ -355,7 +355,7 @@ select.input option{background:#fff;color:var(--text);}
   color:var(--ink);margin-bottom:16px;letter-spacing:0.03em;
 }
 .axes-title::before,.axes-title::after{
-  content:'✦';display:inline-block;margin:0 10px;opacity:0.5;font-size:11px;color:var(--type);
+  content:'✦';display:inline-block;margin:0 10px;opacity:0.5;font-size:11px;color:color-mix(in srgb, var(--type) 45%, #fff);
 }
 .axes-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .axis-item{
@@ -365,7 +365,7 @@ select.input option{background:#fff;color:var(--text);}
   text-align:center;
 }
 .axis-label{font-size:12px;color:var(--muted);letter-spacing:0.18em;margin-bottom:4px;font-weight:600;}
-.axis-value{font-family:'PicoSerif','Noto Serif KR',serif;font-size:17px;color:var(--type);font-weight:700;margin-bottom:2px;}
+.axis-value{font-family:'PicoSerif','Noto Serif KR',serif;font-size:17px;color:color-mix(in srgb, var(--type) 45%, #fff);font-weight:700;margin-bottom:2px;}
 .axis-ko{font-size:11px;color:var(--text2);}
 
 /* ═══════ 강점/약점 카드 ═══════ */
@@ -413,7 +413,7 @@ select.input option{background:#fff;color:var(--text);}
 }
 .match-hanja{
   font-family:'PicoSerif','Noto Serif KR',serif;font-size:22px;font-weight:700;
-  color:var(--type);letter-spacing:4px;margin-bottom:3px;line-height:1;
+  color:color-mix(in srgb, var(--type) 45%, #fff);letter-spacing:4px;margin-bottom:3px;line-height:1;
 }
 .match-name{font-size:11.5px;color:var(--text2);font-weight:600;}
 .match-target.bad{
@@ -506,13 +506,13 @@ select.input option{background:#fff;color:var(--text);}
 .evidence-title::before,.evidence-title::after{content:'◇';margin:0 8px;opacity:0.45;font-size:11px;}
 .ev-bars{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
 .ev-row{display:flex;align-items:center;gap:10px;}
-.ev-el{width:34px;font-family:'PicoSerif','Noto Serif KR',serif;font-size:15px;font-weight:700;color:var(--type);}
+.ev-el{width:34px;font-family:'PicoSerif','Noto Serif KR',serif;font-size:15px;font-weight:700;color:color-mix(in srgb, var(--type) 45%, #fff);}
 .ev-bar{flex:1;height:9px;background:rgba(var(--type-rgb),0.08);border-radius:5px;overflow:hidden;}
 .ev-fill{height:100%;background:linear-gradient(90deg,var(--type),rgba(var(--type-rgb),0.55));border-radius:5px;transition:width 0.9s ease;}
 .ev-pct{width:42px;font-size:11.5px;color:var(--text2);text-align:right;font-weight:600;font-variant-numeric:tabular-nums;}
 .ev-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:12px;border-top:1px dashed var(--border-soft);}
 .ev-meta-item{font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;}
-.ev-meta-item strong{color:var(--type);font-family:'PicoSerif','Noto Serif KR',serif;font-size:13.5px;font-weight:700;}
+.ev-meta-item strong{color:color-mix(in srgb, var(--type) 45%, #fff);font-family:'PicoSerif','Noto Serif KR',serif;font-size:13.5px;font-weight:700;}
 
 /* ═══════ 바이럴 액션 카드 ═══════ */
 .viral-actions{
@@ -521,8 +521,8 @@ select.input option{background:#fff;color:var(--text);}
   border-radius:16px;padding:18px 16px 14px;margin-bottom:14px;
 }
 .va-title{font-size:12.5px;color:var(--muted);letter-spacing:0.1em;margin-bottom:12px;font-weight:700;text-align:center;}
-.va-title::before{content:'✦';margin-right:8px;color:var(--type);}
-.va-title::after{content:'✦';margin-left:8px;color:var(--type);}
+.va-title::before{content:'✦';margin-right:8px;color:color-mix(in srgb, var(--type) 45%, #fff);}
+.va-title::after{content:'✦';margin-left:8px;color:color-mix(in srgb, var(--type) 45%, #fff);}
 .va-grid{display:flex;flex-direction:column;gap:8px;}
 .va-btn{
   display:flex;align-items:center;gap:12px;padding:12px 13px;
@@ -533,12 +533,12 @@ select.input option{background:#fff;color:var(--text);}
 .va-btn-icon{
   width:36px;height:36px;border-radius:10px;flex-shrink:0;
   background:rgba(var(--type-rgb),0.12);display:flex;align-items:center;justify-content:center;
-  font-family:'PicoSerif','Noto Serif KR',serif;font-size:18px;font-weight:700;color:var(--type);
+  font-family:'PicoSerif','Noto Serif KR',serif;font-size:18px;font-weight:700;color:color-mix(in srgb, var(--type) 45%, #fff);
 }
 .va-btn-body{flex:1;min-width:0;}
 .va-btn-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;letter-spacing:-0.005em;}
 .va-btn-sub{font-size:11px;color:var(--muted);line-height:1.45;}
-.va-btn-arrow{color:var(--type);font-size:14px;flex-shrink:0;font-weight:700;}
+.va-btn-arrow{color:color-mix(in srgb, var(--type) 45%, #fff);font-size:14px;flex-shrink:0;font-weight:700;}
 
 /* ═══════ 16유형 도감 ═══════ */
 .dex-section{
@@ -558,11 +558,11 @@ select.input option{background:#fff;color:var(--text);}
 }
 .dex-item:hover{border-color:var(--gold);transform:translateY(-1px);box-shadow:var(--shadow-soft);}
 .dex-item.active{
-  border-color:var(--type);background:linear-gradient(135deg,rgba(var(--type-rgb),0.14),rgba(var(--type-rgb),0.04));
+  border-color:color-mix(in srgb, var(--type) 45%, #fff);background:linear-gradient(135deg,rgba(var(--type-rgb),0.14),rgba(var(--type-rgb),0.04));
   box-shadow:0 4px 14px rgba(var(--type-rgb),0.22);
 }
 .dex-hanja{font-family:'PicoSerif','Noto Serif KR',serif;font-size:24px;font-weight:700;color:var(--ink);line-height:1;margin-bottom:5px;}
-.dex-item.active .dex-hanja{color:var(--type);}
+.dex-item.active .dex-hanja{color:color-mix(in srgb, var(--type) 45%, #fff);}
 .dex-code{font-size:11px;color:var(--muted);letter-spacing:0.1em;margin-bottom:3px;font-weight:600;}
 .dex-name{word-break:keep-all;font-size:12px;color:var(--text2);line-height:1.3;font-weight:600;}
 .dex-rarity{position:static;display:block;text-align:right;margin:-6px -4px 2px 0;font-size:11px;color:var(--muted);background:rgba(0,0,0,0.04);border-radius:8px;padding:1px 5px;font-weight:700;font-variant-numeric:tabular-nums;}
@@ -675,7 +675,7 @@ select.input option{background:#fff;color:var(--text);}
       <div class="hanja-box">
         <div class="hanja-char" id="resultHanja"></div>
       </div>
-      <div class="result-pill">SAJU 16 TYPES</div>
+      <div class="result-pill">사주 16유형</div>
       <div class="result-code" id="resultCode"></div>
       <div class="result-title" id="resultTitle"></div>
       <div class="result-subtitle" id="resultSubtitle"></div>
@@ -692,7 +692,7 @@ select.input option{background:#fff;color:var(--text);}
         <div class="mbti-code" id="closeMbtiCode"></div>
         <div class="mbti-name" id="closeMbtiName"></div>
       </div>
-      <div id="closeMbtiPct" style="display:none;font-size:12px;font-weight:700;color:var(--type);letter-spacing:0.08em;margin:-6px 0 10px;opacity:0.82;position:relative;z-index:1;"></div>
+      <div id="closeMbtiPct" style="display:none;font-size:12px;font-weight:700;color:color-mix(in srgb, var(--type) 45%, #fff);letter-spacing:0.08em;margin:-6px 0 10px;opacity:0.82;position:relative;z-index:1;"></div>
       <div class="mbti-desc" id="closeMbtiDesc"></div>
 
       <!-- 4축 점수 막대 -->
