@@ -1183,10 +1183,7 @@
 .home-sec-h{display:flex;align-items:baseline;justify-content:space-between;max-width:640px;margin:0 auto;padding:8px 20px 10px;}
 .home-sec-h b{font-family:'PicoSerif','Noto Serif KR',serif;font-size:16px;font-weight:700;color:var(--text);}
 .home-sec-h span{font-size:11px;color:var(--muted);}
-.today-swipe{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 16px 16px;max-width:640px;margin:0 auto;box-sizing:border-box;}
-.today-swipe::-webkit-scrollbar{display:none;}
-.today-swipe>*{flex:0 0 calc(100% - 34px);min-width:0;overflow:hidden;scroll-snap-align:center;padding:0 !important;margin:0 !important;max-width:none !important;box-sizing:border-box;}
-.today-swipe.one>*{flex-basis:100%;}
+.today-list>*{padding:0 16px 12px !important;max-width:640px !important;margin:0 auto !important;box-sizing:border-box;}
 .fun-row{display:flex;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 16px 4px;max-width:640px;margin:0 auto;box-sizing:border-box;}
 .fun-row::-webkit-scrollbar{display:none;}
 .fun-card{flex:0 0 122px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 12px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:4px;}
@@ -1212,7 +1209,7 @@
 #tabHome [data-i18n="score_label"],#qimenWeeklyWrap h2+*,#qimenWeeklyWrap div[style*="letter-spacing:0.18em"]{letter-spacing:0 !important;text-transform:none !important;font-size:11.5px !important;color:var(--pc-sub) !important;}
 
 /* 맨 위 */
-#tabHome .hero{text-align:left;max-width:640px;margin:0 auto;padding:36px 24px 6px !important;}
+#tabHome .hero{text-align:left;max-width:640px;margin:0 auto;padding:6px 20px 4px !important;background:none !important;}
 #tabHome .hero h1{font-size:24px;font-weight:700;line-height:1.38;color:var(--pc-ink);}
 #tabHome .hero h1 em{color:var(--pc-red);font-weight:700;}
 #tabHome .hero p{font-size:14px !important;color:var(--pc-sub) !important;word-break:keep-all;}
@@ -1264,6 +1261,23 @@ html body #tabReport div[onclick*=".html"] > div:first-child{color:#c9a45c !impo
 html body #tabReport div[onclick*=".html"] > div:nth-child(2){color:#ece4d2 !important;font-size:14px !important;}
 html body #tabReport div[onclick*=".html"] > div:nth-child(3){font-size:12px !important;line-height:1.5 !important;color:#a59d8c !important;}
 html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,92,.1) !important;border-color:rgba(201,164,92,.35) !important;}
+/* 12-22 오늘 점수: 3칸+2칸 상자 → 다섯 줄. 가장 높은 것만 금색 */
+#tabHome #scoreMiniGrid{display:block;margin-bottom:4px !important;}
+#tabHome #scoreMiniGrid .score-mini-card{display:flex;align-items:center;gap:12px;width:auto;margin:0;padding:11px 0;border:0 !important;border-top:1px solid rgba(201,164,92,.14) !important;border-radius:0;text-align:left;transform:none;}
+#tabHome #scoreMiniGrid .score-mini-card:first-child{border-top:0 !important;}
+#tabHome #scoreMiniGrid .score-mini-label{flex:0 0 72px;margin:0;font-size:14px;font-weight:500;color:#c9bfa9;white-space:nowrap;}
+#tabHome #scoreMiniGrid .score-mini-gauge{flex:1;height:6px;margin:0;background:rgba(201,164,92,.13);}
+#tabHome #scoreMiniGrid .score-mini-fill{background:rgba(201,164,92,.5) !important;}
+#tabHome #scoreMiniGrid .score-mini-num{flex:0 0 30px;text-align:right;font-size:18px;color:#c9bfa9 !important;}
+#tabHome #scoreMiniGrid .highest .score-mini-fill{background:#c9a45c !important;}
+#tabHome #scoreMiniGrid .highest .score-mini-num,#tabHome #scoreMiniGrid .highest .score-mini-label{color:#e9d9b0 !important;font-weight:700;}
+#tabHome #scoreOverallNum{color:#e9d9b0 !important;font-size:24px;}
+#tabHome #scoreMiniDesc{background:rgba(201,164,92,.07);border-color:rgba(201,164,92,.25);margin:4px 0 10px;}
+#tabHome .score-bottom-row{border-top:1px solid rgba(201,164,92,.22);padding-top:12px;}#tabHome .score-overall-chip{width:100%;}#tabHome .score-detail-btn{margin-left:auto !important;}
+/* 단추 테두리: 붉은 기 → 금선 (다른 칸과 같게) */
+#tabHome .saju-submit-btn,#todayGanjiCTABtn,#tabHome .score-detail-btn{background:rgba(201,164,92,.1) !important;border-color:rgba(201,164,92,.5) !important;color:#e9d9b0 !important;}
+#todayGanjiTag{color:#c9bfa9 !important;background:none !important;border:1px solid rgba(201,164,92,.35) !important;}
+.cosmic-fold{border:1px solid rgba(201,164,92,.22);border-radius:14px;background:#1a1e2b;padding:0 18px;}.cosmic-fold summary{cursor:pointer;font-size:14px;font-weight:600;color:#c9bfa9;padding:15px 0;}.cosmic-fold[open]{padding-bottom:18px;}#cosmicGrid>div{border:0 !important;padding:0 !important;}
 </style>
 <!-- 상담 전면 (2026-12-21 사장님) — 내용은 ask-counselors.js, AI 통화 공개는 aicall-config.js -->
 <section style="padding:22px 16px 20px;max-width:640px;margin:0 auto;position:relative;z-index:1;">
@@ -1271,7 +1285,7 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
   <div data-ask="all"></div>
 </section>
 <script src="/aicall-config.js?v=3"></script>
-<script src="/ask-counselors.js?v=5"></script>
+<script src="/ask-counselors.js?v=6"></script>
 <!-- 여기부터는 뒤로 미룬 것들 (2026-12-21 사장님: 상담사를 앞에, 다른 기능은 뒤로) -->
 <div class="home-sec-h" style="margin-top:22px"><b data-i18n="solo_title">혼자 보는 운세</b><span id="soloEdit" style="display:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px" onclick="var h=document.getElementById('heroInputWrap');h.style.setProperty('display','block','important');this.style.display='none';h.scrollIntoView({behavior:'smooth',block:'center'});">생일 바꾸기</span></div>
 <!-- HERO (비로그인 전용) — 2026-12-08 간소화: 문구 한 줄 + 입력 한 곳
@@ -1332,20 +1346,6 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
   </div>
 </section>
 
-<!-- TODAY COSMIC ENERGY -->
-<section id="todayCosmicWrap" style="padding:16px 16px;max-width:960px;margin:0 auto;position:relative;z-index:1;display:none;">
-  <div style="text-align:center;margin-bottom:24px;font-family:'PicoSerif','Noto Serif KR',serif;font-size:22px;font-weight:700;color:#8b2a1e;letter-spacing:1px;">
-    <span id="cosmicTitleName">당신의</span> 우주 에너지
-  </div>
-  <div id="cosmicGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;"></div>
-</section>
-<style>
-@media(max-width:600px){
-  #cosmicGrid { grid-template-columns: 1fr !important; }
-  #cosmicGrid > div { min-height:unset !important; }
-}
-</style>
-
 <!-- TODAY SCORE -->
 <section style="padding:16px 16px;max-width:640px;margin:0 auto;position:relative;z-index:1;" id="scoreSectionWrap">
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 20px 16px;">
@@ -1391,13 +1391,21 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
     </div>
   </div>
 </section>
+<!-- 오늘 칸들: 아래로 이어 보여준다 (2026-12-22 사장님: 옆으로 넘기는 것보다 위아래가 편하다) -->
+<div class="today-list">
 <!-- 지금 이 시간 기문 — 로그인·결제 없이 바로 (2026-12-22) -->
 <div id="qimenNowHome" style="display:none;padding:0 16px 16px;max-width:640px;margin:0 auto;"></div>
 <script src="qimen-now.js?v=2"></script>
 <script>QimenNow.home(document.getElementById('qimenNowHome'));</script>
-<!-- 오늘 — 오늘의 결 · 이번 주 기문 · 오늘의 메시지를 옆으로 넘겨 본다 (2026-12-08) -->
-<div class="home-sec-h"><b>오늘</b><span id="todaySwipeHint">옆으로 넘겨 보세요 ›</span></div>
-<div class="today-swipe" id="todaySwipe">
+<!-- QIMEN WEEKLY -->
+<section style="display:none;padding:16px 16px;max-width:640px;margin:0 auto;position:relative;z-index:1;" id="qimenWeeklyWrap">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;">
+    <div style="padding:16px 18px;">
+      <h2 style="font-size:17px;font-weight:700;margin:0 0 14px;color:var(--text);">이번 주 <span style="color:var(--gold);">좋은 날</span></h2>
+      <div id="qimenWeek"></div>
+    </div>
+  </div>
+</section>
 <!-- 오늘 일진 hook — 비로그인 첫인상 + 로그인 사용자 일일 무드 가이드 -->
 <div id="todayGanjiHook" style="display:none;padding:0 16px 16px;max-width:640px;margin:0 auto;">
   <div style="background:linear-gradient(135deg,rgba(154,122,38,0.07),rgba(212,175,55,0.04));border:1px solid rgba(154,122,38,0.22);border-radius:18px;padding:16px 18px;">
@@ -1417,32 +1425,19 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
   </div>
 </div>
 
-<!-- QIMEN WEEKLY -->
-<section style="display:none;padding:16px 16px;max-width:640px;margin:0 auto;position:relative;z-index:1;" id="qimenWeeklyWrap">
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;">
-    <div style="padding:16px 18px;">
-      <h2 style="font-size:17px;font-weight:700;margin:0 0 14px;color:var(--text);">이번 주 <span style="color:var(--gold);">좋은 날</span></h2>
-      <div id="qimenWeek"></div>
-    </div>
-  </div>
-</section>
-<!-- 오늘의 명언 카드 -->
-<div id="picoQuoteCardWrap" style="padding:16px 16px;display:none;"></div>
+<!-- TODAY COSMIC ENERGY -->
+<section id="todayCosmicWrap" style="display:none;"><details class="cosmic-fold"><summary>타고난 별자리 기질</summary>
+  <span id="cosmicTitleName" hidden></span>
+  <div id="cosmicGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;"></div>
+</details></section>
+<style>
+@media(max-width:600px){
+  #cosmicGrid { grid-template-columns: 1fr !important; }
+  #cosmicGrid > div { min-height:unset !important; }
+}
+</style>
+
 </div>
-<script>(function(){
-  // 보이는 카드가 하나뿐이면 꽉 채우고 '넘겨 보세요'를 숨긴다 — 카드는 각자 늦게 뜨므로 몇 번 다시 본다
-  function fit(){
-    var w=document.getElementById('todaySwipe'); if(!w) return;
-    var n=0; for(var i=0;i<w.children.length;i++){ if(getComputedStyle(w.children[i]).display!=='none') n++; }
-    w.classList.toggle('one', n<=1);
-    if (!w._touched) w.scrollLeft = 0;   // 카드가 늦게 뜨면서 처음 카드가 왼쪽으로 밀리는 것 — 손님이 넘기기 전까지는 맨 앞
-    var h=document.getElementById('todaySwipeHint'); if(h) h.style.visibility = n>1 ? '' : 'hidden';
-    var hd=w.previousElementSibling; if(hd) hd.style.display = n ? '' : 'none';
-  }
-  var w0=document.getElementById('todaySwipe'); if(w0) ['touchstart','pointerdown','wheel'].forEach(function(ev){ w0.addEventListener(ev, function(){ w0._touched=true; }, {passive:true}); });
-  fit(); [800,2000,4000,8000].forEach(function(t){ setTimeout(fit,t); });
-  document.addEventListener('click', function(){ setTimeout(fit,50); });
-})();</script>
 <!-- 분석 바로가기 (2026-12-08 간소화: 궁합 세 칸 → 한 칸) -->
 <section class="section-why">
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px 16px 16px;">
@@ -6489,74 +6484,6 @@ window.togglePushSubscription = async function() {
   }
 };
 
-// ── 오늘의 명언 카드 (홈 화면) ────────────────────────────────────
-(async function loadPicoQuoteCard() {
-  var d = new Date(Date.now() + 9 * 3600000);
-  var today = d.getUTCFullYear() + '-' + String(d.getUTCMonth()+1).padStart(2,'0') + '-' + String(d.getUTCDate()).padStart(2,'0');
-  if (localStorage.getItem('pico_quote_dismissed') === today) return;
-
-  function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-  try {
-    var res = await fetch('/data/quotes.json');
-    if (!res.ok) return;
-    var quotes = await res.json();
-    if (!Array.isArray(quotes) || quotes.length === 0) return;
-
-    // 날짜 기반 인덱스 (매일 같은 명언)
-    var idx = (d.getUTCFullYear() * 365 + d.getUTCMonth() * 30 + d.getUTCDate()) % quotes.length;
-    var data = quotes[idx];
-    if (!data || !data.quote) return;
-
-    var wrap = document.getElementById('picoQuoteCardWrap');
-    if (!wrap) return;
-
-    wrap.style.display = 'block';
-    wrap.innerHTML =
-      '<div style="background:linear-gradient(160deg,#fffbf0 0%,#f2e7ce 100%);border:1px solid rgba(139,42,30,0.22);border-radius:18px;padding:16px 18px;box-shadow:0 1px 3px rgba(139,42,30,0.05);">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
-          '<span style="font-size:10px;color:#8b2a1e;letter-spacing:0.12em;font-weight:700;">오늘의 한 줄</span>' +
-          '<button id="btnDismissQuote" style="background:none;border:none;color:rgba(0,0,0,0.5);font-size:16px;cursor:pointer;line-height:1;padding:0 2px;">✕</button>' +
-        '</div>' +
-        '<p style="font-size:14px;font-style:italic;color:var(--text);line-height:1.75;margin:0 0 6px;font-family:\'PicoSerif\',\'Noto Serif KR\',serif;">&ldquo;' + esc(data.quote) + '&rdquo;</p>' +
-        '<p style="font-size:11px;color:#8b2a1e;margin:0 0 10px;letter-spacing:0.04em;font-weight:600;">— ' + esc(data.source) + '</p>' +
-        '<p style="font-size:12px;color:var(--text2);line-height:1.65;margin:0 0 12px;background:rgba(168,132,42,0.1);border-radius:10px;padding:10px 12px;">' + esc(data.message) + '</p>' +
-        '<div style="display:flex;justify-content:flex-end;margin-top:4px;">' +
-          '<button id="btnShareQuote" style="padding:7px 14px;background:rgba(254,229,0,0.35);border:1px solid rgba(254,229,0,0.55);border-radius:20px;font-size:12px;font-weight:700;color:#6b4c00;cursor:pointer;display:flex;align-items:center;gap:5px;">🔗 함께 나누기</button>' +
-        '</div>' +
-      '</div>';
-
-    document.getElementById('btnDismissQuote').addEventListener('click', function() {
-      localStorage.setItem('pico_quote_dismissed', today);
-      wrap.style.display = 'none';
-    });
-
-    document.getElementById('btnShareQuote').addEventListener('click', function() {
-      var pageUrl = 'https://picolab.kr';
-      var shareText = '\u201c' + data.quote + '\u201d\n\u2014 ' + data.source + '\n\n\uD83D\uDD2E ' + pageUrl;
-      if (navigator.share) {
-        navigator.share({ title: '\u2728 \uC624\uB298\uC758 \uC6B0\uC8FC \uBA54\uC2DC\uC9C0', text: shareText, url: pageUrl }).catch(function(){});
-        return;
-      }
-      if (window.Kakao && Kakao.Share) {
-        if (!Kakao.isInitialized()) { try { Kakao.init(KAKAO_JS_KEY); } catch(e) {} }
-        Kakao.Share.sendDefault({
-          objectType: 'feed',
-          content: {
-            title: '오늘의 한 줄',
-            description: '\u201c' + data.quote + '\u201d\n\u2014 ' + data.source,
-            imageUrl: 'https://picolab.kr/img/goddess/goddess-app.png',
-            link: { mobileWebUrl: pageUrl, webUrl: pageUrl }
-          },
-          buttons: [{ title: '내 운세 보러가기', link: { mobileWebUrl: pageUrl, webUrl: pageUrl } }]
-        });
-        return;
-      }
-      navigator.clipboard && navigator.clipboard.writeText(shareText)
-        .then(function() { alert('\uD83D\uDCCB \uBCF5\uC0AC\uB418\uC5C8\uC5B4\uC694! \uCE74\uCE74\uC624\uD1A1\uC5D0 \uBD99\uC5EC\uB123\uAE30 \uD574\uBCF4\uC138\uC694 \uD83D\uDE0A'); });
-    });
-  } catch(e) {}
-})();
 
 // ── 사주일기 CTA ─────────────────────────────────────────────
 (function loadDiaryCta() {
