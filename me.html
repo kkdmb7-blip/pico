@@ -3,19 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>둘 중 내 얘기는? · 내 사주가 나를 몇 개나 맞힐까 · FORTUNA</title>
-<meta name="description" content="하나는 내 사주, 하나는 다른 사람 사주예요. 어느 쪽이 나인지 다섯 번만 골라 보세요. 가입 없이 1분.">
+<title>이 중에 내 얘기는? · 내 사주가 나를 몇 개나 맞힐까 · FORTUNA</title>
+<meta name="description" content="셋 중 하나만 내 사주로 쓴 글이에요. 어느 게 나인지 일곱 번만 골라 보세요. 가입 없이 2분.">
 <link rel="canonical" href="https://picolab.kr/me.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="FORTUNA">
-<meta property="og:title" content="둘 중 내 얘기는?">
-<meta property="og:description" content="내 사주가 나를 몇 개나 맞힐까. 다섯 번만 골라 보세요.">
-<meta property="og:url" content="https://picolab.kr/me.html"><meta property="og:image" content="https://picolab.kr/img/me-og.jpg">
+<meta property="og:title" content="이 중에 내 얘기는?">
+<meta property="og:description" content="내 사주가 나를 몇 개나 맞힐까. 일곱 번만 골라 보세요.">
+<meta property="og:url" content="https://picolab.kr/me.html"><meta property="og:image" content="https://picolab.kr/img/me-og3.jpg">
 <!--
   me.html (2026-12-22 사장님 "신뢰도를 높이고 공유할 장치, 10~30대 여자")
   내 사주로 쓴 글과 다른 사주로 쓴 글을 섞어 놓고 고르게 한다 → 손님이 직접 채점. 지어낸 적중률·후기를 쓰지 않는다.
-  - 글·그림: me-data.js / 계산: 워커 /saju-test / 결과 기록: picoTrack('me_done', {score})
+  - 글·그림: me-data.js / 계산: 워커 /saju-test / 결과 기록: picoTrack('me_done', {score, total:7})
   - 친구 링크 ?f=0~9 는 '태어난 날 글자' 번호뿐이다(이름·생일은 담지 않는다)
-  - 찍어도 평균 2.5개는 맞는다는 것을 결과에 밝힌다
+  - 12-22 사장님 "둘 중 하나만 고르면 둘 다 안 맞을 때가 있다" → 보기 셋 + [셋 다 아니에요], 문제 다섯 → 일곱
+  - 찍으면 평균 2.3개(7×1/3)라는 것을 결과에 밝힌다. [셋 다 아니에요]는 못 맞힌 것으로 센다
   - 맨 아래 '계산 확인' 숫자는 실제로 대조한 것(C:/dev/_scratch/saju_verify/verify.py·lunar.py). 계산식을 고치면 다시 돌리고 숫자·날짜를 맞춘다
 -->
 <style>
@@ -45,9 +46,9 @@ select{flex:1;min-width:0;height:48px;padding:0 10px;border-radius:12px;border:1
 /* 고르기 */
 .dots{display:flex;gap:6px;margin-bottom:22px}.dots i{flex:1;height:3px;border-radius:2px;background:rgba(201,164,92,.18);transition:background .3s}.dots i.on{background:var(--gold)}
 .q{font-size:14px;color:var(--sub);margin-bottom:2px}
-.pick{display:block;width:100%;text-align:left;padding:20px 18px;margin-top:12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;line-height:1.7;font-family:inherit;letter-spacing:-.01em;word-break:keep-all;cursor:pointer;transition:border-color .2s,background .2s,opacity .2s,transform .1s}
+.pick{display:block;width:100%;text-align:left;padding:16px 17px;margin-top:10px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15.5px;line-height:1.65;font-family:inherit;letter-spacing:-.01em;word-break:keep-all;cursor:pointer;transition:border-color .2s,background .2s,opacity .2s,transform .1s}
 .pick.on{border-color:var(--gold);background:rgba(201,164,92,.13)}.pick.off{opacity:.35}
-#quiz.in{animation:in .32s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.alt{display:flex;justify-content:space-between;margin-top:12px}.alt button{background:none;border:0;font:inherit;font-size:14.5px;color:#cfc6b2;padding:12px 6px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(201,164,92,.5);cursor:pointer}.alt button:disabled{visibility:hidden}.alt button.on{color:var(--gold2);font-weight:700}#quiz.in{animation:in .32s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){#quiz.in{animation:none}}
 /* 결과 */
 .score{text-align:center;padding:4px 0 22px}.score .n{font:700 58px/1.1 'PicoSerif',serif;color:var(--gold2)}.score .n small{font-size:22px;color:var(--sub);margin-left:4px}
@@ -65,7 +66,7 @@ select{flex:1;min-width:0;height:48px;padding:0 10px;border-radius:12px;border:1
 .go img{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);flex:none}.go span{flex:1;min-width:0}.go b{display:block;font-size:15.5px}.go small{color:var(--sub);font-size:13px}.go i{font-style:normal;color:var(--gold2);font-size:14px;white-space:nowrap}
 details{border-top:1px solid var(--line);margin-top:20px}summary{cursor:pointer;padding:16px 0;font-weight:600;color:#cfc6b2}
 details p,details li{font-size:14px;color:var(--sub)}details ul{padding-left:18px;margin:8px 0}details .pil{color:var(--gold2);font-size:16px;font-weight:600;margin-bottom:4px}
-@media(max-width:345px){h1{font-size:26px}.wrap{padding-left:14px;padding-right:14px}.pick{font-size:15px;padding:17px 15px}select{padding:0 6px;font-size:15px}.btn{font-size:15px}}
+@media(max-width:345px){h1{font-size:26px}.wrap{padding-left:14px;padding-right:14px}.pick{font-size:14.5px;padding:14px}select{padding:0 6px;font-size:15px}.btn{font-size:15px}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" integrity="sha384-TiCUE00h649CAMonG018J2ujOgDKW/kVWlChEuu4jK2vxfAAD0eZxzCKakxg55G4" crossorigin="anonymous" defer></script>
@@ -76,8 +77,8 @@ details p,details li{font-size:14px;color:var(--sub)}details ul{padding-left:18p
   <div class="top"><a class="lg" href="index.html"><img src="img/goddess/goddess.png" alt="">FORTUNA</a><a href="index.html">처음으로</a></div>
 
   <main id="start">
-    <h1>둘 중<br>내 얘기는?</h1>
-    <p class="lead" id="lead">하나는 내 사주로, 하나는 다른 사주로 쓴 글이에요.<br>다섯 번 고르면 내 사주가 나를 몇 개 맞혔는지 나와요.</p>
+    <h1>이 중에<br>내 얘기는?</h1>
+    <p class="lead" id="lead">셋 중 하나만 내 사주로 쓴 글이에요.<br>일곱 번 고르면 내 사주가 나를 몇 개 맞혔는지 나와요.</p>
     <label class="t" for="y">생일</label>
     <div class="row"><select id="y" aria-label="년"><option value="">년</option></select><select id="m" aria-label="월"><option value="">월</option></select><select id="d" aria-label="일"><option value="">일</option></select></div>
     <div class="row" style="margin-top:8px" id="cal"><button class="seg" type="button" data-v="solar" aria-pressed="true">양력</button><button class="seg" type="button" data-v="lunar" aria-pressed="false">음력</button><button class="seg" type="button" data-v="leap" aria-pressed="false">음력 윤달</button></div>
@@ -87,20 +88,21 @@ details p,details li{font-size:14px;color:var(--sub)}details ul{padding-left:18p
     <div class="row" id="sex"><button class="seg" type="button" data-v="F" aria-pressed="true">여자</button><button class="seg" type="button" data-v="M" aria-pressed="false">남자</button></div>
     <div class="err" id="err" role="alert"></div>
     <button class="btn" id="go" type="button" data-event="me_start">골라 보기</button>
-    <p class="tiny">가입 없이 1분. 생일은 이 휴대폰에만 저장돼요.</p>
+    <p class="tiny">가입 없이 2분. 생일은 이 휴대폰에만 저장돼요.</p>
     <div id="calcTop"></div>
   </main>
 
   <main id="quiz" class="hide" aria-live="polite">
     <div class="dots" id="dots"></div>
-    <p class="q" id="q"></p><h2>어느 쪽이 나예요?</h2>
+    <p class="q" id="q"></p><h2>어느 게 나예요?</h2>
     <button class="pick" type="button" id="p0"></button>
     <button class="pick" type="button" id="p1"></button>
-    <p class="tiny">둘 다 아닌 것 같으면 조금이라도 가까운 쪽으로요.</p>
+    <button class="pick" type="button" id="p2"></button>
+    <div class="alt"><button type="button" id="back">앞 문제</button><button type="button" id="none">셋 다 아니에요</button></div>
   </main>
 
   <main id="result" class="hide">
-    <div class="score"><div class="n"><span id="n"></span><small>/ 5</small></div><p id="say"></p><p class="fair">아무거나 찍어도 평균 두세 개는 맞아요.</p></div>
+    <div class="score"><div class="n"><span id="n"></span><small>/ 7</small></div><p id="say"></p><p class="fair">아무거나 찍어도 평균 두 개쯤은 맞아요.</p></div>
     <div id="relBox"></div>
     <div class="me" id="me"></div>
     <div class="acts">
@@ -114,12 +116,12 @@ details p,details li{font-size:14px;color:var(--sub)}details ul{padding-left:18p
       <p style="margin-top:12px">2026년 12월 22일에 1950~2014년 생일 1,000건을 NASA 천체력으로 따로 계산해서 맞춰 봤고, 모두 같았어요.</p>
       <ul><li>절기가 바뀌는 시각 앞뒤 40분 안 300건</li><li>밤 11시 반 앞뒤로 날이 바뀌는 150건</li><li>서머타임이 있던 해 150건</li><li>그 밖에 아무 날이나 400건</li></ul>
       <p>음력 생일도 200건(윤달 40건 포함)을 따로 확인했어요.</p>
-      <p style="margin-top:8px">다만 이건 <b>계산</b>이 맞다는 뜻이에요. 풀이가 나한테 맞는지는 둘 중 하나를 직접 골라 보는 게 제일 정확해요.</p>
+      <p style="margin-top:8px">다만 이건 <b>계산</b>이 맞다는 뜻이에요. 풀이가 나한테 맞는지는 직접 골라 보는 게 제일 정확해요.</p>
     </details>
     <button class="btn sub" id="again" type="button" style="margin-top:18px">다른 생일로 해 보기</button>
   </main>
 </div>
-<script src="me-data.js?v=1"></script>
+<script src="me-data.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -150,7 +152,7 @@ details p,details li{font-size:14px;color:var(--sub)}details ul{padding-left:18p
       setSeg('sex', p.gender === 'M' || p.gender === 'male' ? 'M' : 'F');
     }
   } catch (e) {}
-  if (F >= 0) $('lead').innerHTML = '친구는 <b style="color:var(--gold2)">' + D.TYPES[F].n + '</b> 같은 사람이래요.<br>다섯 번만 골라 보면 내 사주가 나를 몇 개 맞히는지, 둘이 어떤 사이인지 나와요.';
+  if (F >= 0) $('lead').innerHTML = '친구는 <b style="color:var(--gold2)">' + D.TYPES[F].n + '</b> 같은 사람이래요.<br>일곱 번만 골라 보면 내 사주가 나를 몇 개 맞히는지, 둘이 어떤 사이인지 나와요.';
 
   function two(n) { return (n < 10 ? '0' : '') + n; }
   $('go').onclick = function () {
@@ -179,34 +181,39 @@ details p,details li{font-size:14px;color:var(--sub)}details ul{padding-left:18p
     var P = sd.summary.pillars, me = S.indexOf(P.day[0]), e = me >> 1;
     var pct = function (k) { return Number(sd.five_pct[PCT[k % 5]]) || 0; };
     // 내가 낳는 기운=표현, 내가 다스리는=돈, 나를 다스리는=책임, 나를 낳는=생각. 인연은 여자=나를 다스리는, 남자=내가 다스리는
-    var val = { say: pct(e + 1), money: pct(e + 2), love: pct(sex === 'F' ? e + 3 : e + 2), think: pct(e + 4) };
-    var lv = function (v) { return v < 10 ? 'few' : v > 30 ? 'many' : 'mid'; };
-    var far = function (v) { return v < 10 ? 'many' : v > 30 ? 'few' : v < 20 ? 'many' : 'few'; };   // 가장 먼 쪽을 짝으로
+    var val = { self: pct(e), duty: pct(e + 3), say: pct(e + 1), money: pct(e + 2), love: pct(sex === 'F' ? e + 3 : e + 2), think: pct(e + 4) };
+    // 셋을 섞는다. 정답 자리는 side
+    function mix(real, fakes) { var side = rnd(3), a = rnd(2) ? fakes : [fakes[1], fakes[0]], o = a.slice(); o.splice(side, 0, real); return { opts: o, side: side }; }
     var others = []; for (var i = 0; i < 10; i++) if ((i >> 1) !== e) others.push(i);
-    var od = others[rnd(others.length)];
-    var Q = [{ q: '평소의 나', real: D.TYPES[me].t, fake: D.TYPES[od].t, why: '태어난 날의 글자가 ' + ye(D.TYPES[me].b) }];
+    var o1 = others[rnd(others.length)], rest = others.filter(function (i) { return (i >> 1) !== (o1 >> 1); }), o2 = rest[rnd(rest.length)];
+    var Q = [{ q: '평소의 나', real: D.TYPES[me].t, m: mix(D.TYPES[me].t, [D.TYPES[o1].t, D.TYPES[o2].t]), why: '태어난 날의 글자가 ' + ye(D.TYPES[me].b) }];
     D.AXES.forEach(function (a) {
-      var v = val[a.k];
-      Q.push({ q: a.q, real: a.v[lv(v)], fake: a.v[far(v)], why: '사주에서 ' + a.b + '이 ' + Math.round(v) + '%예요' + (v < 10 ? ' (적은 편)' : v > 30 ? ' (많은 편)' : ' (보통)') });
+      var v = val[a.k], k = v < a.cut[0] ? 'few' : v > a.cut[1] ? 'many' : 'mid', fk = ['few', 'mid', 'many'].filter(function (x) { return x !== k; });
+      Q.push({ q: a.q, real: a.v[k], m: mix(a.v[k], [a.v[fk[0]], a.v[fk[1]]]), why: '사주에서 ' + a.b + '이 ' + Math.round(v) + '%예요 (' + { few: '적은 편', mid: '보통', many: '많은 편' }[k] + ')' });
     });
-    Q.forEach(function (q) { q.side = rnd(2); });
-    st = { sd: sd, me: me, Q: Q, i: 0, ok: 0, noHour: noHour };
+    st = { sd: sd, me: me, Q: Q, i: 0, noHour: noHour };
     $('dots').innerHTML = Q.map(function () { return '<i></i>'; }).join('');
     show('quiz'); ask();
   }
+  var PK = ['p0', 'p1', 'p2'], busy = 0;
   function ask() {
     var q = st.Q[st.i]; $('q').textContent = q.q;
-    $('p0').textContent = q.side ? q.fake : q.real; $('p1').textContent = q.side ? q.real : q.fake;
-    ['p0', 'p1'].forEach(function (x) { $(x).className = 'pick'; $(x).disabled = false; }); $('p0').blur(); $('p1').blur();
+    PK.forEach(function (x, i) { var b = $(x); b.textContent = q.m.opts[i]; b.className = 'pick'; b.disabled = false; b.blur(); });
+    $('none').className = ''; $('none').disabled = false; $('back').disabled = st.i === 0; $('none').blur(); $('back').blur();
     Array.prototype.forEach.call($('dots').children, function (d, i) { d.className = i <= st.i ? 'on' : ''; });
     var z = $('quiz'); z.classList.remove('in'); void z.offsetWidth; z.classList.add('in');
   }
+  // n: 0~2 고른 자리, -1 셋 다 아님
   function choose(n) {
-    var q = st.Q[st.i]; q.got = n === q.side; if (q.got) st.ok++;
-    $('p' + n).classList.add('on'); $('p' + (1 - n)).classList.add('off'); $('p0').disabled = $('p1').disabled = true;
-    setTimeout(function () { if (++st.i < st.Q.length) ask(); else done(); }, 380);
+    if (busy) return;
+    var q = st.Q[st.i]; q.pick = n; q.got = n === q.m.side;
+    PK.forEach(function (x, i) { $(x).classList.add(i === n ? 'on' : 'off'); $(x).disabled = true; });
+    if (n < 0) $('none').className = 'on';
+    busy = setTimeout(function () { busy = 0; if (++st.i < st.Q.length) ask(); else done(); }, 380);
   }
-  $('p0').onclick = function () { choose(0); }; $('p1').onclick = function () { choose(1); };
+  PK.forEach(function (x, i) { $(x).onclick = function () { choose(i); }; });
+  $('none').onclick = function () { choose(-1); };
+  $('back').onclick = function () { if (!busy && st.i > 0) { st.i--; ask(); } };
 
   // ── 결과 ──
   function relOf(a, b) {
@@ -216,14 +223,15 @@ details p,details li{font-size:14px;color:var(--sub)}details ul{padding-left:18p
     return { 1: 'give', 4: 'take', 2: 'lead', 3: 'led' }[(y - x + 5) % 5];
   }
   function done() {
-    var T = D.TYPES[st.me], n = st.ok;
-    track('me_done', { score: n, friend: F >= 0 ? 1 : 0, nohour: st.noHour ? 1 : 0 });
+    var T = D.TYPES[st.me], n = st.ok = st.Q.filter(function (q) { return q.got; }).length, no = st.Q.filter(function (q) { return q.pick < 0; }).length;
+    try { localStorage.setItem('pico_me', JSON.stringify({ n: T.n, ok: n, of: st.Q.length })); } catch (e) {}   // 홈 맨 위 줄이 읽는다
+    track('me_done', { score: n, total: st.Q.length, none: no, friend: F >= 0 ? 1 : 0, nohour: st.noHour ? 1 : 0 });
     $('n').textContent = n;
-    $('say').textContent = n === 5 ? '사주가 나를 다 알아봤어요.' : n === 4 ? '이 정도면 꽤 들켰어요.' : n === 3 ? '반은 넘었는데, 아직 모르는 내가 있어요.'
+    $('say').textContent = n >= 6 ? '사주가 나를 거의 다 알아봤어요.' : n >= 4 ? '이 정도면 꽤 들켰어요.' : n === 3 ? '조금은 아는데, 아직 모르는 내가 있어요.'
       : '이번엔 사주가 나를 잘 못 맞혔어요.' + (st.noHour ? ' 태어난 시각을 넣으면 달라질 수 있어요.' : ' 생일이 음력은 아닌지 한 번만 봐 주세요.');
     $('me').innerHTML = svg(st.me) + '<p class="l">' + T.l + '</p><h2>' + T.n + '</h2><p class="d">' + T.t + '</p>';
     $('ans').innerHTML = st.Q.map(function (q) {
-      return '<div class="ans"><div class="h"><span>' + q.q + '</span><span class="' + (q.got ? 'ok">맞혔어요' : 'no">다른 쪽을 골랐어요') + '</span></div><p>' + q.real + '</p><p class="w">' + q.why + '</p></div>';
+      return '<div class="ans"><div class="h"><span>' + q.q + '</span><span class="' + (q.got ? 'ok">맞혔어요' : 'no">' + (q.pick < 0 ? '셋 다 아니라고 했어요' : '다른 걸 골랐어요')) + '</span></div><p>' + q.real + '</p><p class="w">' + q.why + '</p></div>';
     }).join('');
     $('relBox').innerHTML = '';
     if (F >= 0) { var r = D.REL[relOf(st.me, F)]; $('relBox').innerHTML = '<div class="rel">' + svg(F) + '<div><b>친구는 ' + D.TYPES[F].n + ', ' + r[0] + '</b><p>' + r[1] + '</p></div></div>'; }
@@ -241,12 +249,12 @@ details p,details li{font-size:14px;color:var(--sub)}details ul{padding-left:18p
   function toast(t, b) { var o = b.textContent; b.textContent = t; setTimeout(function () { b.textContent = o; }, 1800); }
   var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   $('bFriend').onclick = function () {
-    var T = D.TYPES[st.me], b = this, text = '내 사주가 나를 5개 중 ' + st.ok + '개 맞혔어. 나는 ' + T.n + ' 같은 사람이래. 너도 골라 봐, 우리 어떤 사이인지도 나와.';
-    if (mobile && navigator.share) { navigator.share({ title: '둘 중 내 얘기는?', text: text, url: link() }).catch(function () {}); return; }
+    var T = D.TYPES[st.me], b = this, text = '내 사주가 나를 7개 중 ' + st.ok + '개 맞혔어. 나는 ' + T.n + ' 같은 사람이래. 너도 골라 봐, 우리 어떤 사이인지도 나와.';
+    if (mobile && navigator.share) { navigator.share({ title: '이 중에 내 얘기는?', text: text, url: link() }).catch(function () {}); return; }
     try {
       if (window.Kakao && Kakao.Share) {
         if (!Kakao.isInitialized()) Kakao.init('2543c896dead8185e2edfa0976396f25');
-        Kakao.Share.sendDefault({ objectType: 'feed', content: { title: '둘 중 내 얘기는?', description: text, imageUrl: 'https://picolab.kr/img/me-og.jpg', link: { mobileWebUrl: link(), webUrl: link() } }, buttons: [{ title: '나도 골라 보기', link: { mobileWebUrl: link(), webUrl: link() } }] });
+        Kakao.Share.sendDefault({ objectType: 'feed', content: { title: '이 중에 내 얘기는?', description: text, imageUrl: 'https://picolab.kr/img/me-og3.jpg', link: { mobileWebUrl: link(), webUrl: link() } }, buttons: [{ title: '나도 골라 보기', link: { mobileWebUrl: link(), webUrl: link() } }] });
         return;
       }
     } catch (e) {}
@@ -268,13 +276,13 @@ details p,details li{font-size:14px;color:var(--sub)}details ul{padding-left:18p
     c.fillStyle = '#ece4d2'; c.font = '400 44px ' + sans; var y = wrapText(c, T.t, 540, 1060, 740, 72);
     c.strokeStyle = 'rgba(201,164,92,.3)'; c.beginPath(); c.moveTo(440, y + 10); c.lineTo(640, y + 10); c.stroke();
     c.fillStyle = '#a59d8c'; c.font = '500 40px ' + sans; c.fillText('내 사주가 나를', 540, y + 100);
-    c.fillStyle = '#e9d9b0'; c.font = '700 84px ' + serif; c.fillText('5개 중 ' + st.ok + '개 맞혔어요', 540, y + 205);
-    c.fillStyle = '#a59d8c'; c.font = '500 34px ' + sans; c.fillText('둘 중 내 얘기는?  picolab.kr/me.html', 540, 1580);
+    c.fillStyle = '#e9d9b0'; c.font = '700 84px ' + serif; c.fillText('7개 중 ' + st.ok + '개 맞혔어요', 540, y + 205);
+    c.fillStyle = '#a59d8c'; c.font = '500 34px ' + sans; c.fillText('이 중에 내 얘기는?  picolab.kr/me.html', 540, 1580);
     return cv;
   }
   $('bCard').onclick = function () {
     var b = this; b.disabled = true;
-    var T = D.TYPES[st.me], need = document.fonts ? Promise.all([document.fonts.load('700 116px PicoSerif', T.n + '5개 중 맞혔어요01234'), document.fonts.load('400 44px "Pretendard Variable"', T.t + T.l + '내 사주가 나를 둘 중 얘기는?')]).catch(function () {}) : Promise.resolve();
+    var T = D.TYPES[st.me], need = document.fonts ? Promise.all([document.fonts.load('700 116px PicoSerif', T.n + '7개 중 맞혔어요0123456'), document.fonts.load('400 44px "Pretendard Variable"', T.t + T.l + '내 사주가 나를 이 중에 얘기는?')]).catch(function () {}) : Promise.resolve();
     need.then(function () {
       card().toBlob(function (bl) {
         b.disabled = false; if (!bl) { toast('다시 눌러 주세요', b); return; }
