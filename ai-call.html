@@ -799,12 +799,12 @@
       return fetch(SILK + '/api/ai-call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ('오류 ' + r.status)); return d; }); });
     };
-    fetch(WORKER + '/saju-test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ birth: birthIso, gender: gender, calendar: 'solar' }) })
+    fetch(WORKER + '/saju-test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ birth: birthIso, gender: gender, calendar: 'solar', hourUnknown: !time }) })
       .then(function (r) { return r.json(); })
       .then(function (sd) {
         if (!sd || !sd.summary) throw new Error('사주 계산 실패');
         var pl = sd.summary.pillars;
-        step(0, '사주 계산 — ' + [pl.year, pl.month, pl.day, pl.hour].join(' · '), true);
+        step(0, '사주 계산 — ' + [pl.year, pl.month, pl.day, pl.hour].filter(Boolean).join(' · '), true);
         step(1, '타고난 기운·달별 흐름 정리', false);
         // 깊은 원고(Sonnet)는 한 통화에 한 번이지만 원가의 대부분(130~260원)이다.
         // 그래서 **무료 3분만 쓰는 통화에서는 만들지 않는다** — 계산값·흐름표만 있는 quick 원고로 돈다.
@@ -835,10 +835,10 @@
         return helloDone.then(function () {
           if (!call || !call.alive) return;
           call.heardAt = Date.now();
-          if (persona().tarot) { aiTurn('(통화 연결됨. 타로 상담이다. 사주라는 말은 절대 하지 말고, 손님 이름을 부르며 "탄생 카드로 보니" 하고 성향을 한 문장으로 말한 다음, [짚을 거리]의 지난 일 하나를 "카드가 그러는데" 하며 짚어 가볍게 확인하고, 오늘 어떤 게 궁금한지 물어봐라.)', true); return; }
+          if (persona().tarot) { aiTurn('(통화 연결됨. 타로 상담이다. 사주라는 말은 절대 하지 말고, 손님 이름을 부르며 "탄생 카드로 보니" 하고 [타고난 성격] 줄에서 하나를 골라 한 문장으로 말한 다음, [짚을 거리]의 지난 일 하나를 "카드가 그러는데" 하며 짚어 가볍게 확인하고, 오늘 어떤 게 궁금한지 물어봐라.)', true); return; }
           aiTurn(TOPIC
-            ? '(통화 연결됨. 사주를 봤다. 네 캐릭터 말투 그대로, 손님 이름을 부르며 사주에서 느껴지는 성향을 한 문장으로 말하고, [짚을 거리]의 지난 일 하나를 짚어 "그러지 않으셨어요?" 하고 가볍게 확인한 다음, 손님이 「' + TOPIC + '」 때문에 전화했다는 걸 이미 안다는 듯이 바로 그 주제로 들어가라. 그 주제에 대해 궁금한 것 한 가지만 물어봐라.)'
-            : '(통화 연결됨. 사주를 봤다. 네 캐릭터 말투 그대로, 손님 이름을 부르며 사주에서 느껴지는 성향을 한 문장으로 말하고, [짚을 거리]의 지난 일 하나를 짚어 "그러지 않으셨어요?" 하고 가볍게 확인한 다음, 오늘 어떤 게 궁금해서 전화하셨는지 물어봐라.)', true);
+            ? '(통화 연결됨. 사주를 봤다. 네 캐릭터 말투 그대로, 손님 이름을 부르며 [타고난 성격]이나 [전문 자료] 줄에서 네 분야와 가장 가까운 것 하나를 골라 한 문장으로 말하고, [짚을 거리]의 지난 일 하나를 짚어 "그러지 않으셨어요?" 하고 가볍게 확인한 다음, 손님이 「' + TOPIC + '」 때문에 전화했다는 걸 이미 안다는 듯이 바로 그 주제로 들어가라. 그 주제에 대해 궁금한 것 한 가지만 물어봐라.)'
+            : '(통화 연결됨. 사주를 봤다. 네 캐릭터 말투 그대로, 손님 이름을 부르며 [타고난 성격]이나 [전문 자료] 줄에서 네 분야와 가장 가까운 것 하나를 골라 한 문장으로 말하고, [짚을 거리]의 지난 일 하나를 짚어 "그러지 않으셨어요?" 하고 가볍게 확인한 다음, 오늘 어떤 게 궁금해서 전화하셨는지 물어봐라.)', true);
         });
       })
       .catch(function (e) {
