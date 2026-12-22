@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 단톡방 케미 · 누가 약속 잡는 사람일까 · FORTUNA</title>
+<meta name="description" content="단톡방에 링크 하나만 올리세요. 친구가 들어올 때마다 우리 방 역할이 정해져요. 가입 없이 별명이랑 생일만.">
+<link rel="canonical" href="https://picolab.kr/crew.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="FORTUNA">
+<meta property="og:title" content="우리 단톡방 케미">
+<meta property="og:description" content="너 들어오면 우리 방 역할이 바뀌어요. 별명이랑 생일만 넣으면 끝.">
+<meta property="og:url" content="https://picolab.kr/crew.html"><meta property="og:image" content="https://picolab.kr/img/crew-og.jpg">
+<!--
+  crew.html (2026-12-22 사장님 "일이십대 애들이 공유 환장 파티 할 만한 거")
+  한 명이 방을 만들고 링크를 단톡방에 올리면 친구들이 별명·생일만 넣고 들어온다. 사람이 늘 때마다 역할이 다시 정해진다.
+  - 서버: 워커 src/crew.js (AI 안 부름, 비용 0). 생일은 저장하지 않는다. 방은 30일 뒤 지운다. 한 방 10명까지
+  - 글·계산: crew-data.js, 그림: me-data.js
+  - 세는 것: picoTrack crew_create · crew_join · crew_share · crew_card → 방 하나에 몇 명이 들어오고 새 방이 생기는지
+-->
+<style>
+@font-face{font-family:'PicoSerif';font-weight:700;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff2) format('woff2')}
+:root{--bg:#12151f;--card:#1a1e2b;--line:rgba(201,164,92,.22);--line2:rgba(201,164,92,.5);--ink:#ece4d2;--sub:#a59d8c;--gold:#c9a45c;--gold2:#e9d9b0;--rose:#e3b3a6}
+*{box-sizing:border-box;margin:0}html{color-scheme:dark}
+body{background:var(--bg) url('img/consult/night-bg.svg') top center/100% auto no-repeat;color:var(--ink);font:15px/1.65 'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:460px;margin:0 auto;padding:14px 18px calc(48px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;height:40px;margin-bottom:22px}
+.top a{color:var(--sub);text-decoration:none;font-size:14px}.top a.lg{font:700 15px 'PicoSerif',serif;letter-spacing:2px;color:var(--gold2);display:inline-flex;align-items:center}
+.top img{height:30px;margin-right:8px;filter:drop-shadow(0 2px 6px rgba(60,30,10,.35)) brightness(.78)}
+h1,h2{font-family:'PicoSerif','Noto Serif KR',serif;font-weight:700;letter-spacing:-.03em;line-height:1.35}
+h1{font-size:30px;color:var(--gold2)}h2{font-size:21px}
+.lead{color:var(--sub);margin:10px 0 24px}
+.hide{display:none!important}
+label.t{display:block;font-size:13px;color:var(--sub);margin:16px 0 6px}
+.row{display:flex;gap:8px}
+select{flex:1;min-width:0;height:48px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:#0e1119;color:var(--ink);font-size:16px;font-family:inherit}
+.seg{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--sub);font-size:15px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap}
+.seg[aria-pressed=true]{border-color:var(--gold);color:var(--gold2);font-weight:700;background:rgba(201,164,92,.1)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border-radius:14px;border:1px solid rgba(201,164,92,.7);background:rgba(201,164,92,.16);color:#f1e4c0;font-size:16px;font-weight:700;font-family:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.sub{background:none;border-color:var(--line);color:#cfc6b2;font-weight:600}
+.btn:active,.pick:active{transform:scale(.985)}.btn:disabled{opacity:.5}
+.btn:focus-visible,.pick:focus-visible,.seg:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.err{color:#f0a197;font-size:13.5px;min-height:22px;margin:10px 0 4px}
+.tiny{font-size:12.5px;color:#8e8776;text-align:center;margin-top:12px}
+.lead b{color:var(--gold2);font-weight:600}
+input{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0e1119;color:var(--ink);font-size:16px;font-family:inherit}input::placeholder{color:#6b6556}input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+svg.ic,.map svg path.ic{fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.faces{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.faces span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px}.faces svg{width:22px;height:22px}
+.name{text-align:center;padding:2px 0 18px}.name p{color:var(--sub);font-size:14px;margin-bottom:6px}.name h1{font-size:25px;line-height:1.45}
+.need{text-align:center;border:1px dashed var(--line2);border-radius:18px;padding:20px 16px;margin-bottom:14px;color:#cfc6b2}.need b{display:block;color:var(--gold2);font-size:17px;margin-bottom:2px}
+.who{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid rgba(201,164,92,.12)}.who:last-child{border:0}.who svg{flex:0 0 44px;height:44px}.who div{flex:1;min-width:0}.who small{color:var(--sub);font-size:13.5px}.who b{display:block;font-size:17px;color:var(--gold2);line-height:1.4}.who p{font-size:14.5px;color:#cfc6b2;line-height:1.55}.who.me small{color:var(--gold2);font-weight:600}
+.who button{flex:none;border:0;background:none;color:#8e8776;font-size:13px;font-family:inherit;padding:10px 0 10px 6px;cursor:pointer;white-space:nowrap}
+.map{margin:6px 0 4px}.map svg{display:block;width:100%;max-width:360px;margin:0 auto}
+.two{padding:12px 0;border-bottom:1px solid rgba(201,164,92,.12)}.two:last-child{border:0}.two b{font-size:16px;color:var(--ink)}.two p{font-size:14.5px;color:#cfc6b2}
+.acts{display:grid;gap:10px}
+.sec{border-top:1px solid var(--line);padding:22px 0 14px}.sec h2{margin-bottom:4px}
+.go{display:flex;align-items:center;gap:12px;padding:14px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(201,164,92,.12)}.go:last-child{border:0}.go span{flex:1;min-width:0}.go b{display:block;font-size:15.5px}.go small{color:var(--sub);font-size:13px}.go i{font-style:normal;color:var(--gold2);font-size:14px;white-space:nowrap}
+@media(max-width:345px){.name h1{font-size:22px}}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" integrity="sha384-TiCUE00h649CAMonG018J2ujOgDKW/kVWlChEuu4jK2vxfAAD0eZxzCKakxg55G4" crossorigin="anonymous" defer></script>
+<script src="analytics.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="lg" href="index.html"><img src="img/goddess/goddess.png" alt="">FORTUNA</a><a href="index.html">처음으로</a></div>
+
+  <main id="wait"><p class="lead" style="text-align:center;padding-top:60px">방을 여는 중이에요</p></main>
+
+  <main id="form" class="hide">
+    <h1 id="fTitle">우리 단톡방<br>케미</h1>
+    <p class="lead" id="fLead">링크를 단톡방에 올리면 친구가 들어올 때마다 우리 방 역할이 정해져요. <b>약속 잡는 사람</b>, <b>속으로 답장한 사람</b>은 누구일까요?</p>
+    <div class="faces hide" id="fFaces"></div>
+    <label class="t" for="nick" style="margin-top:0">친구들이 부르는 이름</label>
+    <input id="nick" maxlength="8" autocomplete="off" placeholder="여덟 글자까지">
+    <label class="t" for="y">생일</label>
+    <div class="row"><select id="y" aria-label="년"><option value="">년</option></select><select id="m" aria-label="월"><option value="">월</option></select><select id="d" aria-label="일"><option value="">일</option></select></div>
+    <div class="row" style="margin-top:8px" id="cal"><button class="seg" type="button" data-v="solar" aria-pressed="true">양력</button><button class="seg" type="button" data-v="lunar" aria-pressed="false">음력</button><button class="seg" type="button" data-v="leap" aria-pressed="false">음력 윤달</button></div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" id="go" type="button">방 만들기</button>
+    <p class="tiny">생일은 저장하지 않아요.<br>친구에게도 안 보여요. 방은 30일 뒤에 지워져요.</p>
+  </main>
+
+  <main id="room" class="hide" aria-live="polite">
+    <div class="name" id="name"></div>
+    <div id="need"></div>
+    <div class="acts" style="margin:0 0 26px"><button class="btn" id="bShare" type="button">단톡방에 링크 보내기</button><button class="btn sub hide" id="bCard" type="button">우리 방 카드 저장</button></div>
+    <section class="sec"><h2>우리 방 역할</h2><div id="list"></div></section>
+    <section class="sec hide" id="chem"><h2>잘 통하는 사이</h2><div class="map" id="map"></div><div id="twos"></div></section>
+    <section class="sec"><h2>더 해 볼까요?</h2>
+      <a class="go" href="#" id="newRoom"><span><b>다른 단톡방에서도 해 보기</b><small>방을 새로 만들어요</small></span><i>만들기</i></a>
+      <a class="go" href="me.html" data-event="crew_to_me"><span><b>이 중에 내 얘기는?</b><small>내 사주가 나를 몇 개 맞힐까</small></span><i>골라 보기</i></a>
+      <a class="go" href="ai-call.html?p=fortuna" data-event="crew_to_call"><span><b>그 사람 마음이 궁금할 때</b><small>AI 타로 상담사와 통화 · 첫 3분 무료</small></span><i>전화하기</i></a>
+    </section>
+    <p class="tiny">재미로 보는 사주 놀이예요. 진지하게 싸우지 않기.<br><button id="out" type="button" style="border:0;background:none;color:#8e8776;text-decoration:underline;font:inherit;padding:10px;cursor:pointer">이 방에서 나가기</button></p>
+  </main>
+
+  <main id="gone" class="hide"><h1>방이 없어요</h1><p class="lead" id="goneMsg"></p><button class="btn" type="button" id="goneNew">새 방 만들기</button></main>
+</div>
+<script src="me-data.js?v=2"></script>
+<script src="crew-data.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, T = window.ME.TYPES, C = window.CREW, API = 'https://fortuna.kkdmb7.workers.dev/crew/';
+  var R = new URLSearchParams(location.search).get('r') || '', from = '', ms = [], max = 10, timer = null, polls = 0, sig = '';
+  function mine() { try { return JSON.parse(localStorage.getItem('pico_crew') || '{}') || {}; } catch (e) { return {}; } }
+  function keep(r, v) { try { var o = mine(); if (v) o[r] = v; else delete o[r]; localStorage.setItem('pico_crew', JSON.stringify(o)); } catch (e) {} }
+  function me() { return mine()[R] || null; }
+  function track(n, m) { try { if (window.picoTrack) window.picoTrack(n, m); } catch (e) {} }
+  function show(id) { ['wait', 'form', 'room', 'gone'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); }); }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function svg(i) { return '<svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><path d="' + T[i].d + '"/></svg>'; }
+  function post(p, b) { return fetch(API + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }); }
+
+  // ── 들어오기 ──
+  function opt(el, a, b, u) { for (var i = a, s = a < b ? 1 : -1; i !== b + s; i += s) el.add(new Option(i + u, i)); }
+  opt($('y'), new Date().getFullYear(), 1930, '년'); opt($('m'), 1, 12, '월'); opt($('d'), 1, 31, '일');
+  try { var pf = JSON.parse(localStorage.getItem('pico_profile') || 'null'); if (pf && pf.year) { $('y').value = pf.year; $('m').value = +pf.month; $('d').value = +pf.day; } } catch (e) {}
+  $('cal').onclick = function (e) { var b = e.target.closest('.seg'); if (b) Array.prototype.forEach.call($('cal').children, function (x) { x.setAttribute('aria-pressed', String(x === b)); }); };
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function openForm(list) {
+    if (R) {
+      $('fTitle').innerHTML = '너 들어오면<br>역할이 바뀌어요';
+      $('fLead').innerHTML = list.length + '명이 먼저 와 있어요. ' + (list.length < 3 ? '<b>' + (3 - list.length) + '명만 더</b> 오면 역할이 정해져요.' : '내 자리는 어디일까요?');
+      $('fFaces').innerHTML = list.map(function (m) { return '<span>' + svg(m.stem) + esc(m.nick) + '</span>'; }).join(''); $('fFaces').classList.remove('hide');
+      $('go').textContent = '들어가기';
+      if (list.length >= max) { $('err').textContent = '이 방은 ' + max + '명이 다 찼어요.'; $('go').textContent = '새 방 만들기'; from = R; R = ''; }
+    }
+    show('form');
+  }
+  $('go').onclick = function () {
+    var n = $('nick').value.trim(), y = +$('y').value, m = +$('m').value, d = +$('d').value, cal = $('cal').querySelector('[aria-pressed=true]').dataset.v, b = this, was = b.textContent;
+    if (!n) { $('err').textContent = '이름을 적어 주세요.'; $('nick').focus(); return; }
+    if (!y || !m || !d) { $('err').textContent = '생일을 골라 주세요.'; return; }
+    if (cal === 'solar' && new Date(y, m - 1, d).getDate() !== d) { $('err').textContent = m + '월에는 ' + d + '일이 없어요.'; return; }
+    if (cal !== 'solar' && d > 30) { $('err').textContent = '음력은 30일까지 있어요.'; return; }
+    $('err').textContent = ''; b.disabled = true; b.textContent = '들어가는 중';
+    post(R ? 'join' : 'create', { room: R, from: from, nick: n, birth: y + '-' + two(m) + '-' + two(d), hourUnknown: true, calendar: cal }).then(function (r) {
+      if (!r.ok) { $('err').textContent = r.error || '잠시 뒤 다시 해 주세요.'; return; }
+      track(R ? 'crew_join' : 'crew_create', { room: r.room, n: r.members.length, from: from || undefined });
+      R = r.room; keep(R, { id: r.id, token: r.token }); history.replaceState(null, '', '?r=' + R); max = r.max; enter(r.members);
+    }).catch(function () { $('err').textContent = '연결이 안 됐어요. 다시 눌러 주세요.'; }).then(function () { b.disabled = false; b.textContent = was; });
+  };
+
+  // ── 방 ──
+  function enter(list) { ms = list; sig = ''; show('room'); scrollTo(0, 0); draw(); poll(); }
+  function mapSvg(ps) {
+    var n = ms.length, cx = 180, cy = 170, r = n > 7 ? 138 : 122, q = n > 7 ? 21 : 25, pt = ms.map(function (m, i) { var a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }), h = '<svg viewBox="0 0 360 345" role="img" aria-label="잘 통하는 사이를 선으로 이은 그림">';
+    ps.forEach(function (p, i) { h += '<path fill="none" d="M' + pt[p.a] + 'Q' + [cx, cy] + ' ' + pt[p.b] + '" stroke="#c9a45c" stroke-width="' + (i ? 1.4 : 3) + '" opacity="' + (i ? .4 : 1) + '"/>'; });
+    ms.forEach(function (m, i) { var x = pt[i][0], y = pt[i][1]; h += '<circle cx="' + x + '" cy="' + y + '" r="' + q + '" fill="#1a1e2b" stroke="rgba(201,164,92,.5)"/><g transform="translate(' + (x - q * .6) + ' ' + (y - q * .6) + ') scale(' + q * .012 + ')"><path class="ic" d="' + T[m.stem].d + '" style="stroke-width:4.5"/></g><text x="' + x + '" y="' + (y + q + 15) + '" text-anchor="middle" fill="#ece4d2" stroke="#12151f" stroke-width="4" paint-order="stroke" font-size="' + (n > 7 ? 12.5 : 14) + '" font-family="Pretendard Variable,Pretendard,sans-serif">' + esc(n > 7 && m.nick.length > 5 ? m.nick.slice(0, 4) + '…' : m.nick) + '</text>'; });
+    return h + '</svg>';
+  }
+  function draw() {
+    var k = me(), n = ms.length, s = JSON.stringify(ms); if (s === sig) return; sig = s;
+    var i = ms.map(function (m) { return m.id; }).indexOf(k && k.id), boss = i >= 0 && ms[i].owner, on = n >= 3, ro = on ? C.roles(ms) : null;
+    if (n >= 5) { var L = C.line(ms); $('name').innerHTML = '<p>우리 방은</p><h1>' + esc(L[0]) + '<br>' + esc(L[1]) + '</h1>'; }
+    else $('name').innerHTML = '<p>지금 ' + n + '명</p><h1>' + (on ? '우리 방 역할이<br>정해졌어요' : '친구를 불러야<br>시작돼요') + '</h1>';
+    $('need').innerHTML = n < 3 ? '<div class="need"><b>' + (3 - n) + '명 더 오면 역할이 열려요</b>링크를 단톡방에 올려 주세요</div>' : n < 5 ? '<div class="need"><b>' + (5 - n) + '명 더 오면 "우리 방은 어떤 방"이 열려요</b>들어올 때마다 역할도 다시 정해져요</div>' : '';
+    $('list').innerHTML = ms.map(function (m, j) {
+      var x = boss && j !== i ? '<button type="button" data-kick="' + m.id + '" aria-label="' + esc(m.nick) + ' 내보내기">빼기</button>' : '';
+      return '<div class="who' + (j === i ? ' me' : '') + '">' + svg(m.stem) + '<div><small>' + esc(m.nick) + (j === i ? ' (나)' : '') + ' · ' + T[m.stem].n + '</small>' + (on ? '<b>' + esc(ro[j][0]) + '</b><p>' + esc(ro[j][1]) + '</p>' : '<p>' + T[m.stem].l + ' 사람</p>') + '</div>' + x + '</div>';
+    }).join('');
+    $('chem').classList.toggle('hide', n < 2); $('bCard').classList.toggle('hide', !on);
+    if (n >= 2) {
+      var ps = C.pairs(ms), top = ps.slice(0, n < 4 ? 1 : 3), my = i >= 0 ? ps.filter(function (p) { return p.a === i || p.b === i; })[0] : null, h = '';
+      $('map').innerHTML = n >= 3 ? mapSvg(top) : '';
+      function row(t, p) { return '<div class="two"><b>' + t + '</b><p>' + esc(C.pairText(ms, p)) + '</p></div>'; }
+      h += row(esc(ms[top[0].a].nick) + ' · ' + esc(ms[top[0].b].nick), top[0]);
+      if (my && my !== top[0]) h += row('나랑 제일 잘 통하는 사람은 ' + esc(ms[my.a === i ? my.b : my.a].nick), my);
+      if (n >= 4) h += '<div class="two"><b>다퉜을 때 풀어 주는 사람은 ' + esc(ms[C.healer(ms)].nick) + '</b><p>양쪽 얘기를 다 들어 주는 자리예요. 가끔은 이 사람 얘기도 들어 주세요.</p></div>';
+      $('twos').innerHTML = h;
+    }
+  }
+  function load() { return fetch(API + 'room?id=' + encodeURIComponent(R)).then(function (r) { return r.json(); }); }
+  // 보고 있을 때만 15초에 한 번, 최대 10분. 다른 앱에 갔다 오면 바로 새로 읽는다
+  function poll() { clearInterval(timer); polls = 0; timer = setInterval(function () { if (document.hidden) return; if (++polls > 40 || ms.length >= max) { clearInterval(timer); return; } fresh(); }, 15000); }
+  function fresh() { load().then(function (r) { if (r.ok && !$('room').classList.contains('hide')) { ms = r.members; draw(); } }).catch(function () {}); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && R && !$('room').classList.contains('hide')) { fresh(); poll(); } });
+  $('list').onclick = function (e) {
+    var b = e.target.closest('[data-kick]'), k = me(); if (!b || !k) return;
+    if (b.dataset.sure) { b.disabled = true; post('leave', { room: R, id: k.id, token: k.token, target: +b.dataset.kick }).then(function (r) { if (r.ok) { ms = r.members; draw(); } else b.disabled = false; }).catch(function () { b.disabled = false; }); }
+    else { b.dataset.sure = 1; b.textContent = '정말 빼기'; setTimeout(function () { if (b.isConnected && !b.disabled) { delete b.dataset.sure; b.textContent = '빼기'; } }, 3000); }
+  };
+  $('out').onclick = function () {
+    var k = me(), b = this; if (!k) { location.href = 'crew.html'; return; }
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '한 번 더 누르면 나가요'; setTimeout(function () { delete b.dataset.sure; b.textContent = '이 방에서 나가기'; }, 3000); return; }
+    post('leave', { room: R, id: k.id, token: k.token }).then(function (r) { if (r.ok) { keep(R, null); location.href = 'crew.html'; } }).catch(function () {});
+  };
+  $('newRoom').onclick = function (e) { e.preventDefault(); from = R; R = ''; clearInterval(timer); history.replaceState(null, '', 'crew.html'); $('fTitle').innerHTML = '새 단톡방<br>케미'; $('fFaces').classList.add('hide'); $('go').textContent = '방 만들기'; show('form'); scrollTo(0, 0); };
+  $('goneNew').onclick = function () { R = ''; history.replaceState(null, '', 'crew.html'); $('go').textContent = '방 만들기'; show('form'); };
+
+  // ── 나누기 ──
+  var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  function flash(b, t) { var o = b.textContent; b.textContent = t; setTimeout(function () { b.textContent = o; }, 1800); }
+  $('bShare').onclick = function () {
+    var b = this, url = 'https://picolab.kr/crew.html?r=' + R, n = ms.length, ro = n >= 3 ? C.roles(ms) : null, k = me(), i = ms.map(function (m) { return m.id; }).indexOf(k && k.id);
+    var text = ro ? (i >= 0 ? '나 우리 방에서 [' + ro[i][0] + '] 나왔어. ' : '') + '너 들어오면 역할 또 바뀜' : '우리 단톡방 역할 정해 준대. ' + (3 - n) + '명만 더 들어오면 열려';
+    track('crew_share', { room: R, n: n });
+    if (mobile && navigator.share) { navigator.share({ title: '우리 단톡방 케미', text: text, url: url }).catch(function () {}); return; }
+    try { if (window.Kakao && Kakao.Share) { if (!Kakao.isInitialized()) Kakao.init('2543c896dead8185e2edfa0976396f25'); Kakao.Share.sendDefault({ objectType: 'feed', content: { title: '우리 단톡방 케미', description: text, imageUrl: 'https://picolab.kr/img/crew-og.jpg', link: { mobileWebUrl: url, webUrl: url } }, buttons: [{ title: '들어가기', link: { mobileWebUrl: url, webUrl: url } }] }); return; } } catch (e) {}
+    if (navigator.clipboard) navigator.clipboard.writeText(text + '\n' + url).then(function () { flash(b, '링크를 복사했어요'); }, function () { prompt('이 주소를 단톡방에 올려 주세요', url); }); else prompt('이 주소를 단톡방에 올려 주세요', url);
+  };
+  function card() {
+    var n = ms.length, ro = C.roles(ms), cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; var c = cv.getContext('2d'), sans = '"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif', serif = 'PicoSerif,serif';
+    c.fillStyle = '#12151f'; c.fillRect(0, 0, 1080, 1920);
+    c.textAlign = 'center'; c.fillStyle = '#a59d8c'; c.font = '500 40px ' + sans; c.fillText(n >= 5 ? '우리 방은' : '우리 단톡방 케미', 540, 310);
+    c.fillStyle = '#e9d9b0'; c.font = '700 60px ' + serif; var L = n >= 5 ? C.line(ms) : ['역할이', '정해졌어요'];
+    L.forEach(function (t, i) { var f = 60; while (c.measureText(t).width > 940 && f > 36) c.font = '700 ' + (f -= 2) + 'px ' + serif; c.fillText(t, 540, 395 + i * 82); });
+    var y0 = 560, h = Math.min(150, 1010 / n); c.textAlign = 'left';
+    ms.forEach(function (m, i) {
+      var y = y0 + i * h; c.strokeStyle = 'rgba(201,164,92,.22)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(100, y); c.lineTo(980, y); c.stroke();
+      var z = Math.min(.8, h / 145); c.save(); c.translate(104, y + (h - 100 * z) / 2); c.scale(z, z); c.strokeStyle = '#c9a45c'; c.lineWidth = 3; c.lineCap = c.lineJoin = 'round'; c.stroke(new Path2D(T[m.stem].d)); c.restore();
+      c.fillStyle = '#a59d8c'; c.font = '500 ' + (h > 120 ? 34 : 30) + 'px ' + sans; c.fillText(m.nick, 218, y + h / 2 - 12);
+      var f = h > 120 ? 46 : 40; c.fillStyle = '#ece4d2'; c.font = '700 ' + f + 'px ' + sans; while (c.measureText(ro[i][0]).width > 750) c.font = '700 ' + (f -= 2) + 'px ' + sans; c.fillText(ro[i][0], 218, y + h / 2 + (h > 120 ? 40 : 32));
+    });
+    c.textAlign = 'center'; c.fillStyle = '#a59d8c'; c.font = '500 34px ' + sans; c.fillText('우리 방도 해 보기  picolab.kr/crew.html', 540, 1650);
+    return cv;
+  }
+  $('bCard').onclick = function () {
+    var b = this; b.disabled = true; track('crew_card', { room: R, n: ms.length });
+    var txt = ms.map(function (m) { return m.nick; }).join('') + C.roles(ms).map(function (r) { return r[0]; }).join('') + C.line(ms).join('') + '우리 방은단톡케미역할이정해졌어요도 해 보기';
+    Promise.all([document.fonts.load('700 60px PicoSerif', txt), document.fonts.load('700 46px "Pretendard Variable"', txt), document.fonts.load('500 34px "Pretendard Variable"', txt)]).catch(function () {}).then(function () {
+      card().toBlob(function (bl) {
+        b.disabled = false; if (!bl) { flash(b, '다시 눌러 주세요'); return; }
+        var f = new File([bl], 'fortuna_crew.png', { type: 'image/png' });
+        if (mobile && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+        var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = f.name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); flash(b, '저장했어요');
+      }, 'image/png');
+    });
+  };
+
+  // ── 시작 ──
+  if (!R) show('form');
+  else load().then(function (r) {
+    if (!r.ok) { $('goneMsg').textContent = r.error || '주소를 다시 봐 주세요.'; keep(R, null); show('gone'); return; }
+    max = r.max; var k = me(); if (k && r.members.some(function (m) { return m.id === k.id; })) enter(r.members); else openForm(r.members);
+  }).catch(function () { $('wait').innerHTML = '<p class="lead" style="text-align:center;padding-top:60px">연결이 안 됐어요. 새로 고쳐 주세요.</p>'; });
+})();
+</script>
+</body>
+</html>

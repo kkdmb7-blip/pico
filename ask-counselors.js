@@ -31,8 +31,9 @@
   // 처음 온 손님이 가볍게 시작하는 자리(홈 제목 위 [data-me]). 이미 해 본 손님에게는 내 결과를 보여준다
   function meRow() {
     var r = null; try { r = JSON.parse(localStorage.getItem('pico_me') || 'null'); } catch (e) {}
-    return r && r.n ? row('ask-me', 'me.html', '나는 ' + esc(r.n) + ' 같은 사람', '내 사주가 나를 ' + (+r.of) + '개 중 ' + (+r.ok) + '개 맞혔어요', '다시 하기', 'ask_me')
-      : row('ask-me', 'me.html', '이 중에 내 얘기는?', '내 사주가 나를 몇 개나 맞힐까', '골라 보기', 'ask_me');
+    var crew = row('ask-crew', 'crew.html', '우리 단톡방 케미', '누가 약속 잡는 사람일까', '방 만들기', 'ask_crew');   // 12-22 친구를 불러야 완성되는 놀이
+    return (r && r.n ? row('ask-me', 'me.html', '나는 ' + esc(r.n) + ' 같은 사람', '내 사주가 나를 ' + (+r.of) + '개 중 ' + (+r.ok) + '개 맞혔어요', '다시 하기', 'ask_me')
+      : row('ask-me', 'me.html', '이 중에 내 얘기는?', '내 사주가 나를 몇 개나 맞힐까', '골라 보기', 'ask_me')) + crew;
   }
   function draw(el) {
     var h = '', all = el.getAttribute('data-ask') !== 'ai';
