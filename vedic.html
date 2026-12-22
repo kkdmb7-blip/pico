@@ -271,11 +271,12 @@
 </nav>
 
 <div id="profile-bar-root"></div>
-<script src="profile-bar.js?v=night1"></script>
+<script src="profile-bar.js?v=night2"></script>
+<script src="birth-gate.js?v=1"></script>
 
 <main class="main">
   <h1 class="page-title">베딕 <em>점성술</em></h1>
-  <p class="page-sub" id="page-sub">출생 시각 기준 사이드리얼 행성 배치 분석</p>
+  <p class="page-sub" id="page-sub">인도 점성술로 지금 지나는 시기를 봐요</p>
 
   <div class="status-msg" id="status"><span class="spinner"></span>베딕 차트 계산 중…</div>
 
@@ -1717,9 +1718,10 @@ async function loadVedic(year, month, day, hour, gender) {
   const gender = p.get('gender') || 'male';
 
   if (!year || !month || !day) {
+    if (window.PicoBirthGate && PicoBirthGate.redirectFromProfile()) return;
     const s = document.getElementById('status');
-    s.className = 'status-msg visible err';
-    s.textContent = VEDIC_LANG === 'ja' ? 'URLに生年月日パラメータがありません。(year, month, day 必須)' : 'URL에 생년월일 파라미터가 없습니다. (year, month, day 필수)';
+    const g = document.createElement('div'); s.insertAdjacentElement('afterend', g);
+    if (window.PicoBirthGate) PicoBirthGate.mount(g, { title: '지금 지나는 시기 보기', sub: '생일을 넣으면 지금 어떤 시기를 지나고 있는지 보여 드려요. 시간까지 넣으면 더 정확해요.', btn: '보기' });
     return;
   }
 

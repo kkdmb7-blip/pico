@@ -5,17 +5,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <script>(function(){try{var t=new URLSearchParams(location.search).get('theme');if(t==='default'){try{localStorage.removeItem('pico_theme');}catch(e){}return;}if(t&&['obsidian','jade','wine','midnight'].indexOf(t)>=0){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('pico_theme',t);}catch(e){}}else{try{var s=localStorage.getItem('pico_theme');if(s&&['obsidian','jade','wine','midnight'].indexOf(s)>=0)document.documentElement.setAttribute('data-theme',s);}catch(e){}}}catch(e){}})();</script>
-<title>PICO Lab · AI 운세 플랫폼</title>
-<meta name="description" content="사주·베딕·자미두수·기문둔갑·서양점성술을 AI로 해석하는 운세 플랫폼. 12종 AI 리포트와 궁합 분석, 전문가 상담까지 한곳에서.">
-<meta property="og:title" content="PICO Lab · AI 운세 플랫폼">
-<meta property="og:description" content="사주·베딕·자미두수·기문둔갑·서양점성술을 AI로 해석합니다. 12종 AI 리포트와 궁합 분석.">
+<title>FORTUNA 포르투나 · AI 상담사에게 전화로 묻는 운세</title>
+<meta name="description" content="AI 상담사 여섯 명이 전화로 사주·타로를 봐 드려요. 첫 3분 무료. 오늘 운세·궁합·리포트도 한곳에서.">
+<meta property="og:title" content="FORTUNA 포르투나 · AI 상담사에게 전화로 묻는 운세">
+<meta property="og:description" content="AI 상담사 여섯 명이 전화로 사주·타로를 봐 드려요. 첫 3분 무료. 오늘 운세·궁합·리포트도 한곳에서.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://picolab.kr/">
 <meta property="og:image" content="https://picolab.kr/img/goddess/goddess-app.png?v=2">
-<meta property="og:site_name" content="PICO Lab">
+<meta property="og:site_name" content="FORTUNA 포르투나">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PICO Lab · AI 운세 플랫폼">
-<meta name="twitter:description" content="사주·베딕·자미두수·기문둔갑·서양점성술을 AI로 해석합니다.">
+<meta name="twitter:title" content="FORTUNA 포르투나 · AI 상담사에게 전화로 묻는 운세">
+<meta name="twitter:description" content="AI 상담사 여섯 명이 전화로 사주·타로를 봐 드려요. 첫 3분 무료. 오늘 운세·궁합·리포트도 한곳에서.">
 <meta name="twitter:image" content="https://picolab.kr/img/goddess/goddess-app.png?v=2">
 <meta name="theme-color" content="#12151f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1213,9 +1213,9 @@
 
 /* 맨 위 */
 #tabHome .hero{text-align:left;max-width:640px;margin:0 auto;padding:36px 24px 6px !important;}
-#tabHome .hero h1{font-size:29px;font-weight:700;line-height:1.38;color:var(--pc-ink);}
+#tabHome .hero h1{font-size:24px;font-weight:700;line-height:1.38;color:var(--pc-ink);}
 #tabHome .hero h1 em{color:var(--pc-red);font-weight:700;}
-#tabHome .hero p{font-size:14px !important;color:var(--pc-sub) !important;}
+#tabHome .hero p{font-size:14px !important;color:var(--pc-sub) !important;word-break:keep-all;}
 #tabHome .hero-date{font-size:12.5px;color:var(--pc-sub);margin-bottom:10px;position:relative;}
 
 /* 카드: 한 가지 모양 */
@@ -1285,14 +1285,14 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
     오늘 하루는<br><em>어떤 흐름일까요?</em>
   </h1>
   <p style="color:var(--muted);font-size:14px;margin-bottom:6px;line-height:1.7;position:relative;">
-    생년월일을 넣으면 사주·점성술·베딕·자미두수·기문둔갑<br>다섯 가지로 오늘을 함께 봐 드려요
+    생일만 넣으면 오늘 점수와 흐름을 바로 보여 드려요.<br>가입 없이, 이 폰에만 저장돼요.
   </p>
 </section>
 
 <!-- 히어로 빠른 입력 -->
 <section style="padding:16px 16px;max-width:500px;margin:0 auto;position:relative;z-index:1;" id="heroInputWrap">
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;">
-    <div class="saju-form-group">
+    <div class="saju-form-group" style="display:none">
       <label>이름</label>
       <input type="text" id="heroName" placeholder="이름을 입력해주세요" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:#1a120a;font-size:14px;outline:none;">
     </div>
@@ -1305,15 +1305,15 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
       </div>
     </div>
     <div class="saju-form-group">
-      <label>태어난 시간</label>
+      <label>태어난 시간 <span style="font-weight:400">(몰라도 괜찮아요)</span></label>
       <div style="display:flex;gap:8px;">
         <select id="heroHour" style="flex:1.1;">
-          <option value="unknown">시 모름</option>
+          <option value="unknown" selected>시 모름</option>
           <option value="0">0시</option><option value="1">1시</option><option value="2">2시</option>
           <option value="3">3시</option><option value="4">4시</option><option value="5">5시</option>
           <option value="6">6시</option><option value="7">7시</option><option value="8">8시</option>
           <option value="9">9시</option><option value="10">10시</option><option value="11">11시</option>
-          <option value="12" selected>12시</option><option value="13">13시</option><option value="14">14시</option>
+          <option value="12">12시</option><option value="13">13시</option><option value="14">14시</option>
           <option value="15">15시</option><option value="16">16시</option><option value="17">17시</option>
           <option value="18">18시</option><option value="19">19시</option><option value="20">20시</option>
           <option value="21">21시</option><option value="22">22시</option><option value="23">23시</option>
@@ -1324,8 +1324,8 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
     <div class="saju-form-group">
       <label>성별</label>
       <div class="saju-gender-row">
-        <button class="saju-gender-btn active" id="heroGenderM" onclick="selectHeroGender('M')">남성 ♂</button>
-        <button class="saju-gender-btn" id="heroGenderF" onclick="selectHeroGender('F')">여성 ♀</button>
+        <button class="saju-gender-btn active" id="heroGenderM" onclick="selectHeroGender('M')">남성</button>
+        <button class="saju-gender-btn" id="heroGenderF" onclick="selectHeroGender('F')">여성</button>
       </div>
     </div>
     <button class="saju-submit-btn" onclick="goScoreHero()" data-event="hero_submit">오늘 운세 보기</button>
@@ -1351,7 +1351,7 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 20px 16px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div>
-        <div data-i18n="score_label" style="font-size:10px;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">사주·점성술·베딕·자미·기문 종합</div>
+        <div data-i18n="score_label" style="font-size:10px;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">다섯 가지 점술을 합친 점수</div>
         <h2 id="mainScoreTitle" style="font-size:20px;font-weight:700;margin:0;color:var(--text);"><span data-i18n="score_today" style="color:var(--gold);">오늘의 운세</span> <span data-i18n="score_score">점수</span></h2>
       </div>
       <p id="scoreTodayDate" style="font-size:11px;color:var(--muted);margin:0;text-align:right;"></p>
@@ -1418,14 +1418,14 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;">
     <div style="padding:18px 18px 14px;display:flex;align-items:flex-start;justify-content:space-between;">
       <div>
-        <div style="font-size:9.5px;letter-spacing:0.18em;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">기문둔갑 · 일가 기반</div>
-        <h2 style="font-size:19px;font-weight:700;margin:0;color:var(--text);">이번 주 <span style="color:var(--gold);">기문 일운</span></h2>
+        <div style="font-size:9.5px;letter-spacing:0.18em;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">기문둔갑으로 본 날짜별 흐름</div>
+        <h2 style="font-size:19px;font-weight:700;margin:0;color:var(--text);">이번 주 <span style="color:var(--gold);">좋은 날</span></h2>
       </div>
       <div id="qimenTodayChip" style="flex-shrink:0;"></div>
     </div>
     <div id="qimenChartRow" style="padding:0 14px 14px;"></div>
     <div id="qimenWeeklyDetail" style="margin:0 14px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;display:none;"></div>
-    <div style="padding:0 0 13px;text-align:center;font-size:10px;color:rgba(107,107,133,0.38);">탭하면 상세 · 기문둔갑 페이지에서 전체 포국 확인</div>
+    <div style="padding:0 0 13px;text-align:center;font-size:10px;color:rgba(107,107,133,0.38);">날짜를 누르면 자세히 볼 수 있어요</div>
   </div>
 </section>
 <!-- 오늘의 명언 카드 -->
@@ -1448,7 +1448,7 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
 <!-- 분석 바로가기 (2026-12-08 간소화: 궁합 세 칸 → 한 칸) -->
 <section class="section-why">
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px 16px 16px;">
-    <div style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:16px;font-weight:700;color:var(--text);margin:0 2px 12px;">분석 바로가기</div>
+    <div style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:16px;font-weight:700;color:var(--text);margin:0 2px 12px;">직접 보기</div>
     <div class="why-grid">
       <div class="why-card" onclick="openSajuModal()" style="cursor:pointer;">
         <h3 data-i18n="why_saju_title">사주</h3>
@@ -1481,20 +1481,26 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
         <p data-i18n="why_qimen_desc">언제 움직이면 좋은지</p>
         <div data-i18n="why_qimen_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#3a8f4d;background:rgba(123,198,126,0.1);border:1px solid rgba(123,198,126,0.3);border-radius:8px;padding:4px 10px;">기문 포국</div>
       </div>
+      <div class="why-card" onclick="openGunghapModal()" style="cursor:pointer;">
+        <h3>사주 궁합</h3>
+        <p>사주만으로 보는 두 사람</p>
+        <div data-i18n="why_ghs_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;">사주 궁합</div>
       </div>
-      <div class="why-card why-card-full" style="cursor:default;flex-direction:column;align-items:stretch;gap:10px;">
+      <div class="why-card" onclick="location.href='/vedic-match.html'" style="cursor:pointer;">
+        <h3>인도 점성술 궁합</h3>
+        <p>베딕으로 보는 두 사람</p>
+        <div data-i18n="why_ghv_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;">베딕 궁합</div>
+      </div>
+      </div>
+      <div class="why-card why-card-full" onclick="location.href='/gunghap2.html'" style="cursor:pointer;">
         <div class="why-card-body">
           <h3>궁합</h3>
-          <p>두 사람의 흐름이 얼마나 잘 맞는지 살펴봐요</p>
+          <p>두 사람이 얼마나 잘 맞는지, 생일 두 개면 돼요</p>
         </div>
-        <div style="display:flex;gap:6px;">
-          <button class="gh-chip" onclick="openGunghapModal()">사주 궁합</button>
-          <button class="gh-chip" onclick="location.href='/gunghap2.html'">3엔진 궁합</button>
-          <button class="gh-chip" onclick="location.href='/vedic-match.html'">베딕 궁합</button>
-        </div>
+        <div data-i18n="why_gh_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;">궁합 보기</div>
       </div>
     </div>
-    <button type="button" id="whyMoreBtn" onclick="var m=document.getElementById('whyMore'),o=m.style.display!=='contents';m.style.display=o?'contents':'none';this.textContent=o?'접기':'다른 점술 더 보기 · 점성술·베딕·자미두수·기문둔갑';" style="display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;background:none;border:1px solid var(--pc-line2);color:var(--text2);font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">다른 점술 더 보기 · 점성술·베딕·자미두수·기문둔갑</button>
+    <button type="button" id="whyMoreBtn" onclick="var m=document.getElementById('whyMore'),o=m.style.display!=='contents';m.style.display=o?'contents':'none';this.textContent=o?'접기':'다른 점술 더 보기';" style="display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;background:none;border:1px solid var(--pc-line2);color:var(--text2);font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">다른 점술 더 보기</button>
   </div>
 </section>
 <!-- 오늘의 추천 리포트 (로그인 + 프로필 있을 때만) -->
@@ -2125,7 +2131,7 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
       <img id="mypageAvatar" src="" style="width:48px;height:48px;border-radius:50%;object-fit:cover;display:none;">
       <div>
         <div id="mypageName" style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:17px;font-weight:700;margin-bottom:2px;"></div>
-        <div data-i18n="myp_member" style="font-size:11px;color:var(--muted);">PICO Lab 회원</div>
+        <div data-i18n="myp_member" style="font-size:11px;color:var(--muted);">FORTUNA 회원</div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
         <div id="mypageOrbBadge" style="font-size:12px;font-weight:700;color:var(--orb);background:var(--orb-bg);border:1px solid var(--orb-border);border-radius:20px;padding:5px 12px;white-space:nowrap;">— Orb</div>
@@ -2683,13 +2689,13 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
 </div>
 
 <footer id="mainFooter">
-  <div data-i18n="footer_copy">© 2026 PICO Lab · AI 운세 연구소</div>
+  <div data-i18n="footer_copy">© 2026 피코랩 · FORTUNA</div>
   <div style="margin-top:6px;">
     <a data-i18n="footer_terms" href="terms.html" style="text-decoration:underline;">이용약관</a>
     <span style="margin:0 8px;opacity:0.35;">·</span>
     <a data-i18n="footer_privacy" href="privacy.html" style="text-decoration:underline;">개인정보처리방침</a>
-    <span style="margin:0 8px;opacity:0.35;">·</span>
-    <a href="http://pf.kakao.com/_krjxjn" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:rgba(254,229,0,0.45);color:#7a6030;border-radius:8px;font-weight:600;font-size:12px;text-decoration:none;border:1px solid rgba(254,229,0,0.6);"><i class="pi pi-chat"></i> <span data-i18n="footer_kakao_ch">카카오 채널 추가</span></a>
+    <br>
+    <a href="http://pf.kakao.com/_krjxjn" target="_blank" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 14px;background:rgba(254,229,0,0.10);color:#e9d9b0;border-radius:8px;font-weight:600;font-size:12px;text-decoration:none;border:1px solid rgba(254,229,0,0.35);"><i class="pi pi-chat"></i> <span data-i18n="footer_kakao_ch">카카오 채널 추가</span></a>
   </div>
   <div data-i18n="footer_disclaimer" style="margin-top:8px;font-size:11px;opacity:0.65;">본 서비스의 운세 분석은 오락 및 참고 목적으로 제공됩니다.</div>
 </footer>
@@ -6916,7 +6922,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
 (function(){
   var I18N = {
     ko: {
-      page_title: 'PICO Lab · AI 운세 플랫폼',
+      page_title: 'FORTUNA 포르투나 · AI 상담사에게 전화로 묻는 운세',
       lang_toggle: 'JA',
       kakao_start: '카카오로 시작하기',
       // 온보딩
@@ -6942,7 +6948,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       tab_consult_sub: 'AI 또는 전문 상담사와 깊은 운세 상담을 나눠보세요.',
       tab_mypage_title: '마이페이지',
       // 점수
-      score_label: '사주·점성술·베딕·자미·기문 종합',
+      score_label: '다섯 가지 점술을 합친 점수',
       score_today: '오늘의 운세',
       score_score: '점수',
       score_loading: '운세 점수 계산 중…',
@@ -7017,7 +7023,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       // 마이페이지
       myp_guest_title: '카카오로 가볍게 시작하면<br>지난 분석과 프로필을 같이 챙겨드려요.',
       myp_guest_sub: '로그인 없이 둘러봐도 괜찮고, 결정은 천천히 해도 돼요.',
-      myp_member: 'PICO Lab 회원',
+      myp_member: 'FORTUNA 회원',
       myp_charge: '충전',
       myp_attend_msg: '꾸준히 와도 좋고, 가끔 들러도 괜찮아요',
       myp_menu_profiles: '프로필 관리',
@@ -7034,7 +7040,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       consult_pro_desc: '사주·타로 상담사와 1:1 채팅 · 쓴 시간만큼만',
       consult_pro_badge: '1:1 상담',
       // 푸터
-      footer_copy: '© 2026 PICO Lab · AI 운세 연구소',
+      footer_copy: '© 2026 피코랩 · FORTUNA',
       footer_terms: '이용약관',
       footer_privacy: '개인정보처리방침',
       footer_kakao_ch: '카카오 채널 추가',

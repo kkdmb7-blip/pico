@@ -307,6 +307,7 @@
 <link rel="stylesheet" href="/pico-calm.css?v=1">
 <link rel="stylesheet" href="/pico-night.css?v=1">
 <script src="/pico-night-canvas.js?v=1"></script>
+<script src="/birth-gate.js?v=1"></script>
 </head>
 <body>
 
@@ -614,9 +615,12 @@ document.getElementById('consultBtn').href =
   '&hour=' + hour + '&gender=' + gender;
 
 if (!year || !month || !day) {
-  document.getElementById('loading').style.display = 'none';
-  document.getElementById('error').style.display = 'block';
-  document.getElementById('errorMsg').textContent = ZIWEI_LANG === 'ja' ? 'URLパラメータ（year, month, day）が必要です。' : 'URL 파라미터(year, month, day)가 필요합니다.';
+  // 12-22: 오류 대신 저장된 생일로 다시 열거나 입력칸
+  if (!(window.PicoBirthGate && PicoBirthGate.redirectFromProfile())) {
+    var _ld = document.getElementById('loading');
+    _ld.innerHTML = '';
+    if (window.PicoBirthGate) PicoBirthGate.mount(_ld, { title: '열두 칸으로 보는 내 삶', sub: '생일을 넣으면 일·돈·사람·건강 같은 영역을 한 장으로 보여 드려요.', btn: '보기' });
+  }
 } else {
   var apiUrl = 'https://fortuna.kkdmb7.workers.dev/ziwei?year=' + year +
     '&month=' + month + '&day=' + day + '&hour=' + hour +

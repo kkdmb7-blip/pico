@@ -149,6 +149,9 @@
     var me       = getMyProfile();
     var profiles = getProfiles().filter(function (p) { return !p.isMe; });
     var hasMe    = !!(me && me.year);
+    var urlHas   = !!new URLSearchParams(window.location.search).get('year');
+    // 12-22: 처음 온 손님(저장된 생일·사람 없음, 주소에도 없음)에게는 줄을 아예 안 보인다 — 페이지 자체 입력칸이 있다
+    if (!hasMe && !profiles.length && !urlHas) return;
 
     // ── Bar container
     var bar = document.createElement('div');
@@ -157,19 +160,18 @@
     // Label
     var lbl = document.createElement('span');
     lbl.style.cssText = 'font-size:11.5px;color:#a59d8c;margin-right:2px;white-space:nowrap;font-weight:600;letter-spacing:0.02em;';
-    lbl.textContent = '조회';
-    bar.appendChild(lbl);
+    lbl.textContent = '';
 
     // ── "내 정보" button
     var meBtn = document.createElement('button');
     meBtn.style.cssText = (hasMe ? BTN_ACCENT : BTN_GHOST) + ';max-width:130px;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;';
-    meBtn.textContent = hasMe ? (me.name || '내 정보') : '내 정보 (미설정)';
+    meBtn.textContent = hasMe ? ((me.name && me.name !== '게스트') ? me.name : '내 생일') : '';
     meBtn.title = hasMe ? displayName(me) : '로그인 후 프로필 설정 필요';
     meBtn.addEventListener('click', function () {
       if (!hasMe) { alert('index.html에서 프로필을 먼저 설정해주세요.'); return; }
       window.location.href = buildUrl(profileToParams(me));
     });
-    bar.appendChild(meBtn);
+    if (hasMe) bar.appendChild(meBtn);
 
     // ── "다른 사람" dropdown
     var ddWrap = document.createElement('div');
@@ -177,7 +179,7 @@
 
     var othersBtn = document.createElement('button');
     othersBtn.style.cssText = profiles.length > 0 ? BTN_GHOST : BTN_GHOST + ';opacity:0.5;';
-    othersBtn.textContent = '저장된 프로필 ' + (profiles.length > 0 ? '▾' : '(없음)');
+    othersBtn.textContent = '다른 사람 ▾';
 
     var dd = document.createElement('div');
     dd.style.cssText = DD_STYLE;
@@ -213,12 +215,12 @@
 
     ddWrap.appendChild(othersBtn);
     ddWrap.appendChild(dd);
-    bar.appendChild(ddWrap);
+    if (profiles.length) bar.appendChild(ddWrap);
 
     // ── "새로 입력" button
     var newBtn = document.createElement('button');
     newBtn.style.cssText = BTN_NEW;
-    newBtn.textContent = '➕ 새로 입력';
+    newBtn.textContent = '다른 생일로';
     newBtn.addEventListener('click', function () { openNewInputOverlay(); });
     bar.appendChild(newBtn);
 
@@ -263,8 +265,8 @@
     ].join(';');
 
     modal.innerHTML = [
-      '<h3 style="font-family:\'Cinzel\',\'Noto Serif KR\',serif;font-size:18px;margin-bottom:6px;letter-spacing:0.15em;color:#e9d9b0;">새로 입력</h3>',
-      '<p style="font-size:13px;color:#a59d8c;margin-bottom:20px;">직접 생년월일을 입력하여 조회합니다</p>',
+      '<h3 style="font-family:\'PicoSerif\',\'Noto Serif KR\',serif;font-size:18px;margin-bottom:6px;color:#e9d9b0;">다른 생일로 보기</h3>',
+      '<p style="font-size:13px;color:#a59d8c;margin-bottom:20px;">가족이나 친구 생일을 넣어 볼 수 있어요</p>',
 
       '<div style="margin-bottom:14px;">',
         '<label style="font-size:12px;color:#a59d8c;display:block;margin-bottom:6px;font-weight:600;">이름 (선택)</label>',

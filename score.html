@@ -333,6 +333,7 @@ nav {
 <link rel="stylesheet" href="/pico-calm.css?v=1">
 <link rel="stylesheet" href="/pico-night.css?v=1">
 <script src="/pico-night-canvas.js?v=1"></script>
+<script src="/birth-gate.js?v=1"></script>
 </head>
 <body>
 
@@ -852,7 +853,9 @@ async function run() {
   document.getElementById('resultWrap').style.display    = 'none';
 
   if (!profile) {
-    document.getElementById('noProfileWrap').style.display = 'block';
+    var _np = document.getElementById('noProfileWrap');
+    _np.style.display = 'block';
+    if (window.PicoBirthGate) PicoBirthGate.mount(_np, { title: '오늘 운세 점수', sub: '생일을 넣으면 오늘 흐름을 점수로 보여 드려요.', btn: '오늘 점수 보기' });
     return;
   }
 
