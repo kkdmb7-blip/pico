@@ -594,6 +594,7 @@ async function requestMatchAI() {
   var user = null;
   try { user = JSON.parse(localStorage.getItem('pico_user')); } catch(e) {}
   if (!user || !user.id) {
+    if (window.picoLogin) { picoLogin('AI 궁합 풀이는'); return; }
     var err0 = document.getElementById('match-ai-err');
     err0.textContent = '카카오 로그인 후 이용할 수 있어요.';
     err0.style.display = 'block';
@@ -989,5 +990,6 @@ async function loadSharedAIReport(reportId) {
 body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;}
 input,textarea,select{-webkit-user-select:text;user-select:text;}
 </style>
+<script src="/pico-login.js?v=1"></script>
 </body>
 </html>

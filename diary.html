@@ -752,7 +752,7 @@ function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').repla
 function showLoginPrompt(containerId) {
   document.getElementById(containerId).innerHTML =
     '<div class="empty-state"><div class="ei"><i class="pi pi-lock"></i></div><p>로그인 후 사주일기를 쓸 수 있어</p>'
-    +'<button class="btn-primary" style="width:auto;padding:12px 32px;margin:16px auto 0;display:block;" onclick="window.location.href=\'index.html\'">로그인하러 가기</button></div>';
+    +'<button class="btn-primary" style="width:auto;padding:12px 32px;margin:16px auto 0;display:block;" onclick="window.picoLoginGo ? picoLoginGo() : (window.location.href=\'index.html\')">카카오로 시작하기</button></div>';
 }
 function showLoginPromptInEl(elId, colSpan) {
   document.getElementById(elId).innerHTML =
@@ -771,5 +771,6 @@ function showLoginPromptInEl(elId, colSpan) {
 body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;}
 input,textarea,select{-webkit-user-select:text;user-select:text;}
 </style>
+<script src="/pico-login.js?v=1"></script>
 </body>
 </html>

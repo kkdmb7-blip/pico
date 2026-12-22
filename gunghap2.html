@@ -703,8 +703,7 @@ function setBar(barId, valId, v) {
 // ── PREMIUM UNLOCK ─────────────────────────────────────────────
 async function unlockPremium() {
   if (!_user) {
-    showToast('카카오 로그인 후 이용 가능합니다.');
-    setTimeout(function() { location.href = '/'; }, 1600);
+    if (window.picoLogin) picoLogin('자세한 궁합 풀이는'); else location.href = '/';
     return;
   }
   var btn = document.getElementById('premBtn');
@@ -954,5 +953,6 @@ function resetForm() {
 body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;}
 input,textarea,select{-webkit-user-select:text;user-select:text;}
 </style>
+<script src="/pico-login.js?v=1"></script>
 </body>
 </html>

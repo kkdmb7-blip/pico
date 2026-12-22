@@ -4781,7 +4781,7 @@ function handleKakaoCallback(code) {
           .then(function(j) {
             if (j && j.token) localStorage.setItem('pico_session', JSON.stringify({ token: j.token, uid: j.uid, at: Date.now() }));
             var back = localStorage.getItem('pico_after_login');
-            if (back && /^\/[a-z0-9\-]+\.html$/i.test(back)) { localStorage.removeItem('pico_after_login'); location.href = back; }
+            if (back && /^\/[a-z0-9\-]+\.html(\?[\w%=&.\-+,:]*)?$/i.test(back)) { localStorage.removeItem('pico_after_login'); location.href = back; }
           }).catch(function() {});
       } catch (e) {}
       if (resolved && resolved.signup_bonus) {

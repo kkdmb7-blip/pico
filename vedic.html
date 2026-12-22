@@ -1523,6 +1523,7 @@ async function requestVedicAI() {
   var user = null;
   try { user = JSON.parse(localStorage.getItem('pico_user')); } catch(e) {}
   if (!user || !user.id) {
+    if (window.picoLogin) { picoLogin('AI 풀이는'); return; }
     document.getElementById('vedic-ai-err').textContent = '카카오 로그인 후 이용할 수 있어요.';
     document.getElementById('vedic-ai-err').style.display = 'block';
     return;
@@ -1934,5 +1935,6 @@ function closeVedicShareModal() {
 body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;}
 input,textarea,select{-webkit-user-select:text;user-select:text;}
 </style>
+<script src="/pico-login.js?v=1"></script>
 </body>
 </html>

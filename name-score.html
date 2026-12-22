@@ -1129,7 +1129,7 @@ function runRecommend() {
   if (!_recPaid) {
     var user = null;
     try { user = JSON.parse(localStorage.getItem('pico_user')); } catch(e) {}
-    if (!user) { showToast('로그인이 필요합니다', true); return; }
+    if (!user) { if (window.picoLogin) picoLogin('이름 추천은'); else showToast('로그인이 필요합니다', true); return; }
     getOrbBalance(user.id).then(function(bal) {
       if (bal < REC_ORB_COST) {
         showToast('Orb가 부족합니다 (현재 ' + bal + ' Orb / 필요 ' + REC_ORB_COST + ' Orb)', true);
@@ -2699,5 +2699,6 @@ loadSajuData();
 body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;}
 input,textarea,select{-webkit-user-select:text;user-select:text;}
 </style>
+<script src="/pico-login.js?v=1"></script>
 </body>
 </html>

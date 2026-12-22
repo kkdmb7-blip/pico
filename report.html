@@ -12170,7 +12170,7 @@ function showEasyExplainBox() {
 
 // ── 쉽게 풀어주기 — AI 호출 ──
 async function easyExplain() {
-  if (!_user || !_user.id) { alert('로그인 후 이용 가능해요.'); return; }
+  if (!_user || !_user.id) { if (window.picoLogin) picoLogin('쉽게 풀어 보기는'); else alert('로그인 후 이용 가능해요.'); return; }
   const cacheKey = `easy_${_user.id}_${_type}_v${REPORT_VERSION}`;
   try {
     const cached = localStorage.getItem(cacheKey);
@@ -12349,5 +12349,6 @@ function shareKakao() {
 body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;}
 input,textarea,select{-webkit-user-select:text;user-select:text;}
 </style>
+<script src="/pico-login.js?v=1"></script>
 </body>
 </html>
