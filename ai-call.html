@@ -363,25 +363,27 @@
   // 서버(fortuna-silk lib/ai-call.js PERSONAS)와 같은 키. 말투는 서버가, 이름·인사·목소리는 여기서.
   // 12-21 목소리 확정: 여섯 명 모두 일레븐랩스. 동자·도사·할매·여신은 우리가 새로 만든 전용 목소리(타입캐스트는 서버에서 403 이라 뺐다).
   // fallback: 일레븐랩스가 안 될 때(글자 수 소진 등) 대신 쓸 구글 목소리(캐릭터와 가장 가까운 것)
+  // rate: 목소리를 만들 때의 빠르기(12-22 사장님 "전부 약간 빠르다" → 쉼 포함 1초 5~6.6자 → 4.3~5.4자, 도사·할매를 가장 느긋하게).
+  // slow: 만들 때 빠르기를 못 바꾸는 목소리(윤은채)를 틀 때 늦추는 값. 음높이는 그대로다
   var PERSONA = {
     // 12-21 윤은채 상담사 목소리 복제(일레븐랩스 B, 워커가 v4 turbo 로 부름). 첫마디에 본인 아닌 AI 라고 밝힌다.
-    eunchae: { name: 'AI 윤은채', voice: 'el:Z4VwD8hx0wDTIqCdMXCn', fallback: 'ko-KR-Chirp3-HD-Kore',
+    eunchae: { name: 'AI 윤은채', voice: 'el:Z4VwD8hx0wDTIqCdMXCn', slow: 0.9, fallback: 'ko-KR-Chirp3-HD-Kore',
       note: '윤은채 상담사의 목소리와 상담 방식으로 만든 AI예요. 본인이 받는 전화는 아니에요.',
       hello: function (who) { return '안녕하세요, 피코랩 AI 윤은채예요. 저는 윤은채 상담사 목소리로 만든 AI 상담사고, 윤은채 본인은 아니에요. ' + who + ' 사주를 바로 펼쳐 볼게요.'; } },
-    apprentice: { name: '견습 도사 별이', voice: 'el:kZJ3sOVD7WvNyF75aJZW', fallback: 'ko-KR-Chirp3-HD-Aoede',
+    apprentice: { name: '견습 도사 별이', voice: 'el:kZJ3sOVD7WvNyF75aJZW', rate: 0.88, fallback: 'ko-KR-Chirp3-HD-Aoede',
       note: '지리산 도사의 견습생. 스승님께 배운 대로 꼼꼼히 봐 드려요.',
       hello: function (who) { return '안녕하세요, 피코랩 견습 도사 별이예요. 저는 사람이 아니라 AI 상담사예요. ' + who + ' 사주를 바로 펼쳐 볼게요.'; } },
-    dongja: { name: '애기동자 복동이', voice: 'el:dkaADDRjaTiGbMHAp6pI', fallback: 'ko-KR-Chirp3-HD-Kore',
+    dongja: { name: '애기동자 복동이', voice: 'el:dkaADDRjaTiGbMHAp6pI', rate: 0.9, fallback: 'ko-KR-Chirp3-HD-Kore',
       note: '일곱 살 꼬마 동자. 반말 섞인 귀여운 말투예요.',
       hello: function (who) { return '안녕! 나는 피코랩 애기동자 복동이야. 나는 사람 아니고 AI 동자야. ' + who + ' 사주 지금 바로 봐 줄게!'; } },
-    dosa: { name: '지리산 청운 도사', voice: 'el:gpAa1CAEwKYUZD0bunzz', fallback: 'ko-KR-Chirp3-HD-Charon',
+    dosa: { name: '지리산 청운 도사', voice: 'el:gpAa1CAEwKYUZD0bunzz', rate: 0.84, fallback: 'ko-KR-Chirp3-HD-Charon',
       note: '지리산에서 내려온 노도사. "허허, 자네…" 옛말투예요.',
       hello: function (who) { return '허허, 어서 오게. 나는 지리산 청운 도사일세. 사람이 아니라 AI 도사라네. ' + who + ' 사주를 펼쳐 보겠네.'; } },
-    halmae: { name: '숙희 할매', voice: 'el:UXNZMCDl4k4fWq7XQTh2', fallback: 'ko-KR-Chirp3-HD-Leda',
+    halmae: { name: '숙희 할매', voice: 'el:UXNZMCDl4k4fWq7XQTh2', rate: 0.8, fallback: 'ko-KR-Chirp3-HD-Leda',
       note: '시장통 정 많은 할머니. 구수하게 봐 드려요.',
       hello: function (who) { return '아이고 어서 와, 우리 강아지. 나는 숙희 할매여. 사람 말고 AI 할매여. ' + who + ' 사주 한번 보자잉.'; } },
     // 타로: 손님에게는 사주를 말하지 않는다(인사에도 '사주' 금지). 생년월일은 '탄생 카드'를 보려고 받는 것으로.
-    fortuna: { name: '포르투나 여신', voice: 'el:qeazTPfllnBzlzrwS9F6', fallback: 'ko-KR-Chirp3-HD-Zephyr', tarot: true,
+    fortuna: { name: '포르투나 여신', voice: 'el:qeazTPfllnBzlzrwS9F6', rate: 0.86, fallback: 'ko-KR-Chirp3-HD-Zephyr', tarot: true,
       note: '운명의 여신 타로. 카드 세 장을 직접 뽑으시면 풀어 드려요.',
       hello: function (who) { return '어서 와요, 나는 운명의 여신 포르투나예요. 사람이 아니라 AI 타로 상담사랍니다. ' + who + '의 탄생 카드를 펼쳐 볼게요.'; } }
   };
@@ -479,7 +481,7 @@
     });
   }
   function tts(text, prev) {
-    var voice = $('fVoice').value, rate = parseFloat($('fRate').value);
+    var voice = $('fVoice').value, rate = +(parseFloat($('fRate').value) * (persona().rate || 1)).toFixed(3);
     if (voice.indexOf('tc:') === 0 || voice.indexOf('el:') === 0) {
       return tcSlot(function () { return ttsOne(text, voice, rate, prev); }).catch(function (e) {
         if (!warnedFallback && !GUEST) { warnedFallback = true; status('정한 목소리가 안 나와서 다른 목소리로 대신 말해요 (' + String(e.message).slice(0, 60) + ')'); }
@@ -502,11 +504,14 @@
       .then(function (d) { if (!d.audioContent) throw new Error(d.error || 'tts'); return 'data:audio/mp3;base64,' + d.audioContent; });
     return ttsCache[k];
   }
-  function play(src) {
+  function play(src, slow) {
     return new Promise(function (res) {
       audio.onended = function () { res(true); };
       audio.onerror = function () { res(false); };
+      audio.preservesPitch = audio.webkitPreservesPitch = true;
+      audio.defaultPlaybackRate = slow || 1;
       audio.src = src;
+      audio.playbackRate = slow || 1;
       var pr = audio.play(); if (pr && pr.catch) pr.catch(function () { res(false); });
     });
   }
@@ -573,7 +578,7 @@
       item.then(function (src) {
         if (stopped) return;
         if (!firstAt) firstAt = Date.now();
-        return play(src);
+        return play(src, persona().slow);
       }).catch(function () {}).then(function () { playing = false; pump(); });
     }
     return {
@@ -717,7 +722,7 @@
     unlockAudio();
     $('bPreview').disabled = true;
     // 윤은채 복제 목소리는 통화 중에만 새로 만든다(사칭 막기) → 미리 듣기는 만들어 둔 인사말로
-    (GUEST || $('fPersona').value === 'eunchae' ? Promise.resolve('img/cast/' + $('fPersona').value + '.mp3') : tts(persona().hello('손님'))).then(play).catch(function (e) { alert('목소리를 못 만들었어요: ' + e.message); })
+    (GUEST || $('fPersona').value === 'eunchae' ? Promise.resolve('img/cast/' + $('fPersona').value + '.mp3?v=2') : tts(persona().hello('손님'))).then(play).catch(function (e) { alert('목소리를 못 만들었어요: ' + e.message); })
       .then(function () { $('bPreview').disabled = false; });
   };
   $('bText').onclick = function () {

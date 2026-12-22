@@ -88,7 +88,7 @@
     if (!b) return;
     if (cur === b) { stop(); return; }
     stop(); cur = b; b.textContent = '멈추기'; b.classList.add('on');
-    au = au || new Audio(); au.onended = stop; au.onerror = stop; au.src = IMG + b.getAttribute('data-hear') + '.mp3';
+    au = au || new Audio(); au.onended = stop; au.onerror = stop; au.src = IMG + b.getAttribute('data-hear') + '.mp3?v=2';
     var p = au.play(); if (p && p.catch) p.catch(function (x) { if (x && x.name !== 'AbortError') stop(); });
   });
 
