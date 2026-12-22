@@ -17,7 +17,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" integrity="sha384-TiCUE00h649CAMonG018J2ujOgDKW/kVWlChEuu4jK2vxfAAD0eZxzCKakxg55G4" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="pico-icons.css">
@@ -213,6 +212,8 @@
 <link rel="stylesheet" href="/pico-calm.css?v=1">
 <link rel="stylesheet" href="/pico-night.css?v=1">
 <script src="/pico-night-canvas.js?v=1"></script>
+<!-- 12-22: Tailwind 실행용 스크립트(124KB, 화면에서 매번 만듦) 대신 이 쪽이 쓰는 것만 미리 만든 6KB. 다시 만들기: npx tailwindcss@3.4.17 --content saju.html --minify -->
+<link rel="stylesheet" href="/saju-tw.css?v=1">
 </head>
 <body class="min-h-screen pb-24">
 
@@ -438,10 +439,6 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:12px;">
-        <div style="flex-shrink:0;text-align:left;">
-          <div style="font-size:10px;font-weight:600;color:rgba(60,40,10,0.40);margin-bottom:3px;">남은 시간</div>
-          <div id="ctCountdown" style="font-size:22px;font-weight:900;color:#2a1a0a;font-family:'Courier New',monospace;letter-spacing:1px;">14:59</div>
-        </div>
         <button id="ctCTA" onclick="goCareerReport()" style="flex:1;border:none;border-radius:14px;padding:16px 10px;font-size:14px;font-weight:700;cursor:pointer;color:#fff;font-family:'Pretendard Variable',Pretendard,sans-serif;box-shadow:0 4px 16px rgba(120,80,20,0.25);">
           AI 진로 리포트 보기
         </button>
@@ -1675,7 +1672,7 @@ function renderCareerTeaser(data) {
   el=document.getElementById('ctBlur'); if(el) el.textContent=main.c.name;
   // CTA 버튼
   el=document.getElementById('ctCTA');
-  if(el) el.style.background='linear-gradient(135deg,'+main.c.color+' 0%,rgba('+main.c.rgb+',0.65) 100%)';
+  if(el){el.style.background='rgba('+main.c.rgb+',0.12)';el.style.border='1px solid rgba('+main.c.rgb+',0.55)';el.style.boxShadow='none';}
 
   // 버블 차트
   var bDiv=document.getElementById('ctBubbles');
@@ -1707,44 +1704,10 @@ function renderCareerTeaser(data) {
   }
 
   document.getElementById('careerTeaserWrap').style.display='block';
-  _startCTCountdown();
-  setTimeout(_startCTSocialProof, 5000);
+  // 12-22: 매번 다시 시작하던 가짜 마감 시계 뺌
 }
 
-function _startCTCountdown(){
-  var KEY='ct_end_v1';
-  var end=parseInt(sessionStorage.getItem(KEY)||'0');
-  if(!end||end<Date.now()){end=Date.now()+15*60*1000;sessionStorage.setItem(KEY,end);}
-  if(_ctTimerID) clearInterval(_ctTimerID);
-  _ctTimerID=setInterval(function(){
-    var rem=Math.max(0,end-Date.now());
-    var m=Math.floor(rem/60000),s=Math.floor((rem%60000)/1000);
-    var el=document.getElementById('ctCountdown');
-    if(el) el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
-    if(rem<=0) clearInterval(_ctTimerID);
-  },1000);
-}
-
-function _startCTSocialProof(){
-  var names=['이*민','박*준','김*은','최*호','정*아','강*진','조*현','윤*서','한*라','오*수'];
-  var idx=Math.floor(Math.random()*names.length);
-  function next(){
-    var t=document.createElement('div');
-    t.style.cssText='position:fixed;top:68px;left:50%;transform:translateX(-50%) translateY(-14px);'
-      +'background:#fdf6e8;border:1px solid rgba(155,120,0,0.22);border-radius:100px;'
-      +'padding:10px 20px;font-size:13px;color:#3a2510;font-family:"Pretendard Variable",Pretendard,sans-serif;'
-      +'z-index:9999;white-space:nowrap;opacity:0;transition:opacity 0.35s,transform 0.35s;'
-      +'box-shadow:0 4px 20px rgba(120,80,20,0.18);';
-    var _msgs=['님이 진로 리포트를 열람했어요','님이 방금 결과를 확인했어요','님이 진로 분야를 확인했어요','님의 리포트가 방금 발송됐어요'];
-    t.innerHTML='<i class="pi pi-people" style="font-size:13px;vertical-align:middle;"></i> <strong>'+names[idx%names.length]+'</strong>'+_msgs[idx%_msgs.length];
-    idx++;
-    document.body.appendChild(t);
-    requestAnimationFrame(function(){t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';});
-    setTimeout(function(){t.style.opacity='0';t.style.transform='translateX(-50%) translateY(-14px)';setTimeout(function(){t.remove();},380);},2600+Math.random()*900);
-    _ctSPTimeout=setTimeout(next, 16000+Math.random()*18000);
-  }
-  next();
-}
+// 12-22: 가짜 마감 시계(_startCTCountdown)·지어낸 이름으로 "누가 열람했어요" 띄우던 함수(_startCTSocialProof) 지움 — 손님을 속이는 표시라
 
 function goCareerReport(){
   var prof=(function(){try{return JSON.parse(localStorage.getItem('pico_profile'))||{};}catch(e){return{};}})();
