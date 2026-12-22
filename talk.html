@@ -136,14 +136,14 @@
   </div>
 </div>
 
-<script src="/aicall-config.js?v=2"></script>
+<script src="/aicall-config.js?v=3"></script>
 <script>
 (function () {
   // 홈에서 고른 상담사가 있으면 그 상담사가 맞아 준다
   var c = (window.CAST || []).filter(function (x) { return x.id === new URLSearchParams(location.search).get('p'); })[0];
   if (c) {
     var im = document.getElementById('pic'); im.src = '/img/cast/' + c.id + '.webp'; im.hidden = false; document.body.classList.add('picked');
-    document.querySelector('h1').textContent = c.name; document.querySelector('.lead').innerHTML = '“' + c.line + '”<br>생년월일만 알려주면 바로 봐 드려요.';
+    document.querySelector('h1').textContent = c.name; document.querySelector('.lead').innerHTML = (c.field ? c.kind + ' · ' + c.field + '<br>' : '') + '“' + c.line + '”<br>생년월일만 알려주면 바로 봐 드려요.';
     if (c.id === 'fortuna') { document.querySelector('.step:nth-of-type(2) span').textContent = '화면에서 카드 세 장을 직접 골라요. 뽑은 카드로 바로 풀어 줘요.'; document.querySelector('.why').textContent = '탄생 카드를 펼치려면 태어난 날이 필요해요.'; }
   }
 })();

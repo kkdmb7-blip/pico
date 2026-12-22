@@ -10,7 +10,7 @@
 <meta property="og:title" content="AI 상담사와 통화 · 첫 3분 무료">
 <meta property="og:description" content="사주와 타로를 전화하듯 말로 물어보세요. AI 상담사 여섯 명 중에 골라서 통화해요. 첫 3분 무료, 전화는 사람이 아니라 AI가 받아요.">
 <meta property="og:url" content="https://picolab.kr/ai-call.html"><meta property="og:image" content="https://picolab.kr/img/aicall-og.jpg">
-<script src="/aicall-config.js?v=2"></script>
+<script src="/aicall-config.js?v=3"></script>
 <!--
   AI 상담사 음성 통화 시험판 (2026-12-10). 주소에 ?k=<시험 열쇠> 가 있어야 돈다(fortuna-silk AI_CALL_KEY).
   흐름: 생년월일 → 워커 /saju-test → 실키 /api/ai-call prep(Sonnet 5.5 원고) → 통화(말 듣기 → turn(Haiku 5.5) → 워커 /tts → 재생) 반복.
@@ -114,7 +114,7 @@
   #who { gap:16px; align-items:flex-start; padding-bottom:16px; margin-bottom:2px; border-bottom:1px solid var(--line); }
   #who img { flex-basis:36%; width:36%; border-radius:14px; border:1px solid var(--line); object-position:50% 20%; }
   #who b { font-family:'PicoSerif',serif; font-size:21px; letter-spacing:-.03em; color:var(--ink); margin-top:2px; }
-  #who p { font-size:14px; line-height:1.6; } #who .q { color:var(--gold2); margin-top:4px; }
+  #who p { font-size:14px; line-height:1.6; } #who .q { color:var(--gold2); margin-top:4px; } #who .f { margin-top:3px; font-size:13px; color:var(--gold); }
   /* 통화 중 화면 — 가운데에 얼굴, 상태에 따라 얇은 테 */
   #callCard { min-height:calc(100svh - 250px); display:flex; flex-direction:column; justify-content:center; border:0; background:none; padding:8px 0; }
   #callCard.hide { display:none; }
@@ -442,7 +442,7 @@
     var p = persona();
     $('fVoice').value = p.voice;
     var c = castOf($('fPersona').value);
-    $('who').innerHTML = '<img src="img/cast/' + c.id + '.webp" alt=""><div><b>' + c.name + '</b><p class="q">“' + c.line + '”</p><p>' + c.who + '</p></div>';
+    $('who').innerHTML = '<img src="img/cast/' + c.id + '.webp" alt=""><div><b>' + c.name + '</b><p class="f">' + (c.field ? c.kind + ' · ' + c.field : '') + '</p><p class="q">“' + c.line + '”</p><p>' + c.who + '</p></div>';
     $('callPic').src = 'img/cast/' + c.id + '.webp'; $('callName').textContent = c.name;
     Array.prototype.forEach.call($('faces').children, function (b) { b.setAttribute('aria-pressed', b.dataset.p === c.id ? 'true' : 'false'); });
     $('bCards').classList.toggle('hide', !p.tarot);
@@ -612,7 +612,7 @@
     var sp = splitter(function (s) { speaker.say(s); });
     fetch(SILK + '/api/ai-call', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'turn', key: KEY, persona: $('fPersona').value, session: (typeof BILL !== 'undefined' && BILL && BILL.session) || null, brief: call.brief, history: call.history, text: userText })
+      body: JSON.stringify({ action: 'turn', key: KEY, persona: $('fPersona').value, topic: TOPIC, session: (typeof BILL !== 'undefined' && BILL && BILL.session) || null, brief: call.brief, history: call.history, text: userText })
     }).then(function (r) {
       if (!r.ok) return r.text().then(function (t) { throw new Error(t.slice(0, 200)); });
       if (r.headers.get('X-Crisis') === '1') showCrisis();   // 서버가 위기 말을 잡았다 → 109 단추
@@ -772,7 +772,7 @@
     var date = $('fDate').value;
     var time = $('fTime').value;
     var name = $('fName').value.trim();
-    var gender = $('fGender').value;
+    var gender = $('fGender').value, PID = $('fPersona').value;   // 원고에 이 상담사의 전문 자료가 붙는다
     $('bStart').disabled = true;
     $('form').classList.add('hide'); $('callCard').classList.remove('hide'); $('bar').classList.remove('hide');
     $('log').innerHTML = ''; $('briefBox').classList.add('hide'); $('endBox').classList.add('hide'); $('moreBox').classList.add('hide'); $('crisisBox').classList.add('hide');
@@ -813,7 +813,7 @@
           if (call.prepStarted || !call.alive) return;
           call.prepStarted = true;
           step(2, '깊은 풀이 준비 중 (대화는 먼저 시작해요)', false);
-          post({ action: 'prep', key: KEY, session: BILL && BILL.session, sd: sd, name: name, gender: gender, birth: date + (time ? ' ' + time : ' (태어난 시 모름 — 시주는 참고만)') })
+          post({ action: 'prep', key: KEY, persona: PID, topic: TOPIC, session: BILL && BILL.session, sd: sd, name: name, gender: gender, birth: date + (time ? ' ' + time : ' (태어난 시 모름 — 시주는 참고만)') })
             .then(function (d) {
               clearInterval(deepT);
               if (!call || !call.alive) return;
@@ -825,7 +825,7 @@
         };
         if (BILL && (BILL.total > BILL.free || BILL.unlimited)) call.startPrep();   // 사장님 계정은 깊은 풀이까지
         else step(2, '무료 3분은 기본 풀이로 봐 드려요', true);
-        return post({ action: 'quick', key: KEY, session: BILL && BILL.session, sd: sd, name: name, gender: gender });
+        return post({ action: 'quick', key: KEY, persona: PID, topic: TOPIC, session: BILL && BILL.session, sd: sd, name: name, gender: gender });
       })
       .then(function (d) {
         if (!call || !call.alive) return;

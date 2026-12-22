@@ -24,12 +24,12 @@
   }
   function card(c, i) {
     return '<article class="cast-card" data-cast="' + c.id + '"><img class="cast-pic" src="' + IMG + c.id + '.webp" width="720" height="900" alt="' + c.name + ' 캐릭터 그림"' + (i > 1 ? ' loading="lazy"' : '') + '>' +
-      '<div class="cast-tx"><div class="cast-kind">' + c.kind + '</div><h3>' + c.name + '</h3><p class="cast-line">“' + c.line + '”</p><p class="cast-who">' + c.who + '</p><p class="cast-when">' + c.when + '</p>' +
+      '<div class="cast-tx"><div class="cast-kind">' + c.kind + (c.field ? ' · ' + c.field : '') + '</div><h3>' + c.name + '</h3><p class="cast-line">“' + c.line + '”</p><p class="cast-who">' + c.who + '</p><p class="cast-when">' + c.when + '</p>' +
       '<div class="cast-btns"><a class="cast-call" href="' + callUrl(c.id) + '" data-event="ask_call_' + c.id + '">전화 걸기</a><button type="button" class="cast-hear" data-hear="' + c.id + '" data-event="ask_hear_' + c.id + '" aria-label="' + c.name + ' 목소리 들어 보기">들어 보기</button></div></div></article>';
   }
   function draw(el) {
     var h = '', all = el.getAttribute('data-ask') !== 'ai';
-    if (CALL) h += all ? '<p class="cast-sub">AI 상담사 여섯 명이 전화로 봐 드려요. 첫 3분 무료</p>'.replace('여섯', ['', '한', '두', '세', '네', '다섯', '여섯'][CAST.length]) + faces(true) + '<div class="cast-list">' + CAST.map(card).join('') + '</div>'
+    if (CALL) h += all ? '<p class="cast-sub">AI 상담사 여섯 명이 분야별로 받아요. 첫 3분 무료</p>'.replace('여섯', ['', '한', '두', '세', '네', '다섯', '여섯'][CAST.length]) + faces(true) + '<div class="cast-list">' + CAST.map(card).join('') + '</div>'
       : '<div class="ask-card cast-mini"><b>AI 상담사와 통화</b><small>지금 바로 받아요 · 첫 3분 무료</small>' + faces(false) + '</div>';
     // 12-22: 홈(all)에선 AI 채팅(다른 앱·로그인 따로)을 빼고 사람 상담사만. 상담 화면(ai)에만 둔다
     h += '<div class="ask-card">' + (all ? '' : row('ask-chat', MEMOX, JA ? 'AI チャット相談' : 'AI 채팅 상담', JA ? '気になることを文字で' : '말하기 어려울 땐 글로', JA ? '始める' : '글로 묻기', 'ask_chat'));
