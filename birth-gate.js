@@ -65,7 +65,16 @@
     };
   }
 
+  // 태어난 시간을 모를 때 결과 위에 붙이는 안내 (점성술·베딕·자미두수는 시간이 있어야 정확하다)
+  function hourNote(after, text) {
+    if (!after || document.querySelector('.pbg-hour')) return;
+    var d = document.createElement('div'); d.className = 'pbg-hour'; d.textContent = text;
+    d.style.cssText = 'max-width:480px;margin:12px auto;padding:10px 14px;box-sizing:border-box;border:1px solid rgba(201,164,92,.4);border-radius:12px;background:#1a1e2b;color:#d8cfbb;font-size:13px;line-height:1.6;text-align:left;word-break:keep-all';
+    after.insertAdjacentElement('afterend', d);
+  }
+
   window.PicoBirthGate = {
+    hourNote: hourNote,
     profile: prof,
     redirectFromProfile: function () { var p = prof(); if (!p) return false; go(p); return true; },
     mount: mount

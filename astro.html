@@ -289,7 +289,7 @@
 
 <div id="profile-bar-root"></div>
 <script src="profile-bar.js?v=night3"></script>
-<script src="birth-gate.js?v=1"></script>
+<script src="birth-gate.js?v=2"></script>
 
 <main class="main">
   <h1 class="page-title">서양 <em>점성술</em> 출생 차트</h1>
@@ -1131,6 +1131,9 @@ function closeAstroShareModal() {
       ' 출생 차트';
   }
 
+  if (!hourRaw || hourRaw === 'unknown') PicoBirthGate.hourNote(document.getElementById('page-sub'), ASTRO_LANG === 'ja'
+    ? '出生時間が不明のため、正午で計算しました。アセンダントとハウスは実際と異なる場合があります。'
+    : '태어난 시간을 몰라 낮 12시로 계산했어요. 상승궁과 하우스는 실제와 다를 수 있어요.');
   loadChart(year, month, day, hour, min);
 })();
 </script>

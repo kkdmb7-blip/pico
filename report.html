@@ -3870,8 +3870,18 @@ async function loadExtraData(withZiwei, withAstro) {
 }
 
 // ── 전체 데이터 일괄 로드 ──
+// 태어난 시간이 있어야 정확한 리포트(자미두수·베딕·점성술·삼중)
+function _needsBirthHour() { return /^(ziwei|vedic|astro)/.test(_type) || _type === 'triple'; }
+function _hourMissing(p) { return !p || p.hour == null || p.hour === '' || p.hour === 'unknown'; }
+
 async function loadAllData(withZiwei, withAstro) {
   const p = _profile;
+  if (_needsBirthHour() && _hourMissing(p) && !document.getElementById('hourNote')) {
+    const n = document.createElement('div'); n.id = 'hourNote';
+    n.textContent = '태어난 시간을 몰라 낮 12시로 계산했어요. 상승궁·하우스·궁 자리에 대한 풀이는 실제와 다를 수 있어요.';
+    n.style.cssText = 'margin:10px 0 0;font-size:12.5px;line-height:1.6;opacity:.85;word-break:keep-all';
+    document.getElementById('reportMeta').insertAdjacentElement('afterend', n);
+  }
   const gender = p.gender === 'F' ? 'female' : 'male';
   const hour = (p.hour != null && p.hour !== 'unknown') ? parseInt(p.hour) : 12;
   const minute = parseInt(p.minute) || 0;
@@ -4756,7 +4766,7 @@ function buildAccuracyLayerBlock() {
     // 그 외 비관련 비기본 블록: 노이즈 + 토큰 낭비 → 프롬프트에서 제외
   }
 
-  let compressed = (_sdFull && _sdFull.hour_unknown) ? '\n【태어난 시 모름】 시주는 계산하지 않았다. 시주·시간·시지·자녀궁·말년궁을 지어내거나 언급하지 말 것. 원국은 6글자다.\n' : '';
+  let compressed = (_sdFull && _sdFull.hour_unknown) ? '\n【태어난 시 모름】 시주는 계산하지 않았다. 시주·시간·시지·자녀궁·말년궁을 지어내거나 언급하지 말 것. 상승궁(라그나)·하우스·자미두수 궁 자리는 낮 12시로 가정한 값이니 단정하지 말 것. 원국은 6글자다.\n' : '';
   if (summaryLines.length) {
     compressed += '\n【사주 기본 컨텍스트】\n' + summaryLines.join('\n') + '\n';
   }
@@ -5304,6 +5314,8 @@ function submitChild() {
     setTimeout(function(){ if (gM) gM.style.boxShadow=''; if (gF) gF.style.boxShadow=''; }, 2000);
     return;
   }
+
+  if (_needsBirthHour() && _hourMissing({ hour: hour }) && !confirm('이 리포트는 태어난 시간이 있어야 정확해요.\n시간을 모르면 낮 12시로 계산해서 일부 풀이가 실제와 다를 수 있어요.\n\n그래도 볼까요?')) return;
 
   var profile = { name: name, year: year, month: month, day: day, hour: hour, minute: minute, gender: _childGender,
     yajasi: (hour === 23 && document.getElementById('childYajasi').checked) ? 1 : 0 };

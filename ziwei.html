@@ -307,7 +307,7 @@
 <link rel="stylesheet" href="/pico-calm.css?v=1">
 <link rel="stylesheet" href="/pico-night.css?v=1">
 <script src="/pico-night-canvas.js?v=1"></script>
-<script src="/birth-gate.js?v=1"></script>
+<script src="/birth-gate.js?v=2"></script>
 </head>
 <body>
 
@@ -604,7 +604,8 @@ var p = new URLSearchParams(location.search);
 var year   = p.get('year');
 var month  = p.get('month');
 var day    = p.get('day');
-var hour   = p.get('hour') || '0';
+var hourUnknown = !p.get('hour') || p.get('hour') === 'unknown';
+var hour   = hourUnknown ? '12' : p.get('hour'); // 시 모름은 다른 화면과 같이 낮 12시로 본다
 var gender = p.get('gender') || 'female';
 var name   = p.get('name') || '';
 
@@ -642,6 +643,7 @@ if (!year || !month || !day) {
 function render(d) {
   document.getElementById('loading').style.display = 'none';
   document.getElementById('content').style.display = 'block';
+  if (hourUnknown && window.PicoBirthGate) PicoBirthGate.hourNote(document.querySelector('#content .hero'), '자미두수는 태어난 시간에 따라 열두 칸의 자리가 바뀌어요. 시간을 몰라 낮 12시로 계산했으니 참고로만 봐 주세요.');
 
   // 핵심 정보
   document.getElementById('destinyMaster').textContent = d.destinyMaster || '—';
@@ -823,7 +825,7 @@ async function renderSajuZiweiCross(d) {
     var r = await fetch('https://fortuna.kkdmb7.workers.dev/saju-test', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ birth: birth, gender: sajuG, calendar: 'solar' })
+      body: JSON.stringify({ birth: birth, gender: sajuG, calendar: 'solar', hourUnknown: hourUnknown })
     });
     sajuResp = await r.json();
   } catch(e) { return; }

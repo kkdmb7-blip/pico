@@ -258,6 +258,7 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
       <p class="type-summary" id="typeSummary"></p>
       <p class="type-reason" id="typeReason" style="display:none;"></p>
     </div>
+    <div id="hourNote" style="display:none;margin:12px 0;padding:10px 14px;border:1px solid rgba(201,164,92,.4);border-radius:12px;font-size:13px;line-height:1.6;word-break:keep-all">태어난 시간을 모르는 분은 사주에서 시주를 빼고, 점성술은 낮 12시로 계산했어요. 점성술 쪽은 실제와 조금 다를 수 있어요.</div>
 
     <div class="engine-bars">
       <div class="engine-row">
@@ -547,6 +548,7 @@ async function startAnalysis() {
 
     document.getElementById('loadSection').style.display = 'none';
     renderFreeResult(result);
+    document.getElementById('hourNote').style.display = (a.unknownHour || b.unknownHour) ? 'block' : 'none';
     document.getElementById('freeSection').style.display = 'block';
     window.scrollTo(0, 0);
   } catch(e) {

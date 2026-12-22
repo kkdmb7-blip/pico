@@ -422,6 +422,13 @@ async function calcMatch() {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     var d = await res.json();
     if (d.error) throw new Error(d.error);
+    var _hn = document.getElementById('hourNote'); if (_hn) _hn.remove();
+    if (mHourRaw === '' || fHourRaw === '') {
+      _hn = document.createElement('div'); _hn.id = 'hourNote';
+      _hn.textContent = '태어난 시간을 모르는 분은 낮 12시로 계산했어요. 달 자리가 바뀌는 날에 태어났다면 점수가 달라질 수 있어요.';
+      _hn.style.cssText = 'margin:12px 0;padding:10px 14px;border:1px solid rgba(201,164,92,.4);border-radius:12px;font-size:13px;line-height:1.6;word-break:keep-all';
+      status.insertAdjacentElement('afterend', _hn);
+    }
 
     d._mName = mName; d._fName = fName;
     d._mBirth = mYear + '.' + String(mMonth).padStart(2,'0') + '.' + String(mDay).padStart(2,'0');

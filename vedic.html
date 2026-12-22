@@ -272,7 +272,7 @@
 
 <div id="profile-bar-root"></div>
 <script src="profile-bar.js?v=night3"></script>
-<script src="birth-gate.js?v=1"></script>
+<script src="birth-gate.js?v=2"></script>
 
 <main class="main">
   <h1 class="page-title">베딕 <em>점성술</em></h1>
@@ -1731,6 +1731,9 @@ async function loadVedic(year, month, day, hour, gender) {
 
   document.getElementById('status').innerHTML = '<span class="spinner"></span>' + (VEDIC_LANG === 'ja' ? 'ヴェーダチャート計算中…' : '베딕 차트 계산 중…');
 
+  if (!hRaw || hRaw === 'unknown') PicoBirthGate.hourNote(document.getElementById('page-sub'), VEDIC_LANG === 'ja'
+    ? '出生時間が不明のため、正午で計算しました。ラグナ・ハウスとダシャーの時期は実際と異なる場合があります。'
+    : '태어난 시간을 몰라 낮 12시로 계산했어요. 상승궁과 하우스, 시기가 바뀌는 때는 실제와 다를 수 있어요.');
   loadVedic(year, month, day, hour, gender);
 })();
 // ── 공유 카드 ─────────────────────────────────────────────
