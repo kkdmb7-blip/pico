@@ -28,7 +28,7 @@
       '<p class="cast-line">“' + c.line + '”</p><p class="cast-when">' + c.when + '</p><p class="cast-who" id="cast-' + c.id + '" hidden>' + c.who + '</p>' +
       '<div class="cast-btns"><a class="cast-call" href="' + callUrl(c.id) + '" data-event="ask_call_' + c.id + '" aria-label="' + c.name + ' 전화 걸기">전화 걸기</a><button type="button" class="cast-hear" data-hear="' + c.id + '" data-event="ask_hear_' + c.id + '" aria-label="' + c.name + ' 목소리 들어 보기">들어 보기</button></div></div></li>';
   }
-  // 이미 해 본 손님에게는 내 결과를 보여준다
+  // 처음 온 손님이 가볍게 시작하는 자리(홈 제목 위 [data-me]). 이미 해 본 손님에게는 내 결과를 보여준다
   function meRow() {
     var r = null; try { r = JSON.parse(localStorage.getItem('pico_me') || 'null'); } catch (e) {}
     return r && r.n ? row('ask-me', 'me.html', '나는 ' + esc(r.n) + ' 같은 사람', '내 사주가 나를 ' + (+r.of) + '개 중 ' + (+r.ok) + '개 맞혔어요', '다시 하기', 'ask_me')
@@ -43,12 +43,10 @@
     if (all) h += row('ask-human', 'consult.html' + (KEY ? '?k=' + encodeURIComponent(KEY) : ''),
       JA ? '専門相談師' : '윤은채 상담사', JA ? '四柱・タロット 1:1 チャット' : '사람과 1:1 채팅 · 쓴 만큼만', JA ? '見る' : '보러 가기', 'ask_human');
     h += '</div>';
-    // 12-22 처음 온 손님이 가볍게 시작하는 자리: 내 사주가 나를 몇 개 맞히는지 직접 골라 보기(me.html)
-    if (all && !JA) h = '<div class="ask-card" style="margin:10px 0 16px">' + meRow() + '</div>' + h;
     el.innerHTML = h;
   }
   var css = document.createElement('style');
-  css.textContent = '[data-ask]{font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif}[data-ask] a{text-decoration:none!important}[data-ask] p{margin:0}' +
+  css.textContent = '[data-ask],[data-me]{font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif}[data-me] a,[data-ask] a{text-decoration:none!important}[data-ask] p{margin:0}' +
     '.ask-card{background:#1a1e2b;border:1px solid rgba(201,164,92,.22);border-radius:16px;padding:2px 16px}' +
     '.ask-row{display:flex;align-items:center;gap:12px;padding:15px 0;border-top:1px solid rgba(201,164,92,.16)}.ask-row:first-child{border-top:0}' +
     '.ask-tx{flex:1;min-width:0}.ask-tx b{display:block;font-size:16px;line-height:1.4;color:#ece4d2;font-weight:700}.ask-tx small{display:block;font-size:13px;line-height:1.5;color:#a59d8c;margin-top:2px}' +
@@ -95,7 +93,8 @@
   });
 
   // 스크립트 바로 위의 칸은 곧바로 그리고(화면이 밀리지 않게), 아래쪽 칸은 문서가 다 읽힌 뒤 그린다
-  function drawAll() { Array.prototype.forEach.call(document.querySelectorAll('[data-ask]:empty'), draw); }
+  function drawAll() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-me]:empty'), function (el) { if (!JA) el.innerHTML = '<div class="ask-card" style="margin:0 0 24px">' + meRow() + '</div>'; }); Array.prototype.forEach.call(document.querySelectorAll('[data-ask]:empty'), draw); }
   drawAll();
   function status() {
   drawAll();
