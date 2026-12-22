@@ -4755,9 +4755,9 @@ function buildAccuracyLayerBlock() {
     // 그 외 비관련 비기본 블록: 노이즈 + 토큰 낭비 → 프롬프트에서 제외
   }
 
-  let compressed = '';
+  let compressed = (_sdFull && _sdFull.hour_unknown) ? '\n【태어난 시 모름】 시주는 계산하지 않았다. 시주·시간·시지·자녀궁·말년궁을 지어내거나 언급하지 말 것. 원국은 6글자다.\n' : '';
   if (summaryLines.length) {
-    compressed = '\n【사주 기본 컨텍스트】\n' + summaryLines.join('\n') + '\n';
+    compressed += '\n【사주 기본 컨텍스트】\n' + summaryLines.join('\n') + '\n';
   }
 
   // 해석지침은 AI 규칙이므로 항상 전문 유지

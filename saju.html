@@ -734,7 +734,7 @@ function doSubmit() {
   if(!y||!m||!d){alert(sT('err_date'));return;}
   const hv=document.getElementById('f_hh').value;
   const mv=document.getElementById('f_mm').value;
-  const hour=hv==='unknown'?'12':hv;
+  const hour=hv;
   const minute=mv||'0';
   const name=document.getElementById('f_name').value.trim();
   const p=new URLSearchParams({year:y,month:m,day:d,hour,minute,gender:_gender==='M'?'male':'female',calendar:_cal});
@@ -761,7 +761,8 @@ const UP  = new URLSearchParams(location.search);
 const pYear  = UP.get('year');
 const pMonth = UP.get('month');
 const pDay   = UP.get('day');
-const pHour  = UP.get('hour') || '12';
+const pHour  = UP.get('hour') || 'unknown';
+const pHourUnknown = pHour === 'unknown'; // 시 모름: 시주를 빼고 계산
 const pMinute= UP.get('minute') || '0';
 const pGender= UP.get('gender') || 'male';
 const pMidnight = parseInt(UP.get('midnightType') || '0');
@@ -790,7 +791,7 @@ if (pBirth && parseInt(pYear) > new Date().getFullYear()) {
 async function fetchSaju() {
   const hour = parseInt(pHour);
   const minute = parseInt(pMinute) || 0;
-  const birthISO = `${pBirth}T${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}:00`;
+  const birthISO = pHourUnknown ? pBirth : `${pBirth}T${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}:00`;
   try {
     const res = await fetch('https://fortuna.kkdmb7.workers.dev/saju-test',{
       method:'POST',
@@ -852,7 +853,7 @@ function renderAll(data) {
   // 4주 파싱: [시,일,월,년] 순서
   const pk = ['hour','day','month','year'];
   const pls = pk.map(k => {
-    const str = data.summary.pillars[k];
+    const str = data.summary.pillars[k] || '';
     const si = STEMS.indexOf(str[0]);
     const bi = BRANCHES.indexOf(str[1]);
     return {str, si, bi, sStemEl:STEM_EL[si], sBranEl:BRANCH_EL[bi]};
@@ -880,7 +881,7 @@ function renderProfile(data) {
   const hourNum = parseInt(pHour);
   const isYajasi = hourNum === 23 && pMidnight === 1;
   const gTxt = pGender==='male'?'남':'여';
-  const hTxt = `${pHour}시 ${pMinute || 0}분`;
+  const hTxt = pHourUnknown ? (SAJU_LANG === 'ja' ? '時間不明' : '시 모름') : `${pHour}시 ${pMinute || 0}분`;
   const note = data._note || '';
 
   const namePart = pName
@@ -918,6 +919,10 @@ function renderPillars(data, pls, dayP) {
 
   pls.forEach((pl,i) => {
     const isDay = i===1;
+    if (!pl.str) { // 시 모름
+      html += `<div class="pillar-card"><div style="font-size:11px;color:rgba(74,58,42,0.85);font-weight:600;margin-bottom:4px">${LABELS[i]}</div><div style="min-height:16px;margin-bottom:4px"></div><div class="hanja-box">?</div><div class="hanja-box">?</div><div style="font-size:11px;color:rgba(74,58,42,0.82);margin-top:6px">${SAJU_LANG === 'ja' ? '時間不明' : '시 모름'}</div></div>`;
+      return;
+    }
 
     // 천간 십성 (상단)
     const stemSip = isDay
@@ -1846,7 +1851,7 @@ function openSajuShareCard(cb) {
     ctx.fillStyle = 'rgba(74,58,42,0.85)';
     ctx.font = '11px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     ctx.textAlign = 'left';
-    ctx.fillText('양력 '+(pBirth||'')+'  ·  '+pHour+'시 '+(pMinute||0)+'분  ·  '+(pGender==='male'?'남성':'여성'), PAD, y+32);
+    ctx.fillText((pCalendar==='leap'?'음력 윤달 ':pCalendar==='lunar'?'음력 ':'양력 ')+(pBirth||'')+'  ·  '+(pHourUnknown?'시 모름':pHour+'시 '+(pMinute||0)+'분')+'  ·  '+(pGender==='male'?'남성':'여성'), PAD, y+32);
 
     // 배지 (띠, 신강/신약)
     var badges = [(d.summary.zodiac||'')+'띠', d.summary.strength||''].filter(function(s){return s && s!=='띠';});
@@ -2072,7 +2077,7 @@ function openSajuStoryCard(cb) {
     ctx.fillStyle = 'rgba(74,58,42,0.65)';
     ctx.font = '10px "Pretendard Variable",Pretendard,"Noto Sans KR"';
     ctx.textAlign = 'left';
-    ctx.fillText('양력 '+(pBirth||'')+'  ·  '+pHour+'시 '+(pMinute||0)+'분  ·  '+(pGender==='male'?'남성':'여성'), PAD, y+27);
+    ctx.fillText((pCalendar==='leap'?'음력 윤달 ':pCalendar==='lunar'?'음력 ':'양력 ')+(pBirth||'')+'  ·  '+(pHourUnknown?'시 모름':pHour+'시 '+(pMinute||0)+'분')+'  ·  '+(pGender==='male'?'남성':'여성'), PAD, y+27);
     var badges = [(d.summary.zodiac||'')+'띠', d.summary.strength||''].filter(function(s){return s && s!=='띠';});
     var bx = PAD;
     ctx.font = '9px "Pretendard Variable",Pretendard,"Noto Sans KR"';

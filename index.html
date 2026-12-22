@@ -3030,6 +3030,25 @@ function _calcSaju(year, month, day, hour) {
   };
 }
 
+// 서버(/saju-test) 결과로 기둥·오행·강약을 덮어쓴다. 위 _calcSaju 는 절기를 날짜로만 어림하는 간이 계산이라 서버가 안 될 때만 쓴다 (2026-12-22)
+function _applyServerSaju(saju, srv) {
+  var pl = srv && srv.summary && srv.summary.pillars;
+  if (!pl || !pl.day) return;
+  var S='갑을병정무기경신임계', B='자축인묘진사오미신유술해', SH='甲乙丙丁戊己庚辛壬癸', BH='子丑寅卯辰巳午未申酉戌亥';
+  var SE='목목화화토토금금수수', BE='수토목목토화화토금금토수';
+  ['year','month','day','hour'].forEach(function(k) {
+    var str = pl[k] || '', s = str ? S.indexOf(str[0]) : -1, b = str ? B.indexOf(str[1]) : -1;
+    saju.pillars[k] = str;
+    saju.stemH[k] = s < 0 ? '?' : SH[s];   saju.stemEl[k] = s < 0 ? '' : SE[s];
+    saju.branchH[k] = b < 0 ? '?' : BH[b]; saju.branchEl[k] = b < 0 ? '' : BE[b];
+  });
+  saju.zodiac = srv.summary.zodiac; saju.zodiacBranch = pl.year[1]; saju.monthBranch = pl.month[1]; saju.dayEl = saju.stemEl.day;
+  var f = srv.five_pct;
+  if (f) saju.fivePct = { 목: Math.round(f.wood), 화: Math.round(f.fire), 토: Math.round(f.earth), 금: Math.round(f.metal), 수: Math.round(f.water) };
+  var lv = srv.strength_level_5;
+  if (lv) saju.strength = (lv === '극왕' || lv === '신강') ? '신강' : lv === '중화' ? '중화' : '신약';
+}
+
 function _sajuMiniCard(saju, label, name, gender) {
   var EL_BG=saju.EL_BG, EL_TC=saju.EL_TC;
   function box(h,bg,tc){ return '<div style="width:30px;height:30px;border-radius:5px;background:'+bg+';text-align:center;line-height:30px;font-family:\'PicoSerif\',\'Noto Serif KR\',serif;font-size:15px;font-weight:700;color:'+tc+';margin:0 auto 2px;">'+h+'</div>'; }
@@ -3173,6 +3192,7 @@ async function submitGunghap() {
       fetch('https://fortuna.kkdmb7.workers.dev/saju-test?year='+_ghMyProfile.year+'&month='+_ghMyProfile.month+'&day='+_ghMyProfile.day+'&hour='+((_ghMyProfile.hour !== 'unknown' && _ghMyProfile.hour != null) ? myH : 'unknown')+'&minute=0&gender=male').then(function(r){return r.json()}).catch(function(){return{}}),
       fetch('https://fortuna.kkdmb7.workers.dev/saju-test?year='+pY+'&month='+pM+'&day='+pD+'&hour='+(phVal !== '' ? pH : 'unknown')+'&minute=0&gender=male').then(function(r){return r.json()}).catch(function(){return{}})
     ]);
+    _applyServerSaju(mySaju, srvA); _applyServerSaju(pSaju, srvB);
     if (srvA.yongshin) mySaju._yongsin = EL_KOR[srvA.yongshin.final || srvA.yongshin.primary] || (srvA.yongshin.final || srvA.yongshin.primary);
     if (srvB.yongshin) pSaju._yongsin  = EL_KOR[srvB.yongshin.final || srvB.yongshin.primary] || (srvB.yongshin.final || srvB.yongshin.primary);
     mySaju._birthInfo = { year: _ghMyProfile.year, month: _ghMyProfile.month, day: _ghMyProfile.day, hour: myH };

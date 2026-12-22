@@ -518,6 +518,13 @@ async function startAnalysis() {
     setStep(1);
     var results = await Promise.all([fetchSaju(a), fetchSaju(b)]);
     var sajuA = results[0], sajuB = results[1];
+    // 점성술·베딕은 양력으로 계산해야 한다 — 음력으로 넣었으면 사주 서버가 돌려준 양력 날짜로 바꾼다
+    [[a, sajuA], [b, sajuB]].forEach(function(x) {
+      if (x[0].cal === 'solar' || !x[1].solar_date) return;
+      var sd = x[1].solar_date.split('-').map(Number);
+      x[0].y = sd[0]; x[0].m = sd[1]; x[0].d = sd[2];
+      x[0].birth = x[1].solar_date + x[0].birth.slice(10); x[0].cal = 'solar';
+    });
 
     setStep(2);
     var astroResults = await Promise.all([fetchAstro(a), fetchAstro(b)]);
@@ -555,7 +562,7 @@ async function fetchSaju(p) {
   var res = await fetch(WORKER + '/saju-test', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ birth: p.birth, gender: p.gender === 'M' ? 'male' : 'female', calendar: p.cal, midnightType: 0 })
+    body: JSON.stringify({ birth: p.birth, gender: p.gender === 'M' ? 'male' : 'female', calendar: p.cal, midnightType: 0, hourUnknown: p.unknownHour })
   });
   var data = await res.json().catch(function() { return {}; });
   if (!res.ok || data.error) throw new Error(data.error || '사주 API 오류 (' + res.status + ')');
@@ -591,7 +598,7 @@ function buildDataSummary(a, b, sA, sB, aA, aB, vA, vB) {
   }
   var lines = [];
   lines.push('=== ' + a.name + ' (' + (a.gender === 'M' ? '남' : '여') + ') ===');
-  lines.push('생년월일: ' + a.birth);
+  lines.push('생년월일: ' + (a.unknownHour ? a.birth.slice(0, 10) + ' (태어난 시 모름 — 시주는 없음, 언급하지 말 것)' : a.birth));
   if (sA) {
     var pA = safeGet(sA, ['summary','pillars'], {});
     lines.push('사주기둥: ' + JSON.stringify(pA));
@@ -611,7 +618,7 @@ function buildDataSummary(a, b, sA, sB, aA, aB, vA, vB) {
   }
   lines.push('');
   lines.push('=== ' + b.name + ' (' + (b.gender === 'M' ? '남' : '여') + ') ===');
-  lines.push('생년월일: ' + b.birth);
+  lines.push('생년월일: ' + (b.unknownHour ? b.birth.slice(0, 10) + ' (태어난 시 모름 — 시주는 없음, 언급하지 말 것)' : b.birth));
   if (sB) {
     var pB = safeGet(sB, ['summary','pillars'], {});
     lines.push('사주기둥: ' + JSON.stringify(pB));

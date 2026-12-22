@@ -1235,7 +1235,7 @@ async function calcMbti() {
   try {
     var res = await fetch('https://fortuna.kkdmb7.workers.dev/saju-test', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ birth: iso, gender: currentGender, calendar: 'solar' })
+      body: JSON.stringify({ birth: iso, gender: currentGender, calendar: 'solar', hourUnknown: hourVal === 'unknown' })
     });
     var sd = await res.json();
     if (!sd || !sd.summary) { showToast('사주 계산 오류'); btn.disabled=false; btn.textContent='내 사주 16유형 확인하기'; return; }

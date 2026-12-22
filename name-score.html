@@ -1064,7 +1064,7 @@ function fetchTargetYongsin(cb) {
   fetch('https://fortuna.kkdmb7.workers.dev/saju-test', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ birth: birthISO, gender: g, calendar: 'solar' }),
+    body: JSON.stringify({ birth: birthISO, gender: g, calendar: 'solar', hourUnknown: !(h >= 0) }),
     signal: ctrl ? ctrl.signal : undefined
   })
   .then(function(r){
@@ -1484,7 +1484,8 @@ function fetchChildYongsin(cb) {
   var hasMom = my && mm && md;
 
   function toBirthISO(yy, mo, da, hr, mi) {
-    var hh = (hr >= 0) ? hr : 0;
+    if (!(hr >= 0)) return yy + '-' + String(mo).padStart(2,'0') + '-' + String(da).padStart(2,'0'); // 시 모름
+    var hh = hr;
     return yy + '-' + String(mo).padStart(2,'0') + '-' + String(da).padStart(2,'0') +
            'T' + String(hh).padStart(2,'0') + ':' + String(mi).padStart(2,'0') + ':00';
   }
@@ -2071,7 +2072,7 @@ function loadSajuData() {
   fetch('https://fortuna.kkdmb7.workers.dev/saju-test', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ birth: birthISO, gender: g, calendar: 'solar' })
+    body: JSON.stringify({ birth: birthISO, gender: g, calendar: 'solar', hourUnknown: !(profile.hour !== null && profile.hour >= 0) })
   })
   .then(function(r){ return r.json(); })
   .then(function(data) {

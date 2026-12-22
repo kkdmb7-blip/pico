@@ -351,7 +351,7 @@ window.addEventListener('DOMContentLoaded', function() {
           try {
             var prof = JSON.parse(localStorage.getItem('pico_profile')||'{}');
             if (prof.year && prof.month && prof.day) {
-              var birth = prof.year+'-'+(String(prof.month).padStart(2,'0'))+'-'+(String(prof.day).padStart(2,'0'))+(prof.hour!=null?'T'+(String(prof.hour).padStart(2,'0'))+':00':'');
+              var birth = prof.year+'-'+(String(prof.month).padStart(2,'0'))+'-'+(String(prof.day).padStart(2,'0'))+(prof.hour!=null&&prof.hour!=='unknown'?'T'+(String(prof.hour).padStart(2,'0'))+':00':'');
               fetch('https://fortuna.kkdmb7.workers.dev/saju-test',{
                 method:'POST', headers:{'Content-Type':'application/json'},
                 body:JSON.stringify({ birth:birth, gender:prof.gender||'M', calendar:'solar' })
