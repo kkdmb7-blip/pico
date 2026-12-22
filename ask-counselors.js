@@ -36,7 +36,10 @@
     h += '<div class="ask-card">' + (all ? '' : row('ask-chat', MEMOX, JA ? 'AI チャット相談' : 'AI 채팅 상담', JA ? '気になることを文字で' : '말하기 어려울 땐 글로', JA ? '始める' : '글로 묻기', 'ask_chat'));
     if (all) h += row('ask-human', 'consult.html' + (KEY ? '?k=' + encodeURIComponent(KEY) : ''),
       JA ? '専門相談師' : '윤은채 상담사', JA ? '四柱・タロット 1:1 チャット' : '사람과 1:1 채팅 · 쓴 만큼만', JA ? '見る' : '보러 가기', 'ask_human');
-    el.innerHTML = h + '</div>';
+    h += '</div>';
+    // 12-22 처음 온 손님이 가볍게 시작하는 자리: 내 사주가 나를 몇 개 맞히는지 직접 골라 보기(me.html)
+    if (all && !JA) h = '<div class="ask-card" style="margin:10px 0 16px">' + row('ask-me', 'me.html', '둘 중 내 얘기는?', '내 사주가 나를 몇 개 맞힐까', '골라 보기', 'ask_me') + '</div>' + h;
+    el.innerHTML = h;
   }
   var css = document.createElement('style');
   css.textContent = '[data-ask]{font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif}[data-ask] a{text-decoration:none!important}[data-ask] p{margin:0}' +
