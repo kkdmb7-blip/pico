@@ -229,10 +229,10 @@
   .gochar-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-soft);}
   .gochar-row:last-child{border-bottom:none;}
   .gochar-row.cur{background:rgba(154,122,38,0.06);border-radius:8px;padding:10px 12px;margin:0 -12px;}
-  .gochar-date{font-size:11px;color:var(--muted);min-width:120px;flex-shrink:0;padding-top:2px;line-height:1.5;}
+  .gochar-date{font-size:11px;color:var(--muted);min-width:76px;flex-shrink:0;padding-top:2px;line-height:1.5;}
   .gochar-right{flex:1;}
-  .gochar-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
-  .gochar-sign{font-family:'PicoSerif','Noto Serif KR',serif;font-size:14px;font-weight:700;color:var(--text);}
+  .gochar-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:4px;}
+  .gochar-sign{white-space:nowrap;font-family:'PicoSerif','Noto Serif KR',serif;font-size:14px;font-weight:700;color:var(--text);}
   .gochar-house{font-size:11px;color:var(--muted);}
   .gochar-badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap;}
   .gochar-badge.길{background:rgba(0,200,83,.12);color:#067d2c;border:1px solid rgba(0,200,83,.25);}
@@ -271,6 +271,11 @@
 <link rel="stylesheet" href="/pico-calm.css?v=1">
 <link rel="stylesheet" href="/pico-night.css?v=2">
 <script src="/pico-night-canvas.js?v=1"></script>
+<style>/* 12-22 단추 정리: 결과 아래 단추 7개 → 리포트 1개 + 공유 + AI 상담사 통화. 빠진 단추는 지우지 않고 숨김 */
+#vedicReportHook{display:none!important}
+#vedicReportSuggestWrap a[href^="report.html"]:not([href="report.html?type=vedic_full"]){display:none!important}
+#vedicShareBtnWrap a[href*="memox"],#vedicShareBtnWrap a[href="consult.html"]{display:none!important}
+</style>
 </head>
 <body>
 <div id="starCanvas"></div>
@@ -475,7 +480,7 @@
         <div style="margin-top:8px;font-size:10px;font-weight:700;color:#a67500;">490 Orb</div>
       </a>
     </div>
-    <a href="index.html#tabReport" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;padding:12px;background:rgba(122,58,138,0.05);border:1px dashed rgba(122,58,138,0.3);border-radius:12px;text-decoration:none;color:#7a3a8a;font-size:12px;font-weight:700;transition:all 0.2s;" onmouseover="this.style.borderStyle='solid';this.style.background='rgba(122,58,138,0.1)'" onmouseout="this.style.borderStyle='dashed';this.style.background='rgba(122,58,138,0.05)'">
+    <a href="/?tab=report" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;padding:12px;background:rgba(122,58,138,0.05);border:1px dashed rgba(122,58,138,0.3);border-radius:12px;text-decoration:none;color:#7a3a8a;font-size:12px;font-weight:700;transition:all 0.2s;" onmouseover="this.style.borderStyle='solid';this.style.background='rgba(122,58,138,0.1)'" onmouseout="this.style.borderStyle='dashed';this.style.background='rgba(122,58,138,0.05)'">
       <i class="pi pi-list"></i> 베딕 정밀 리포트 16종 모두 보기 →
     </a>
   </div>
@@ -493,6 +498,7 @@
       <div style="font-size:15px;font-weight:700;color:#241a10;margin-bottom:4px;"><i class="pi pi-person"></i> 전문 상담사 연결 →</div>
       <div style="font-size:11px;color:#6b5a44;">베딕 전문가와 1:1 깊은 상담</div>
     </a>
+    <a href="/" class="pico-call-cta" style="display:block;width:100%;padding:16px 20px;background:rgba(201,164,92,0.14);border:1px solid rgba(201,164,92,0.5);border-radius:14px;text-decoration:none;text-align:center;box-sizing:border-box;"><div style="font-size:15px;font-weight:700;color:#e9d9b0;margin-bottom:4px;">AI 상담사와 통화 →</div><div style="font-size:11px;color:#a59d8c;">내 생일로 바로 풀어 드려요 · 첫 3분 무료</div></a><script>try{if(localStorage.getItem('pico_lang')==='ja')document.currentScript.previousElementSibling.style.display='none'}catch(e){}</script>
   </div>
   <div class="action-row" id="action-row"></div>
 </main>
