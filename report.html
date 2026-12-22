@@ -4064,7 +4064,7 @@ ${tgTable}
 자평진전 격국: ${sd?.geokguk?.geok_zpjj||sd?.geokguk?.geok_kor||'미확인'}
 격국 판정 근거: ${sd?.geokguk?.geok_basis||'미확인'}
 격국 성패: ${sd?.geokguk?.geok_status||'미판정'}${(Array.isArray(sd?.geokguk?.sangsin_match)&&sd.geokguk.sangsin_match.length)?` (상신: ${sd.geokguk.sangsin_match.join('·')})`:''}${(Array.isArray(sd?.geokguk?.gisin_present)&&sd.geokguk.gisin_present.length)?` (기신: ${sd.geokguk.gisin_present.join('·')})`:''}
-특수격 참고(적천수 양신성상 등, 용신으로 쓰지 말 것): ${sd?.yongshin?.final_kor||'없음'}${sd?.yongshin?.final_basis?` (${sd.yongshin.final_basis})`:''}
+용신을 이렇게 잡은 까닭: ${sd?.yongshin?.why||'강약의 균형'}${sd?.yongshin?.watch_luck?.length?` / 조심할 대운(지금 구조를 치는 운): ${sd.yongshin.watch_luck.slice(0,3).join(', ')}`:''}
 부용신: ${sd?.yongshin?.secondary_kor||sd?.yongshin?.final_secondary_kor||'미확인'}${sd?.yongshin?.final_secondary_basis?` (${sd.yongshin.final_secondary_basis})`:''}
 일간 통근: ${sd?.tonggeun?.day_stem_strength?.strength||'미확인'}${sd?.tonggeun?.day_stem_strength?.total_score!=null?` (${sd.tonggeun.day_stem_strength.total_score}점, 뿌리 ${(sd.tonggeun.day_stem_strength.roots||[]).map(r=>r.position+r.branch+r.type).join('·')})`:''}
 
@@ -4779,6 +4779,7 @@ function buildAccuracyLayerBlock() {
 // (갑인일주, 목5·수3)를 실제 삶에 맞춰 보고 '금'이 맞다고 정함. 워커의 통합 용신(final)은 양신성상 같은
 // 특수격을 먼저 잡아 이 사주를 '목'으로 봐서, 첫 화면 '목'·본문 '금' 처럼 어긋났었다.
 // final 은 '특수격 참고'로만 프롬프트에 남긴다.
+// 2026-12-22: 용신 규칙을 새로 짬(워커 yongshin.js, 적천수 대조 + 윤은채 상담사 확인). primary·final 이 같은 값이 됐다. 사장님 사주는 '화'.
 function _finalYongsin() {
   const y = _sdFull && _sdFull.yongshin;
   return (y && y.primary_kor) || _yongsin || (y && y.final_kor) || '미확인';

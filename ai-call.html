@@ -863,7 +863,11 @@
     unlockAudio();
     $('bStart').disabled = true;
     say('연결 중…');
-    billPost('/aicall/start', { device: deviceId(), topic: TOPIC }).then(function (d) {
+    // 상담사(AI)가 대답할 수 있을 때만 연다 — 안 될 때 열면 한 번뿐인 무료 3분이 날아간다(12-22)
+    fetch(SILK + '/api/ai-call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"action":"ready"}' }).then(function (r) { return r.json(); }).catch(function () { return { ok: true }; }).then(function (q) {
+      if (q && q.ok === false) { var er = new Error('paused'); er.paused = true; throw er; }
+      return billPost('/aicall/start', { device: deviceId(), topic: TOPIC });
+    }).then(function (d) {
       if (!d || !d.ok) {
         $('bStart').disabled = false;
         var e = d && d.error;
@@ -880,7 +884,7 @@
       // 사장님 계정은 제한 없음(워커 AICALL_UNLIMITED, 12-11)
       status(d.unlimited ? '사장님 계정 — 시간 제한·차감 없음' : d.free_trial ? '첫 3분은 무료예요.' : '30초에 ' + d.price_30s + ' Orb');
       doStart();
-    }).catch(function (err) { $('bStart').disabled = false; say('연결 실패: ' + err.message); });
+    }).catch(function (err) { $('bStart').disabled = false; say(err.paused ? '지금은 전화를 받을 수 없어요. 무료 통화는 그대로 남아 있으니 조금 뒤에 다시 걸어 주세요.' : '연결 실패: ' + err.message); });
   };
 })();
 </script>
