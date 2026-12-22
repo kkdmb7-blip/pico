@@ -304,12 +304,12 @@ var TAROT_CARDS = (function() {
   var numNames = ['에이스','2','3','4','5','6','7','8','9','10','페이지','나이트','퀸','킹'];
   var cards = [];
   for (var i = 0; i < 22; i++) {
-    cards.push({ id: i, name: majorNames[i], suit: '메이저', number: i, emoji: majorEmoji[i], color: '#6a0dad', imgUrl: majorImgs[i] });
+    cards.push({ id: i, name: majorNames[i], suit: '메이저', number: i, emoji: majorEmoji[i], color: '#6a0dad', imgUrl: '/img/tarot/m' + ('0' + i).slice(-2) + '.webp' });  // 12-22: 외부(위키미디어·weserv) 대신 우리 사이트 그림
   }
   for (var s = 0; s < suits.length; s++) {
     var suit = suits[s];
     for (var n = 0; n < 14; n++) {
-      cards.push({ id: 22 + s*14 + n, name: suit.name + ' ' + numNames[n], suit: suit.name, number: n+1, emoji: suit.emoji, color: suit.color, imgUrl: suit.imgs[n] });
+      cards.push({ id: 22 + s*14 + n, name: suit.name + ' ' + numNames[n], suit: suit.name, number: n+1, emoji: suit.emoji, color: suit.color, imgUrl: '/img/tarot/' + ({'완드':'w','컵':'c','검':'s','펜타클':'p'})[suit.name] + ('0' + (n+1)).slice(-2) + '.webp' });
     }
   }
   return cards;
