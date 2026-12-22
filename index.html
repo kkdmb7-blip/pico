@@ -1177,7 +1177,19 @@
 </nav>
 
 
-<div id="tabHome">
+<!-- TAB: 홈 = 상담사만 (2026-12-22 사장님: "첫 페이지는 상담사만") -->
+<div id="tabAsk">
+<!-- 상담 전면 (2026-12-21 사장님) — 내용은 ask-counselors.js, AI 통화 공개는 aicall-config.js -->
+<section style="padding:22px 16px 20px;max-width:640px;margin:0 auto;position:relative;z-index:1;">
+  <h2 data-i18n="ask_title" style="font-family:'PicoSerif','Noto Serif KR',serif;letter-spacing:-0.02em;font-size:22px;font-weight:700;line-height:1.4;margin:0 4px 4px;">누구한테 물어볼까요?</h2>
+  <div data-ask="all"></div>
+</section>
+<script src="/aicall-config.js?v=3"></script>
+<script src="/ask-counselors.js?v=7"></script>
+</div><!-- /tabAsk -->
+
+<!-- TAB: 운세 = 혼자 보는 것 전부. 예전 홈 자리라 이름이 tabHome 이다 -->
+<div id="tabHome" style="display:none">
 <style>
 /* 2026-12-08 홈 간소화 */
 .home-sec-h{display:flex;align-items:baseline;justify-content:space-between;max-width:640px;margin:0 auto;padding:8px 20px 10px;}
@@ -1279,15 +1291,7 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
 #todayGanjiTag{color:#c9bfa9 !important;background:none !important;border:1px solid rgba(201,164,92,.35) !important;}
 .cosmic-fold{border:1px solid rgba(201,164,92,.22);border-radius:14px;background:#1a1e2b;padding:0 18px;}.cosmic-fold summary{cursor:pointer;font-size:14px;font-weight:600;color:#c9bfa9;padding:15px 0;}.cosmic-fold[open]{padding-bottom:18px;}#cosmicGrid>div{border:0 !important;padding:0 !important;}
 </style>
-<!-- 상담 전면 (2026-12-21 사장님) — 내용은 ask-counselors.js, AI 통화 공개는 aicall-config.js -->
-<section style="padding:22px 16px 20px;max-width:640px;margin:0 auto;position:relative;z-index:1;">
-  <h2 data-i18n="ask_title" style="font-size:22px;font-weight:700;line-height:1.4;margin:0 4px 4px;">누구한테 물어볼까요?</h2>
-  <div data-ask="all"></div>
-</section>
-<script src="/aicall-config.js?v=3"></script>
-<script src="/ask-counselors.js?v=7"></script>
-<!-- 여기부터는 뒤로 미룬 것들 (2026-12-21 사장님: 상담사를 앞에, 다른 기능은 뒤로) -->
-<div class="home-sec-h" style="margin-top:22px"><b data-i18n="solo_title">혼자 보는 운세</b><span id="soloEdit" style="display:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px" onclick="var h=document.getElementById('heroInputWrap');h.style.setProperty('display','block','important');this.style.display='none';h.scrollIntoView({behavior:'smooth',block:'center'});">생일 바꾸기</span></div>
+<div class="home-sec-h" style="padding-top:22px"><b data-i18n="solo_title" style="font-size:22px">혼자 보는 운세</b><span id="soloEdit" style="display:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px" onclick="var h=document.getElementById('heroInputWrap');h.style.setProperty('display','block','important');this.style.display='none';h.scrollIntoView({behavior:'smooth',block:'center'});">생일 바꾸기</span></div>
 <!-- HERO (비로그인 전용) — 2026-12-08 간소화: 문구 한 줄 + 입력 한 곳
      12-22: 생일이 이미 저장돼 있으면(pico_profile) 입력칸도 숨기고 바로 오늘 점수부터. 바꾸려면 [생일 바꾸기] -->
 <script>(function(){try{var f=JSON.parse(localStorage.getItem('pico_profile')||'null');if(localStorage.getItem('pico_user')||(f&&f.year)){document.write('<style>.hero,#heroInputWrap{display:none}</style>');document.getElementById('soloEdit').style.display='';}}catch(e){}})();</script>
@@ -1635,7 +1639,7 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
 <script>window.nsCalc=function(){window.location.href='/name-score.html';};
 </script>
 
-</div><!-- /tabHome -->
+</div><!-- /tabHome(운세) -->
 
 <!-- TAB: 리포트 -->
 <div id="tabReport" style="display:none;padding:16px 16px 80px;max-width:640px;margin:0 auto;">
@@ -2095,14 +2099,6 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
 
 </div>
 
-<!-- TAB: 상담 -->
-<div id="tabConsult" style="display:none;padding:16px 16px 80px;max-width:640px;margin:0 auto;">
-  <div style="padding:20px 4px 16px;">
-    <div data-i18n="tab_consult_title" style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:20px;font-weight:700;color:var(--gold);margin-bottom:4px;">상담</div>
-    <div data-i18n="tab_consult_sub" style="font-size:12px;color:var(--muted);">AI 또는 전문 상담사와 깊은 운세 상담을 나눠보세요.</div>
-  </div>
-</div>
-
 <!-- TAB: 마이페이지 -->
 <div id="tabMypage" style="display:none;padding:16px 16px 80px;max-width:640px;margin:0 auto;">
   <div style="padding:20px 4px 16px;">
@@ -2165,6 +2161,9 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
       </button>
       <button onclick="openHistoryModal()" style="display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:none;border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:14px;cursor:pointer;text-align:left;width:100%;">
         <span><i class="pi pi-scroll"></i> <span data-i18n="myp_menu_history">지난 분석 보기</span></span><span style="color:var(--muted);">›</span>
+      </button>
+      <button onclick="switchTab('consult')" style="display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:none;border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:14px;cursor:pointer;width:100%;text-align:left;font-family:inherit;">
+        <span><i class="pi pi-chat"></i> <span data-i18n="myp_menu_consult">사람 상담사 · 지난 상담</span></span><span style="color:var(--muted);">›</span>
       </button>
       <button id="btnPushToggle" onclick="togglePushSubscription()" style="display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:none;border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:14px;cursor:pointer;text-align:left;width:100%;">
         <span id="btnPushLabel"><i class="pi pi-bell"></i> <span data-i18n="myp_menu_push">오늘의 명언 알림</span></span>
@@ -2705,15 +2704,13 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
 ">
   <button onclick="switchTab('home')" id="tnHome" data-event="nav_홈" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;color:#5a4830;font-size:12px;font-weight:600;letter-spacing:0.5px;transition:color 0.2s;">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+      <path d="M3 11l9-8 9 8"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M10 21v-6h4v6"/>
     </svg><span data-i18n="nav_home">홈</span>
   </button>
-  <button onclick="switchTab('consult')" id="tnConsult" data-event="nav_상담" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;color:#5a4830;font-size:12px;font-weight:600;letter-spacing:0.5px;transition:color 0.2s;">
+  <button onclick="switchTab('fortune')" id="tnFortune" data-event="nav_운세" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;color:#5a4830;font-size:12px;font-weight:600;letter-spacing:0.5px;transition:color 0.2s;">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="11" r="5"/>
-      <path d="M12 16v2M10 20h4"/>
-      <path d="M8.5 8.5L7 7M15.5 8.5L17 7M12 6V4"/>
-    </svg><span data-i18n="nav_consult">상담</span>
+      <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+    </svg><span data-i18n="nav_fortune">운세</span>
   </button>
   <button onclick="switchTab('report')" id="tnReport" data-event="nav_리포트" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;color:#5a4830;font-size:12px;font-weight:600;letter-spacing:0.5px;transition:color 0.2s;">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -5829,14 +5826,14 @@ initHeroSelects();
 // ── 하단 탭 네비게이션 ─────────────────────────────────────
 var _currentTab = 'home';
 function switchTab(tab) {
-  // 12-22: '상담' 탭은 홈 맨 위와 똑같아서 없앰 → 아래 [상담] 단추는 상담 화면(사람 상담사·지난 상담·잔액)으로 간다
+  // 12-22: 홈 = 상담사(#tabAsk), 운세 = 예전 홈 내용(#tabHome). 'consult' 는 사람 상담사 화면으로 간다
   if (tab === 'consult') { try { localStorage.setItem('pico_consult_viewed','1'); } catch(e) {} location.href = 'consult.html'; return; }
-  var tabs = ['home','report','mypage'];
-  tabs.forEach(function(t) {
-    var el = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+  var PANES = { home: 'tabAsk', fortune: 'tabHome', report: 'tabReport', mypage: 'tabMypage' };
+  Object.keys(PANES).forEach(function(t) {
+    var el = document.getElementById(PANES[t]);
     var btn = document.getElementById('tn' + t.charAt(0).toUpperCase() + t.slice(1));
     if (el) el.style.display = (t === tab) ? '' : 'none';
-    if (btn) btn.style.color = (t === tab) ? '#7a5e1c' : '#5a4830';
+    if (btn) btn.style.color = (t === tab) ? '#e2b979' : '#8d8676';
   });
   // 홈 탭: footer 표시, 나머지: 숨김
   var footer = document.getElementById('mainFooter');
@@ -5849,12 +5846,12 @@ function switchTab(tab) {
     if (tab === 'consult') localStorage.setItem('pico_consult_viewed','1');
     if (typeof window._picoRenderJourney === 'function') window._picoRenderJourney();
   } catch(e) {}
-  // 새로고침 시 같은 탭 유지: URL 쿼리 + localStorage 동시 갱신
+  // 새로고침·뒤로 가기 때 같은 탭 유지. 다음에 새로 들어오면 늘 홈(상담사)부터라 sessionStorage 에 둔다
   try {
     var _u = new URL(window.location.href);
     if (tab === 'home') _u.searchParams.delete('tab'); else _u.searchParams.set('tab', tab);
     history.replaceState({}, '', _u.pathname + (_u.search || ''));
-    localStorage.setItem('pico_last_tab', tab);
+    sessionStorage.setItem('pico_last_tab', tab);
   } catch(e) {}
   window.scrollTo(0, 0);
 }
@@ -5999,18 +5996,19 @@ function urlBase64ToUint8Array(base64String) {
   for (var i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
   return outputArray;
 }
-// 초기 탭 활성화 (URL ?tab= 파라미터 → localStorage 마지막 탭 → 홈 순)
+// 초기 탭 활성화 (URL ?tab= → 공유 링크면 운세 → 이번 방문의 마지막 탭 → 홈 순)
 (function() {
   var params = new URLSearchParams(window.location.search);
   var initTab = params.get('tab');
   if (!initTab) {
-    try { initTab = localStorage.getItem('pico_last_tab'); } catch(e) {}
+    // 운세를 공유한 링크로 온 손님은 운세부터
+    if (params.get('utm_source') === 'share') initTab = 'fortune';
+    else { try { initTab = sessionStorage.getItem('pico_last_tab'); } catch(e) {} }
   }
-  if (initTab && ['home','report','mypage'].indexOf(initTab) !== -1) {
+  if (initTab && ['home','fortune','report','mypage'].indexOf(initTab) !== -1) {
     switchTab(initTab);
   } else {
-    var btn = document.getElementById('tnHome');
-    if (btn) btn.style.color = '#7a5e1c';
+    switchTab('home');
   }
 })();
 
@@ -6151,7 +6149,7 @@ function _urlBase64ToUint8Array(b64) {
       } else {
         // 12-22: 무료 칸에 'Orb' 단추가 결제처럼 보여서 → 상담사에게 묻기(홈 맨 위)로
         btn.innerHTML = '상담사에게 물어보기 <span>→</span>';
-        btn.onclick = function() { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        btn.onclick = function() { switchTab('home'); };
       }
       hook.style.display = 'block';
     })
@@ -6648,13 +6646,11 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       // 하단 탭 네비
       nav_home: '홈',
       nav_report: '리포트',
-      nav_consult: '상담',
+      nav_fortune: '운세',
       nav_mypage: '마이페이지',
       // 탭 헤더
       tab_report_title: '나만의 리포트',
       tab_report_sub: '내 사주로 궁금한 주제 하나를 깊게 풀어 드려요',
-      tab_consult_title: '상담',
-      tab_consult_sub: 'AI 또는 전문 상담사와 깊은 운세 상담을 나눠보세요.',
       tab_mypage_title: '마이페이지',
       // 점수
       score_label: '다섯 가지 점술을 합친 점수',
@@ -6738,6 +6734,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       myp_menu_profiles: '프로필 관리',
       myp_menu_myprofile: '내 프로필 설정',
       myp_menu_history: '지난 분석 보기',
+      myp_menu_consult: '사람 상담사 · 지난 상담',
       myp_menu_push: '오늘의 명언 알림',
       myp_menu_faq: '도움말 · FAQ',
       myp_logout: '로그아웃',
@@ -6775,13 +6772,11 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       // 하단 탭 네비
       nav_home: 'ホーム',
       nav_report: 'レポート',
-      nav_consult: '相談',
+      nav_fortune: '占い',
       nav_mypage: 'マイページ',
       // 탭 헤더
       tab_report_title: '私だけのレポート',
       tab_report_sub: '45種の精密データ基盤 · AI融合 深層分析',
-      tab_consult_title: '相談',
-      tab_consult_sub: 'AIまたは専門家と深い占い相談をしてみましょう。',
       tab_mypage_title: 'マイページ',
       // 점수
       score_label: '5大運勢 交差分析',
@@ -6865,6 +6860,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       myp_menu_profiles: 'プロフィール管理',
       myp_menu_myprofile: 'マイプロフィール設定',
       myp_menu_history: '過去の分析を見る',
+      myp_menu_consult: '専門相談師 · 過去の相談',
       myp_menu_push: '今日の言葉の通知',
       myp_menu_faq: 'ヘルプ · FAQ',
       myp_logout: 'ログアウト',
