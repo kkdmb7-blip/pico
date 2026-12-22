@@ -2284,7 +2284,7 @@ function _drawQimenCard(cb) {
   y += 38;
   ctx.font = '700 30px "Pretendard Variable",Pretendard,"Noto Sans KR", sans-serif';
   ctx.fillStyle = 'rgba(36,26,16,0.85)';
-  ctx.fillText('🧭 오늘의 최길 방향', W/2, y);
+  ctx.fillText('오늘의 최길 방향', W/2, y);
 
   y += 44;
   var chipW = 200, chipH = 72, chipGap = 16;
@@ -2339,7 +2339,7 @@ function shareQimenKakao() {
     try { navigator.clipboard && navigator.clipboard.writeText(pageUrl); } catch(e) {}
 
     var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-    var kText = '✦ FORTUNA 기문둔갑\n\n같이 한 번 살펴봐요 👇';
+    var kText = '✦ FORTUNA 기문둔갑\n\n같이 한 번 살펴봐요';
     canvas.toBlob(function(blob) {
       if (!blob) { _qimenShowToast('이미지 생성 실패 <i class="pi pi-sad"></i>'); return; }
       var file = new File([blob], 'fortuna_qimen.png', { type: 'image/png' });

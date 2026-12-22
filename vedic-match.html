@@ -757,7 +757,7 @@ function buildMatchShareText(d) {
   }
 
   lines.push('');
-  lines.push('내 궁합 확인하기 👇');
+  lines.push('내 궁합 확인하기');
   lines.push(pageUrl);
   return { text: lines.join('\n'), url: pageUrl };
 }
@@ -802,7 +802,7 @@ function shareMatchKakao() {
   }
   if (navigator.clipboard) {
     navigator.clipboard.writeText(built.text);
-    showMatchToast('📋 궁합 전체 결과가 복사됐어요!');
+    showMatchToast('궁합 전체 결과가 복사됐어요!');
   }
 }
 

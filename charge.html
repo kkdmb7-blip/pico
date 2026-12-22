@@ -417,7 +417,7 @@ nav {
 <div id="chargeErrorModal" style="display:none;position:fixed;inset:0;z-index:9850;background:rgba(30,20,10,0.55);align-items:center;justify-content:center;padding:20px;">
   <div style="background:var(--surface);border:1.5px solid var(--border-soft);border-radius:18px;padding:24px 22px 20px;max-width:380px;width:100%;box-shadow:var(--shadow-lift);">
     <div style="text-align:center;margin-bottom:16px;">
-      <div style="font-size:42px;margin-bottom:8px;" id="ceIcon">⚠️</div>
+      <div style="font-size:42px;margin-bottom:8px;" id="ceIcon"><i class="pi pi-warning"></i></div>
       <div style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:18px;font-weight:800;color:var(--ink);margin-bottom:6px;" id="ceTitle">Orb 저장이 살짝 늦어지고 있어요</div>
       <div style="font-size:13px;color:var(--text2);line-height:1.65;" id="ceDesc">결제는 잘 마무리됐어요. Orb만 잠시 막힌 듯해, 아래에서 한 번 더 시도해주시면 곧 도착할 거예요.</div>
     </div>
@@ -834,7 +834,7 @@ function loadPending() { try { var s = localStorage.getItem(PENDING_KEY); return
 
 function showChargeError(opts) {
   // opts: { icon, title, desc, paymentId, impUid, packId, retryFn }
-  document.getElementById('ceIcon').textContent = opts.icon || '⚠️';
+  document.getElementById('ceIcon').innerHTML = opts.icon || '<i class="pi pi-warning"></i>';
   document.getElementById('ceTitle').textContent = opts.title || 'Orb 저장이 살짝 늦어지고 있어요';
   document.getElementById('ceDesc').textContent = opts.desc || '결제는 잘 마무리됐어요. Orb만 잠시 막힌 듯해, 아래에서 한 번 더 시도해주시면 곧 도착할 거예요.';
   var details = '결제번호: ' + (opts.paymentId || '-') + '\n';
@@ -907,9 +907,9 @@ async function doPay(pack) {
       if (String(msg).indexOf('취소') !== -1 || !msg) {
         toast('결제를 멈췄어요. 언제든 다시 둘러봐도 괜찮아요.');
       } else if (String(msg).indexOf('잔액') !== -1 || String(msg).indexOf('한도') !== -1) {
-        showChargeError({ icon:'💳', title:'카드 결제가 닿지 않았어요', desc:'카드사에서 잠시 막힌 듯해요. 다른 카드로 시도하거나 카드사에 문의해주세요. 부담 가지지 마세요.', paymentId: paymentId });
+        showChargeError({ icon:'<i class="pi pi-coin"></i>', title:'카드 결제가 닿지 않았어요', desc:'카드사에서 잠시 막힌 듯해요. 다른 카드로 시도하거나 카드사에 문의해주세요. 부담 가지지 마세요.', paymentId: paymentId });
       } else {
-        showChargeError({ icon:'⚠️', title:'결제가 마무리되지 않았어요', desc: msg, paymentId: paymentId });
+        showChargeError({ icon:'<i class="pi pi-warning"></i>', title:'결제가 마무리되지 않았어요', desc: msg, paymentId: paymentId });
       }
       console.warn('[결제 실패]', rsp);
       return;
@@ -962,7 +962,7 @@ async function doPay(pack) {
     }
   } catch(e) {
     hideLoading();
-    showChargeError({ icon:'⚠️', title:'결제 중 잠시 멈췄어요', desc: e.message || String(e), paymentId: paymentId });
+    showChargeError({ icon:'<i class="pi pi-warning"></i>', title:'결제 중 잠시 멈췄어요', desc: e.message || String(e), paymentId: paymentId });
     console.warn('[결제 오류]', e);
   }
 }
@@ -981,7 +981,7 @@ async function recoverPending() {
     if (check.data && check.data.length > 0) { clearPending(); return; }
   } catch(e) {}
   showChargeError({
-    icon:'🔔',
+    icon:'<i class="pi pi-bell"></i>',
     title:'지난번 Orb 지급이 마무리되지 않았어요',
     desc:'직전 결제 Orb가 아직 도착하지 않은 상태예요. 지금 한 번 더 시도해드릴까요?',
     paymentId: pending.paymentId,

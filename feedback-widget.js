@@ -126,8 +126,8 @@
 
     const state = { rating: 0, selected: new Set(), submitting: false };
 
-    const btnUp   = h('button', { className:'fw-btn fw-btn-up',   type:'button' }, ['👍 도움됐어요']);
-    const btnDown = h('button', { className:'fw-btn fw-btn-down', type:'button' }, ['👎 아쉬워요']);
+    const btnUp   = h('button', { className:'fw-btn fw-btn-up',   type:'button' }, ['도움됐어요']);
+    const btnDown = h('button', { className:'fw-btn fw-btn-down', type:'button' }, ['아쉬워요']);
     const btns = h('div', { className:'fw-btns' }, [btnUp, btnDown]);
     root.appendChild(btns);
 

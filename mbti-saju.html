@@ -1643,7 +1643,7 @@ function copyLink() {
   if (!currentType) return;
   var info = TYPES[currentType];
   var pageUrl = 'https://picolab.kr/mbti-saju.html';
-  var text = '내 사주 16유형은 ' + info.hanja + ' ' + info.title + ' ✦\n"' + info.subtitle + '" · 상위 ' + info.rarity + '% 유형\n\n내 유형 확인하기 👇\n' + pageUrl;
+  var text = '내 사주 16유형은 ' + info.hanja + ' ' + info.title + ' ✦\n"' + info.subtitle + '" · 상위 ' + info.rarity + '% 유형\n\n내 유형 확인하기\n' + pageUrl;
   if (navigator.clipboard) {
     navigator.clipboard.writeText(text)
       .then(function(){ showToast('복사됐어요! 카카오톡에 붙여넣기 하세요.'); })
