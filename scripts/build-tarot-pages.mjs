@@ -3,6 +3,7 @@
    · 글은 여기 CARDS 만 고치고 다시 돌린다. 역방향은 쓰지 않는다(윤은채 상담사 방식) — 'care' 는 문제 자리에 나왔을 때.
    · 맨몸이 나오는 카드(crop)는 위쪽만 보인다. */
 import fs from 'node:fs';
+import { build2027, PATHS as P2027 } from './pages-2027.mjs';
 const ROOT = new URL('../', import.meta.url), SITE = 'https://picolab.kr', TODAY = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const B = 'https://blog.naver.com/npltarot/';
 const CARDS = [
@@ -50,7 +51,7 @@ const page = ({ path, title, desc, img, ld, body }) => `<!DOCTYPE html>
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}">${img ? `<meta property="og:image" content="${SITE}${img}">` : ''}
 <meta name="theme-color" content="#f4ede0"><link rel="icon" href="/img/icon-512.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"><style>${css}</style><link rel="stylesheet" href="/pico-calm.css">
-${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}</head><body>${body}</body></html>\n`;
+${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}<script src="/analytics.js" defer></script></head><body>${body}</body></html>\n`;
 const SHOP = `<footer>직접 만나 상담받고 싶으시면 화곡역 1번 출구 앞 <a href="/hwagok-tarot.html">포르투나타로샵</a>에서 타로와 사주 상담을 하고 있어요.</footer>`;
 const out = (p, s) => fs.writeFileSync(new URL('.' + p, ROOT), s);
 const pic = c => `/img/tarot/m${String(c.n).padStart(2, '0')}.webp`;
@@ -83,7 +84,8 @@ out('/hwagok-tarot.html', page({ path: '/hwagok-tarot.html', img: '/img/tarot/m0
 <h2>찾아오시는 길</h2><p>서울 강서구 강서로 174, 더챔버 지하 2층 B206호<br>5호선 화곡역 1번 출구 앞이고 지하철과 이어져 있어요.<br>주차는 건물 뒤쪽 지하주차장 입구로 들어오세요. 무료예요.</p>
 <h2>예약</h2><p>상담 시간과 비용은 예약 화면에서 보실 수 있어요.<br>전화 <a href="tel:0507-1363-7251">0507-1363-7251</a></p><a class="cta" href="${BOOK}">예약하기</a><p><a href="/tarot-card/">타로카드 22장 의미 보기</a> · <a href="https://blog.naver.com/npltarot">블로그</a></p></main>` }));
 
-const PAGES = ['/', '/saju.html', '/astro.html', '/vedic.html', '/ziwei.html', '/qimen.html', '/tarot.html', '/gunghap2.html', '/mbti-saju.html', '/name-score.html', '/dominant.html', '/score.html', '/vedic-match.html', '/game-luck.html', '/consult.html', '/ai-call.html', '/hwagok-tarot.html', '/tarot-card/', ...CARDS.map(c => `/tarot-card/${c.slug}.html`)];
+build2027({ page, out, SITE, SHOP, fs, ROOT });
+const PAGES = ['/', ...P2027, '/saju.html', '/astro.html', '/vedic.html', '/ziwei.html', '/qimen.html', '/tarot.html', '/gunghap2.html', '/mbti-saju.html', '/name-score.html', '/dominant.html', '/score.html', '/vedic-match.html', '/game-luck.html', '/consult.html', '/ai-call.html', '/hwagok-tarot.html', '/tarot-card/', ...CARDS.map(c => `/tarot-card/${c.slug}.html`)];
 out('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map(p => `<url><loc>${SITE}${p}</loc></url>`).join('\n')}\n</urlset>\n`);
 out('/robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /preview/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`카드 ${CARDS.length} · 블로그 연결 ${CARDS.filter(c => c.blog).length} · 사이트맵 ${PAGES.length}`);

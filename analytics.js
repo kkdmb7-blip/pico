@@ -1,6 +1,7 @@
 (function(){
   if (window._picoAnalyticsLoaded) return;
   window._picoAnalyticsLoaded = true;
+  if (navigator.webdriver) return; // 자동 시험 접속은 방문으로 세지 않는다
 
   var API = 'https://fortuna.kkdmb7.workers.dev';
   var SID_KEY = 'pico_sess_id';
