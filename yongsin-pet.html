@@ -1363,7 +1363,7 @@ function render() {
     var _woodFileMap = { 0:'pet_wood_1_rb.png', 1:'pet_wood_2.png', 2:'pet_wood_3.png', 3:'pet_wood_4.png', 4:'pet_wood_5.png', 5:'pet_wood_9.png' };
     var _woodHasRb   = { 0:true, 1:false, 2:false, 3:false, 4:true, 5:false };
     var woodImg = document.getElementById('pet-wood-img');
-    var woodSrc = '/img/' + (_woodFileMap[stageIdx] || _woodFileMap[4]);
+    var woodSrc = '/img/pet_wood/' + (_woodFileMap[stageIdx] || _woodFileMap[4]);
     var hasRb = !!_woodHasRb[stageIdx];
     if (woodImg.getAttribute('data-src') !== woodSrc) {
       woodImg.setAttribute('data-src', woodSrc);
