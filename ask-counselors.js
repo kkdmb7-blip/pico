@@ -1,5 +1,5 @@
 /* 상담 칸 (2026-12-21 사장님 "상담사 한 명 한 명을 전면에") — index.html 홈·상담 탭, consult.html 이 같이 쓴다.
-   <div data-ask="all"></div>  AI 상담사 여섯 명을 세로 줄로(누르면 소개가 펼쳐진다) + 사람 상담사. 12-22 옆으로 넘기던 카드를 없앰
+   <div data-ask="all"></div>  AI 상담사 여섯 명을 그림 카드로 세로로 쌓는다(이름을 누르면 소개가 펼쳐진다) + 사람 상담사. 12-22 옆으로 넘기던 카드를 없앰
    <div data-ask="ai"></div>   얼굴 줄만 짧게(consult.html 은 아래에 사람 상담사 목록이 따로 있다)
    소개 글·공개 스위치는 aicall-config.js(CAST·AICALL). open 이 true 이거나 주소에 ?k=열쇠 가 있을 때만 AI 통화가 나온다. */
 (function () {
@@ -22,11 +22,11 @@
     return '<div class="cast-faces">' + CAST.map(function (c) {
       return '<a href="' + callUrl(c.id) + '" data-event="ask_call_' + c.id + '"><img src="' + IMG + c.id + '_f.webp" width="56" height="56" alt=""><span>' + c.short + '</span></a>'; }).join('') + '</div>';
   }
-  function item(c) {
-    return '<li class="cast-row" data-cast="' + c.id + '"><button type="button" class="cast-open" aria-expanded="false" aria-controls="cast-' + c.id + '"><img src="' + IMG + c.id + '_f.webp" width="60" height="60" alt="">' +
-      '<span class="cast-tx"><b>' + c.name + '</b><em>' + c.kind + (c.field ? ' · ' + c.field : '') + '</em><small>' + c.when + '</small></span></button>' +
-      '<a class="cast-call" href="' + callUrl(c.id) + '" data-event="ask_call_' + c.id + '" aria-label="' + c.name + ' 전화 걸기">전화</a>' +
-      '<div class="cast-more" id="cast-' + c.id + '" hidden><p class="cast-line">“' + c.line + '”</p><p class="cast-who">' + c.who + '</p><button type="button" class="cast-hear" data-hear="' + c.id + '" data-event="ask_hear_' + c.id + '" aria-label="' + c.name + ' 목소리 들어 보기">들어 보기</button></div></li>';
+  function item(c, i) {
+    return '<li class="cast-row" data-cast="' + c.id + '"><img class="cast-pic" src="' + IMG + c.id + '.webp" width="720" height="900" alt="' + c.name + ' 캐릭터 그림"' + (i > 2 ? ' loading="lazy"' : '') + '>' +
+      '<div class="cast-tx"><button type="button" class="cast-open" aria-expanded="false" aria-controls="cast-' + c.id + '"><em>' + c.kind + (c.field ? ' · ' + c.field : '') + '</em><b>' + c.name + '</b></button>' +
+      '<p class="cast-line">“' + c.line + '”</p><p class="cast-when">' + c.when + '</p><p class="cast-who" id="cast-' + c.id + '" hidden>' + c.who + '</p>' +
+      '<div class="cast-btns"><a class="cast-call" href="' + callUrl(c.id) + '" data-event="ask_call_' + c.id + '" aria-label="' + c.name + ' 전화 걸기">전화 걸기</a><button type="button" class="cast-hear" data-hear="' + c.id + '" data-event="ask_hear_' + c.id + '" aria-label="' + c.name + ' 목소리 들어 보기">들어 보기</button></div></div></li>';
   }
   function draw(el) {
     var h = '', all = el.getAttribute('data-ask') !== 'ai';
@@ -51,18 +51,21 @@
     '.cast-faces span{display:block;font-size:12px;line-height:1.3;color:#a59d8c;white-space:nowrap;letter-spacing:-.04em;transition:color .2s}' +
     '.cast-mini{padding:15px 14px 0;margin-bottom:12px}.cast-mini b{display:block;font-size:17px;color:#ece4d2}.cast-mini small{display:block;font-size:13px;color:#a59d8c;margin:2px 0 13px}' +
     '.cast-mini .cast-faces img{border-color:rgba(201,164,92,.55)}.cast-mini .cast-faces span{color:#cfc6b2}' +
-    /* 세로 줄: 얼굴 · 이름과 분야 · 전화 */
-    '.cast-list{list-style:none;margin:0 0 12px;padding:2px 14px;background:#1a1e2b;border:1px solid rgba(201,164,92,.22);border-radius:16px}' +
-    '.cast-row{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;border-top:1px solid rgba(201,164,92,.14)}.cast-row:first-child{border-top:0}' +
-    '.cast-open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 0;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}' +
-    '.cast-open img{flex:none;width:60px;height:60px;border-radius:50%;border:1.5px solid rgba(201,164,92,.4);padding:2px;background-clip:content-box;box-sizing:border-box}' +
-    '.cast-tx{flex:1;min-width:0}.cast-tx b{display:block;font-size:16px;line-height:1.35;color:#ece4d2}.cast-tx em{display:block;font-style:normal;font-size:13px;line-height:1.5;color:#d9b876}.cast-tx small{display:block;font-size:12.5px;line-height:1.45;color:#a59d8c;word-break:keep-all;text-wrap:balance}' +
-    '.cast-tx b:after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 8px;border:solid #8a8270;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .2s}.cast-open[aria-expanded=true] b:after{transform:rotate(225deg);margin-bottom:0}' +
-    '.cast-call{flex:none;white-space:nowrap;font-size:14px;font-weight:700;line-height:42px;padding:0 15px;border-radius:12px;color:#f1e4c0!important;border:1px solid rgba(201,164,92,.6);background:rgba(201,164,92,.16)}' +
-    '.cast-more{flex:0 0 100%;padding:0 0 16px 72px;box-sizing:border-box}.cast-more[hidden]{display:none}' +
-    '.cast-line{font-size:15px;line-height:1.5;color:#e9d9b0;word-break:keep-all}.cast-who{font-size:14px;line-height:1.65;color:#b2a994;margin:6px 0 12px!important;word-break:keep-all}' +
-    '.cast-hear{white-space:nowrap;font:600 14px/40px "Pretendard Variable",Pretendard,sans-serif;padding:0 14px;border-radius:12px;cursor:pointer;color:#cfc6b2;border:1px solid rgba(201,164,92,.28);background:none}.cast-hear.on{color:#e9d9b0;border-color:rgba(201,164,92,.7);background:rgba(201,164,92,.08)}' +
-    '@media(max-width:345px){.cast-faces span{font-size:11px}.cast-list{padding:2px 12px}.cast-open{gap:10px}.cast-open img{width:50px;height:50px}.cast-call{padding:0 12px}.cast-more{padding-left:60px}}';
+    /* 세로로 쌓는 카드: 왼쪽 사람 그림, 오른쪽 이름·한마디·단추 (12-22 사장님: 얼굴만 있는 줄은 너무 간략) */
+    '.cast-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:12px}' +
+    '.cast-row{display:flex;overflow:hidden;background:#1a1e2b;border:1px solid rgba(201,164,92,.24);border-radius:18px;min-height:186px}' +
+    '.cast-pic{flex:0 0 36%;width:36%;max-width:190px;height:auto;min-height:100%;object-fit:cover;object-position:50% 20%;display:block;border-right:1px solid rgba(201,164,92,.14)}' +
+    '.cast-tx{flex:1;min-width:0;padding:15px 14px 14px 16px;display:flex;flex-direction:column}' +
+    '.cast-open{display:block;width:100%;padding:0;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}' +
+    '.cast-open em{display:block;font-style:normal;font-size:12.5px;line-height:1.4;color:#d9b876}.cast-open b{display:block;font-family:"PicoSerif","Noto Serif KR",serif;font-size:19px;line-height:1.4;letter-spacing:-.03em;color:#ece4d2;white-space:nowrap}' +
+    '.cast-open b:after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 4px 8px;border:solid #8a8270;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .2s}.cast-open[aria-expanded=true] b:after{transform:rotate(225deg);margin-bottom:0}' +
+    '.cast-line{font-size:14.5px;line-height:1.5;color:#e9d9b0;margin-top:6px!important;word-break:keep-all}' +
+    '.cast-when{font-size:13px;line-height:1.5;color:#a59d8c;margin-top:3px!important;word-break:keep-all;text-wrap:balance}' +
+    '.cast-who{font-size:13.5px;line-height:1.65;color:#c9bfa9;margin-top:9px!important;padding-top:9px;border-top:1px solid rgba(201,164,92,.14);word-break:keep-all}.cast-who[hidden]{display:none}' +
+    '.cast-btns{display:flex;gap:7px;margin-top:auto;padding-top:13px}.cast-btns>*{flex:1 1 auto;box-sizing:border-box;height:42px;padding:0 8px;border-radius:12px;white-space:nowrap;font:700 14px/40px "Pretendard Variable",Pretendard,sans-serif;text-align:center;cursor:pointer}' +
+    '.cast-call{flex-grow:1.5!important;color:#f1e4c0!important;border:1px solid rgba(201,164,92,.7);background:rgba(201,164,92,.18)}' +
+    '.cast-hear{color:#cfc6b2;border:1px solid rgba(201,164,92,.28);background:none;font-weight:600!important}.cast-hear.on{color:#e9d9b0;border-color:rgba(201,164,92,.7);background:rgba(201,164,92,.08)}' +
+    '@media(max-width:345px){.cast-faces span{font-size:11px}.cast-pic{flex-basis:33%;width:33%}.cast-tx{padding:13px 10px 12px 12px}.cast-open b{font-size:17px}.cast-btns>*{font-size:13px;padding:0 5px}}';
   document.head.appendChild(css);
 
   // 목소리 듣기 — 한 번에 한 명만. 다시 누르면 멈춘다
@@ -71,10 +74,10 @@
   document.addEventListener('click', function (e) {
     var j = e.target.closest && e.target.closest('.cast-open'), b = e.target.closest && e.target.closest('[data-hear]');
     if (j) {   // 이름 줄을 누르면 소개가 펼쳐진다. 한 번에 한 명만
-      var li = j.parentNode, was = j.getAttribute('aria-expanded') === 'true';
-      Array.prototype.forEach.call(li.parentNode.children, function (x) { x.querySelector('.cast-open').setAttribute('aria-expanded', 'false'); x.querySelector('.cast-more').hidden = true; });
-      if (!was) { j.setAttribute('aria-expanded', 'true'); li.querySelector('.cast-more').hidden = false; }
-      stop(); return; }
+      var was = j.getAttribute('aria-expanded') === 'true';
+      Array.prototype.forEach.call(j.closest('.cast-list').querySelectorAll('.cast-open'), function (x) { x.setAttribute('aria-expanded', 'false'); document.getElementById(x.getAttribute('aria-controls')).hidden = true; });
+      if (!was) { j.setAttribute('aria-expanded', 'true'); document.getElementById(j.getAttribute('aria-controls')).hidden = false; }
+      return; }
     if (!b) return;
     if (cur === b) { stop(); return; }
     stop(); cur = b; b.textContent = '멈추기'; b.classList.add('on');
