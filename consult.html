@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>상담사 연결 · 피코랩</title>
+<title>상담사 연결 · FORTUNA</title>
 <meta name="description" content="사주·타로·점성술 상담사와 1:1 채팅 상담. 내 사주 정보가 상담사에게 바로 전달되고, 쓴 시간만큼만 Orb가 쓰입니다.">
 <meta name="theme-color" content="#12151f">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
@@ -18,6 +18,7 @@
   h1 { font-size:22px; margin:12px 0 2px; }
   .live { font-size:13px; color:var(--sub); margin:0 0 12px; } .live b { color:var(--green); }
   .note { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:13px; color:var(--sub); line-height:1.6; margin-bottom:12px; }
+  details.note summary::-webkit-details-marker{display:none}
   .btn { display:inline-block; padding:9px 14px; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; background:rgba(138,42,28,0.07); color:var(--red); border:1px solid rgba(138,42,28,0.42); font-family:inherit; }
   .btn:disabled { opacity:0.45; cursor:default; }
   .btn.ghost { background:transparent; color:var(--sub); border-color:var(--line2); }
@@ -133,15 +134,15 @@
     <div><b>3. 쓴 만큼만</b>끝나면 남은 Orb는 바로 돌려드립니다</div>
   </div>
   <div id="hist" class="hist"></div>
-  <div class="note" style="margin-top:14px">
+  <details class="note" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;list-style:none">이용 규칙 자세히 보기 ›</summary><div style="margin-top:8px">
     · 요청하면 약 10분어치 Orb를 먼저 잡아 두고, 상담사가 5분 안에 받지 않으면 전부 돌려드립니다.<br>
     · 상담사가 받은 순간부터 30초 단위로 계산합니다. 잡아 둔 Orb가 거의 다 되면 10분어치씩 더 잡고, 잔액이 없으면 그때 끝납니다.<br>
     · 화면을 닫고 5분이 지나면 상담이 끝난 것으로 보고 그때까지만 계산합니다.<br>
     · 후기는 지우지 않습니다(욕설·개인정보만 가립니다). 상담사는 후기에 답글을 달 수 있어요.<br>
     · 채팅에 전화번호·카톡 아이디 같은 연락처는 자동으로 가려집니다. 앱 밖 거래는 환불·보호를 받을 수 없어요.<br>
     · 지난 대화는 내가 지울 수 있고, 문제가 있었다면 지우기 전에 [신고]해 주세요. 자동결제·광고는 없습니다.<br>
-    · 전화 상담은 준비 중입니다.
-  </div>
+    · 사람 상담사와의 전화 상담은 준비 중이에요. AI 상담사 전화는 위에서 바로 걸 수 있어요.
+  </div></details>
   <div class="join">피코랩에서 함께 상담할 분을 찾고 있습니다 · <a href="http://pf.kakao.com/_krjxjn/chat" target="_blank">상담사 지원 문의</a></div>
 </div>
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="in" id="sheetIn"></div></div>

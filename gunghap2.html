@@ -4,9 +4,9 @@
 <script src="/orb-ticket.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>궁합 2.0 · FORTUNA</title>
-<meta name="description" content="사주·서양점성·베딕 3엔진 AI 궁합 분석 — FORTUNA">
-<meta property="og:title" content="궁합 2.0 · FORTUNA">
+<title>궁합 · FORTUNA</title>
+<meta name="description" content="생일 두 개로 보는 두 사람의 궁합. 사주·서양 점성술·인도 점성술을 함께 봐요 — FORTUNA">
+<meta property="og:title" content="궁합 · FORTUNA">
 <meta property="og:description" content="사주·서양점성·베딕 3가지 운명체계로 분석하는 AI 궁합">
 <meta property="og:image" content="https://picolab.kr/img/goddess/goddess-app.png?v=2">
 <meta property="og:url" content="https://picolab.kr/gunghap2.html">
@@ -151,8 +151,8 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
 <div class="wrap">
   <nav>
     <button class="nav-back" onclick="location.href='index.html'">←</button>
-    <span class="nav-title">궁합 2.0</span>
-    <span class="nav-sub">3엔진 AI 분석</span>
+    <span class="nav-title">궁합</span>
+    <span class="nav-sub">세 가지 점술로 함께</span>
   </nav>
 
   <!-- ── FORM ────────────────────────────────── -->
@@ -188,8 +188,8 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
       <div class="f-field" style="margin-bottom:0;">
         <label class="f-label">성별</label>
         <div class="g-row">
-          <button class="g-btn on" id="a_M" onclick="selGender('a','M')">남성 ♂</button>
-          <button class="g-btn" id="a_F" onclick="selGender('a','F')">여성 ♀</button>
+          <button class="g-btn on" id="a_M" onclick="selGender('a','M')">남성</button>
+          <button class="g-btn" id="a_F" onclick="selGender('a','F')">여성</button>
         </div>
       </div>
     </div>
@@ -225,8 +225,8 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
       <div class="f-field" style="margin-bottom:0;">
         <label class="f-label">성별</label>
         <div class="g-row">
-          <button class="g-btn" id="b_M" onclick="selGender('b','M')">남성 ♂</button>
-          <button class="g-btn on" id="b_F" onclick="selGender('b','F')">여성 ♀</button>
+          <button class="g-btn" id="b_M" onclick="selGender('b','M')">남성</button>
+          <button class="g-btn on" id="b_F" onclick="selGender('b','F')">여성</button>
         </div>
       </div>
     </div>
@@ -893,10 +893,10 @@ function saveCard() {
 function shareKakao() {
   var r = _freeResult;
   if (!r) return;
-  var text = '[FORTUNA 궁합 2.0]\n' + r.nameA + ' ♥ ' + r.nameB + '\n' + r.type + '\n\n' + (r.summary || '');
+  var text = '[FORTUNA 궁합]\n' + r.nameA + ' ♥ ' + r.nameB + '\n' + r.type + '\n\n' + (r.summary || '');
   var url = 'https://picolab.kr/gunghap2.html';
   if (navigator.share) {
-    navigator.share({ title: '궁합 2.0 · FORTUNA', text: text, url: url }).catch(function(){});
+    navigator.share({ title: '궁합 · FORTUNA', text: text, url: url }).catch(function(){});
     return;
   }
   if (window.Kakao && window.Kakao.Share) {
@@ -904,7 +904,7 @@ function shareKakao() {
     Kakao.Share.sendDefault({
       objectType: 'feed',
       content: {
-        title: '궁합 2.0 · FORTUNA',
+        title: '궁합 · FORTUNA',
         description: r.nameA + ' ♥ ' + r.nameB + ' — ' + r.type,
         imageUrl: 'https://picolab.kr/img/goddess/goddess-app.png',
         link: { mobileWebUrl: url, webUrl: url }

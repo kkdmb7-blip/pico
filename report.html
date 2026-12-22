@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>리포트 — PICOLAB</title>
+<title>리포트 · FORTUNA</title>
 <meta name="theme-color" content="#12151f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -868,8 +868,8 @@ function navBack() {
       <div class="saju-form-group">
         <label>성별</label>
         <div class="saju-gender-row">
-          <button class="saju-gender-btn" type="button" id="childGenderM" onclick="selectChildGender('M')">남성 ♂</button>
-          <button class="saju-gender-btn" type="button" id="childGenderF" onclick="selectChildGender('F')">여성 ♀</button>
+          <button class="saju-gender-btn" type="button" id="childGenderM" onclick="selectChildGender('M')">남성</button>
+          <button class="saju-gender-btn" type="button" id="childGenderF" onclick="selectChildGender('F')">여성</button>
         </div>
       </div>
       <button class="saju-submit-btn" id="btnChildSubmit" type="button" onclick="submitChild()" data-event="report_child_submit">이 정보로 분석하기 <i class="pi pi-sparkle"></i></button>
@@ -4919,7 +4919,8 @@ function applyReportI18n() {
   const params = new URLSearchParams(location.search);
   _type = params.get('type');
   _config = TYPE_CONFIG[_type];
-  if (!_config) { setLoading('잘못된 접근', '리포트 타입이 올바르지 않아요'); return; }
+  if (!_config && !params.get('r')) { location.replace('/?tab=report'); return; }  // 12-22: 종류 없이 온 손님은 리포트 목록으로
+  if (!_config) { setLoading('리포트를 찾을 수 없어요', '리포트 목록에서 다시 골라 주세요'); return; }
   if (REPORT_LANG === 'ja' && TYPE_CONFIG_JA[_type]) {
     _config = Object.assign({}, _config, TYPE_CONFIG_JA[_type]);
   }
