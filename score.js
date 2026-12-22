@@ -47,7 +47,7 @@ function scoreLabel(score) {
 // 켜 두면 그날 일기를 쓸 때까지 점수를 보여주지 않는다. 점수를 먼저 보면 기분이 끌려가서 비교가 안 되기 때문.
 function _kstToday() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
 const BlindTest = {
-  on()   { try { return localStorage.getItem('pico_blind_test') === '1' && !!localStorage.getItem('pico_user'); } catch (e) { return false; } },
+  on()   { return false; },   // 12-22 사주일기 지움 → 점수 가리기도 끔
   set(v) { try { v ? localStorage.setItem('pico_blind_test', '1') : localStorage.removeItem('pico_blind_test'); } catch (e) {} },
   wrote() { try { return !!localStorage.getItem('pico_diary_' + _kstToday()); } catch (e) { return false; } },
   hidden() { return this.on() && !this.wrote(); },

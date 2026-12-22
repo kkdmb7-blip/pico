@@ -411,7 +411,6 @@ nav {
       <p class="five-sub">나의 다른 날들과 견주어 오늘이 얼마나 좋은지예요. 50이 보통이고, 높을수록 좋아요.</p>
       <div id="fiveList"></div>
       <p class="five-note">다섯 가지는 서로 다른 나라에서 따로 생긴 방법이라 답이 자주 엇갈려요. 여럿이 같다고 해서 더 정확하다는 뜻은 아니니, 비교하는 재미로 봐 주세요.</p>
-      <a class="five-link" href="diary.html?view=check">점수가 내 하루와 정말 맞는지 확인해 보기</a>
     </section>
 
 
@@ -469,7 +468,7 @@ nav {
   </div>
 </div>
 
-<script src="score.js?v=5"></script>
+<script src="score.js?v=6"></script>
 <script>
 const WORKER_BASE_S = 'https://fortuna.kkdmb7.workers.dev';
 
@@ -898,12 +897,6 @@ async function run() {
     return;
   }
 
-  // 점수 가리고 맞춰보기: 오늘 일기를 쓰기 전에는 보여주지 않는다
-  if (BlindTest.hidden()) {
-    const w = document.getElementById('noProfileWrap'); w.style.display = 'block';
-    w.innerHTML = '<h2>오늘 점수는 가려 두었어요</h2><p>점수를 먼저 보면 하루가 그렇게 느껴지기 쉬워요.<br>오늘 일기를 쓰면 바로 열려요.</p><a href="diary.html" class="btn-go">오늘 일기 쓰기</a>';
-    return;
-  }
 
   document.getElementById('loadingWrap').style.display = 'flex';
 

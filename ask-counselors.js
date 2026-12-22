@@ -40,10 +40,8 @@
     if (CALL) h += all ? '<p class="cast-sub">AI 상담사 여섯 명이 분야별로 받아요. 첫 3분 무료</p>'.replace('여섯', ['', '한', '두', '세', '네', '다섯', '여섯'][CAST.length]) + '<ul class="cast-list">' + CAST.map(item).join('') + '</ul>'
       : '<div class="ask-card cast-mini"><b>AI 상담사와 통화</b><small>지금 바로 받아요 · 첫 3분 무료</small>' + faces() + '</div>';
     // 12-22: 홈(all)에선 AI 채팅(다른 앱·로그인 따로)을 빼고 사람 상담사만. 상담 화면(ai)에만 둔다
-    h += '<div class="ask-card">' + (all ? '' : row('ask-chat', MEMOX, JA ? 'AI チャット相談' : 'AI 채팅 상담', JA ? '気になることを文字で' : '말하기 어려울 땐 글로', JA ? '始める' : '글로 묻기', 'ask_chat'));
-    if (all) h += row('ask-human', 'consult.html' + (KEY ? '?k=' + encodeURIComponent(KEY) : ''),
-      JA ? '専門相談師' : '윤은채 상담사', JA ? '四柱・タロット 1:1 チャット' : '사람과 1:1 채팅 · 쓴 만큼만', JA ? '見る' : '보러 가기', 'ask_human');
-    h += '</div>';
+    if (!all) h += '<div class="ask-card">' + (all ? '' : row('ask-chat', MEMOX, JA ? 'AI チャット相談' : 'AI 채팅 상담', JA ? '気になることを文字で' : '말하기 어려울 땐 글로', JA ? '始める' : '글로 묻기', 'ask_chat'));
+    if (!all) h += '</div>';   // 12-22 사람 상담사 줄 지움
     el.innerHTML = h;
   }
   var css = document.createElement('style');

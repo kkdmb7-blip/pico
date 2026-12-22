@@ -1190,7 +1190,7 @@
   <div data-ask="all"></div>
 </section>
 <script src="/aicall-config.js?v=3"></script>
-<script src="/ask-counselors.js?v=11"></script>
+<script src="/ask-counselors.js?v=12"></script>
 </div><!-- /tabAsk -->
 
 <!-- TAB: 운세 = 혼자 보는 것 전부. 예전 홈 자리라 이름이 tabHome 이다 -->
@@ -1483,15 +1483,10 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
         <p data-i18n="why_qimen_desc">언제 움직이면 좋은지</p>
         <div data-i18n="why_qimen_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#3a8f4d;background:rgba(123,198,126,0.1);border:1px solid rgba(123,198,126,0.3);border-radius:8px;padding:4px 10px;">지금 보기</div>
       </div>
-      <div class="why-card" onclick="openGunghapModal()" style="cursor:pointer;">
+      <div class="why-card" onclick="openGunghapModal()" style="cursor:pointer;grid-column:1/-1;">
         <h3>사주 궁합</h3>
         <p>사주만으로 보는 두 사람</p>
         <div data-i18n="why_ghs_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;">사주 궁합</div>
-      </div>
-      <div class="why-card" onclick="location.href='/vedic-match.html'" style="cursor:pointer;">
-        <h3>인도 점성술 궁합</h3>
-        <p>베딕으로 보는 두 사람</p>
-        <div data-i18n="why_ghv_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;">베딕 궁합</div>
       </div>
       </div>
       <div class="why-card why-card-full" onclick="location.href='/gunghap2.html'" style="cursor:pointer;">
@@ -1628,18 +1623,6 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
   } catch(e) { console.warn('[reco] init fail', e); }
 })();
 </script>
-<!-- 재미로 보기 (2026-12-08: MBTI·이름·도미넌트·행운·일기를 한 줄로) — 12-22 홈 단순화로 숨김(페이지는 그대로 있음) -->
-<section style="display:none;padding:0 0 24px;">
-  <div class="home-sec-h"><b>재미로 보기</b><span>옆으로 넘겨 보세요 ›</span></div>
-  <div class="fun-row">
-    <a class="fun-card" href="mbti-saju.html"><div class="fun-ic"><i class="pi pi-user"></i></div><div class="fun-t">사주 MBTI</div><div class="fun-d">나의 16유형 상징</div></a>
-    <a class="fun-card" href="/name-score.html"><div class="fun-ic"><i class="pi pi-pencil"></i></div><div class="fun-t">이름 점수</div><div class="fun-d">내 이름은 몇 점일까</div></a>
-    <a class="fun-card" href="dominant.html"><div class="fun-ic">♅</div><div class="fun-t">도미넌트 행성</div><div class="fun-d">나를 움직이는 행성</div></a>
-    <a class="fun-card" href="game-luck.html"><div class="fun-ic"><i class="pi pi-star"></i></div><div class="fun-t">오늘의 행운</div><div class="fun-d">오행 구슬 뽑기</div></a>
-    <a class="fun-card" href="diary.html" id="funDiary" style="display:none;"><div class="fun-ic"><i class="pi pi-book"></i></div><div class="fun-t">사주일기</div><div class="fun-d">오늘 하루 기록하기</div></a>
-  </div>
-</section>
-<script>try{if(localStorage.getItem('pico_user'))document.getElementById('funDiary').style.display='';}catch(e){}</script>
 <!-- name-score 스크립트 이동됨 (name-score.html 전용) -->
 <script>window.nsCalc=function(){window.location.href='/name-score.html';};
 </script>
@@ -1696,377 +1679,6 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
     </div>
   </div>
 
-  <!-- 그 밖의 리포트: 2026-12-08 대표 6개만 먼저 보이고 나머지는 접어 둠 (지우지 않음) -->
-  <button type="button" id="moreReportsBtn" onclick="var m=document.getElementById('moreReports');var o=m.style.display==='none';m.style.display=o?'block':'none';this.querySelector('span').textContent=o?'접기':'주제별 리포트 더 보기';" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px 0;margin:2px 0 10px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;"><i class="pi pi-down"></i><span>주제별 리포트 더 보기</span></button>
-  <div id="moreReports" style="display:none;">
-  <!-- 12-22: 대운은 맨 위 네 칸에서 내려옴 -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 16px 16px;margin-bottom:10px;">
-    <div style="margin-bottom:14px;"><div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;font-family:'PicoSerif','Noto Serif KR',serif;">인생의 큰 흐름</div><div style="font-size:11px;color:var(--muted);">10년마다 바뀌는 운의 방향</div></div>
-  <div style="display:grid;grid-template-columns:1fr;gap:8px;">
-      <div onclick="window.location.href='report.html?type=daeun'" style="background:linear-gradient(135deg,rgba(180,143,255,0.12),rgba(106,58,160,0.06));border:1px solid rgba(180,143,255,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(180,143,255,0.6)'" onmouseout="this.style.borderColor='rgba(180,143,255,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#7a4aa8;"><i class="pi pi-asc"></i></div>
-        <div data-i18n="rep_daeun_title" style="font-size:13px;font-weight:700;color:#7a4aa8;margin-bottom:5px;">대운 흐름 분석</div>
-        <div data-i18n="rep_daeun_desc" style="font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:10px;">10년 단위로 보는 인생의 큰 흐름</div>
-        <div class="orb-chip">790 Orb</div>
-      </div>
-  </div>
-  </div>
-
-  <!-- 2. 3분 사주 진단 -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 16px 16px;margin-bottom:10px;">
-    <div style="margin-bottom:14px;">
-      <div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;font-family:'PicoSerif','Noto Serif KR',serif;">3분이면 끝</div>
-      <div style="font-size:11px;color:var(--muted);">사주 처음이거나 빨리 보고 싶다면</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <div onclick="window.location.href='report.html?type=summary'" style="background:linear-gradient(135deg,rgba(255,200,80,0.12),rgba(161,109,31,0.06));border:1px solid rgba(255,200,80,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(255,200,80,0.6)'" onmouseout="this.style.borderColor='rgba(255,200,80,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#a16d1f;"><i class="pi pi-sparkle"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#a16d1f;margin-bottom:5px;">사주 포인트 요약</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">핵심 3줄 + 올해 포인트 + 즉시 실천법</div>
-        <div class="orb-chip" style="margin-top:8px;">190 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=balance'" style="background:linear-gradient(135deg,rgba(80,200,200,0.12),rgba(42,133,119,0.06));border:1px solid rgba(80,200,200,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(80,200,200,0.6)'" onmouseout="this.style.borderColor='rgba(80,200,200,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#2a8577;"><i class="pi pi-yinyang"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#2a8577;margin-bottom:5px;">오행 밸런스</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">오행 균형 진단 + 부족 보완 실천법</div>
-        <div class="orb-chip" style="margin-top:8px;">290 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=sinsal'" style="background:linear-gradient(135deg,rgba(220,160,100,0.12),rgba(161,109,31,0.06));border:1px solid rgba(220,160,100,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(220,160,100,0.6)'" onmouseout="this.style.borderColor='rgba(220,160,100,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#a16d1f;"><i class="pi pi-scroll"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#a16d1f;margin-bottom:5px;">신살 총정리</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">귀인·삼재·양인살·원진살 — 나의 길신·흉신 한눈에 정리</div>
-        <div class="orb-chip" style="margin-top:8px;">290 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=month'" style="background:linear-gradient(135deg,rgba(180,143,255,0.12),rgba(106,58,160,0.06));border:1px solid rgba(180,143,255,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(180,143,255,0.6)'" onmouseout="this.style.borderColor='rgba(180,143,255,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#7a4aa8;"><i class="pi pi-moon"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#7a4aa8;margin-bottom:5px;">이번달 운세</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">이번 달 좋은 날과 조심할 날</div>
-        <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=yongsin'" style="background:linear-gradient(135deg,rgba(255,200,80,0.12),rgba(161,109,31,0.06));border:1px solid rgba(255,200,80,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(255,200,80,0.6)'" onmouseout="this.style.borderColor='rgba(255,200,80,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#a16d1f;"><i class="pi pi-bolt"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#a16d1f;margin-bottom:5px;">용신 생활 가이드</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">나에게 맞는 색·방향·습관으로 운을 돕는 법략</div>
-        <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3. 그때가 언제일까 -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 16px 16px;margin-bottom:10px;">
-    <div style="margin-bottom:14px;">
-      <div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;font-family:'PicoSerif','Noto Serif KR',serif;">그때가 언제일까</div>
-      <div style="font-size:11px;color:var(--muted);">이직·투자·결혼, 타이밍을 미리 본다</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <div onclick="window.location.href='report.html?type=qimen_today'" style="background:linear-gradient(135deg,rgba(154,63,192,0.13),rgba(154,63,192,0.05));border:1px solid rgba(154,63,192,0.32);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(154,63,192,0.7)'" onmouseout="this.style.borderColor='rgba(154,63,192,0.32)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#9a3fc0;"><i class="pi pi-clock"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#9a3fc0;margin-bottom:5px;">오늘의 기문 운세 <span style="font-size:9px;color:#8a2a1c;font-weight:800;">NEW</span></div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">오늘 24시간 길방·길시·하기 좋은 일</div>
-        <div class="orb-chip" style="margin-top:8px;">290 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=qimen_taegil'" style="background:linear-gradient(135deg,rgba(90,63,192,0.13),rgba(90,63,192,0.05));border:1px solid rgba(90,63,192,0.32);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(90,63,192,0.7)'" onmouseout="this.style.borderColor='rgba(90,63,192,0.32)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#5a3fc0;"><i class="pi pi-calendar"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#5a3fc0;margin-bottom:5px;">기문 택일 14일 <span style="font-size:9px;color:#5a3fc0;font-weight:800;">NEW</span></div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">사업·계약·이사·면접 길일 추천</div>
-        <div class="orb-chip" style="margin-top:8px;">390 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=timing'" style="background:linear-gradient(135deg,rgba(120,160,255,0.12),rgba(46,107,168,0.06));border:1px solid rgba(120,160,255,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(120,160,255,0.6)'" onmouseout="this.style.borderColor='rgba(120,160,255,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#2e6ba8;"><i class="pi pi-calendar"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#2e6ba8;margin-bottom:5px;">인생 타이밍</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">결정·이직·투자 최적 시기 분석</div>
-        <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=wealth_timing'" style="background:linear-gradient(135deg,rgba(220,180,80,0.12),rgba(161,109,31,0.06));border:1px solid rgba(220,180,80,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(220,180,80,0.6)'" onmouseout="this.style.borderColor='rgba(220,180,80,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#a16d1f;"><i class="pi pi-chart"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#a16d1f;margin-bottom:5px;">재물 타이밍</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">대운별·월별 재물 흐름 + 투자 적기</div>
-        <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
-      </div>
-      <div id="cardWealthLifetime" onclick="window.location.href='report.html?type=wealth_lifetime'" style="grid-column:1/-1;background:linear-gradient(135deg,rgba(184,134,11,0.14),rgba(184,134,11,0.05));border:1px solid rgba(184,134,11,0.32);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;position:relative;" onmouseover="this.style.borderColor='rgba(184,134,11,0.65)'" onmouseout="this.style.borderColor='rgba(184,134,11,0.32)'">
-        <div style="position:absolute;top:8px;right:10px;font-size:9px;font-weight:800;letter-spacing:0.12em;color:#fdf7e0;background:linear-gradient(135deg,#967032,#b89048);padding:3px 8px;border-radius:6px;">NEW</div>
-        <div style="font-size:22px;margin-bottom:6px;color:#b8860b;"><i class="pi pi-chart"></i></div>
-        <div style="font-size:14px;font-weight:800;color:#7a5a08;margin-bottom:5px;">내 인생 재물 곡선</div>
-        <div style="font-size:11px;color:var(--muted);line-height:1.5;">대운 8개 곡선 차트 + 그릇·통로·정점/저점 분석</div>
-        <div class="orb-chip" style="margin-top:8px;background:rgba(184,134,11,0.18);color:#7a5a08;">990 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=monthly_calendar'" style="grid-column:1/-1;background:linear-gradient(135deg,rgba(58,138,138,0.13),rgba(58,138,138,0.05));border:1px solid rgba(58,138,138,0.32);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;position:relative;" onmouseover="this.style.borderColor='rgba(58,138,138,0.65)'" onmouseout="this.style.borderColor='rgba(58,138,138,0.32)'">
-        <div style="position:absolute;top:8px;right:10px;font-size:9px;font-weight:800;letter-spacing:0.12em;color:#fdf7e0;background:linear-gradient(135deg,#1a4a4a,#3a8a8a);padding:3px 8px;border-radius:6px;">NEW</div>
-        <div style="font-size:22px;margin-bottom:6px;color:#3a8a8a;"><i class="pi pi-calendar"></i></div>
-        <div style="font-size:14px;font-weight:800;color:#1a4a4a;margin-bottom:5px;">내 12개월 정밀 캘린더</div>
-        <div style="font-size:11px;color:var(--muted);line-height:1.5;">열두 달 흐름을 한눈에, 가장 좋은 달과 힘든 달</div>
-        <div class="orb-chip" style="margin-top:8px;background:rgba(58,138,138,0.18);color:#1a4a4a;">590 Orb</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. 내 사람을 알아보는 법 -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 16px 16px;margin-bottom:10px;">
-    <div style="margin-bottom:14px;">
-      <div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;font-family:'PicoSerif','Noto Serif KR',serif;">그 사람, 왜 그럴까</div>
-      <div style="font-size:11px;color:var(--muted);">가족·연인·친구·내 적, 사람 보는 안목</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <div onclick="window.location.href='report.html?type=family'" style="background:linear-gradient(135deg,rgba(240,160,180,0.12),rgba(139,36,71,0.06));border:1px solid rgba(240,160,180,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(240,160,180,0.6)'" onmouseout="this.style.borderColor='rgba(240,160,180,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#8b2447;"><i class="pi pi-people"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#8b2447;margin-bottom:5px;">가족·인연 분석</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">부모·배우자·자녀 인연 구조 분석</div>
-        <div class="orb-chip" style="margin-top:8px;">390 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=child_career'" style="background:linear-gradient(135deg,rgba(255,180,80,0.12),rgba(160,96,16,0.06));border:1px solid rgba(255,180,80,0.28);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(255,180,80,0.65)'" onmouseout="this.style.borderColor='rgba(255,180,80,0.28)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#a06010;"><i class="pi pi-star"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#a06010;margin-bottom:5px;">우리 아이 진로 적성</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">기질·재능·교육 방향·개화 시기</div>
-        <div class="orb-chip" style="margin-top:8px;">390 Orb</div>
-      </div>
-      <div onclick="openGuideModal()" style="background:linear-gradient(135deg,rgba(240,140,180,0.15),rgba(200,100,160,0.15));border:1px solid rgba(240,140,180,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(240,140,180,0.7)'" onmouseout="this.style.borderColor='rgba(240,140,180,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#8b2447;"><i class="pi pi-people"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#8b2447;margin-bottom:5px;">이 사람 사용설명서 <span style="font-size:10px;background:linear-gradient(90deg,#b8526e,#c9a84c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800;">NEW</span></div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">가까운 사람이 이 사주를 어떻게 대하면 좋을지 — 대화법·배려 포인트·지뢰 지점</div>
-        <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=soulmate'" style="background:linear-gradient(135deg,rgba(122,58,74,0.12),rgba(122,58,74,0.05));border:1px solid rgba(122,58,74,0.26);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(122,58,74,0.6)'" onmouseout="this.style.borderColor='rgba(122,58,74,0.26)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#7a3a4a;"><i class="pi pi-heart"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#7a3a4a;margin-bottom:5px;">운명의 상대방 유형</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">관성·재성·일지 배우자궁이 말하는 내 이상형과 끌림·충돌 유형</div>
-        <div class="orb-chip" style="margin-top:8px;">390 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=love_history'" style="background:linear-gradient(135deg,rgba(106,58,58,0.12),rgba(106,58,58,0.05));border:1px solid rgba(106,58,58,0.26);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(106,58,58,0.6)'" onmouseout="this.style.borderColor='rgba(106,58,58,0.26)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#6a3a3a;"><i class="pi pi-heart-fill"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#6a3a3a;margin-bottom:5px;">연애 흑역사 패턴</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">관성·재성·일지가 만드는 반복되는 연애 실패 구조</div>
-        <div class="orb-chip" style="margin-top:8px;">290 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=nemesis'" style="background:linear-gradient(135deg,rgba(74,74,42,0.12),rgba(74,74,42,0.05));border:1px solid rgba(74,74,42,0.26);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(74,74,42,0.6)'" onmouseout="this.style.borderColor='rgba(74,74,42,0.26)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#4a4a2a;"><i class="pi pi-users"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#4a4a2a;margin-bottom:5px;">나를 힘들게 하는 사람 유형</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">기신·충·형이 가리키는 나를 가장 소진시키는 에너지 유형</div>
-        <div class="orb-chip" style="margin-top:8px;">290 Orb</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5. 숨겨진 진짜 나 -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 16px 16px;margin-bottom:10px;">
-    <div style="margin-bottom:14px;">
-      <div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;font-family:'PicoSerif','Noto Serif KR',serif;">남들은 모르는 나</div>
-      <div style="font-size:11px;color:var(--muted);">전생·재능·미션·빌런까지</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <div onclick="window.location.href='report.html?type=hidden_talent'" style="background:linear-gradient(135deg,rgba(58,74,90,0.12),rgba(58,74,90,0.05));border:1px solid rgba(58,74,90,0.26);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(58,74,90,0.65)'" onmouseout="this.style.borderColor='rgba(58,74,90,0.26)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#3a4a5a;"><i class="pi pi-sparkle"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#3a4a5a;margin-bottom:5px;">숨겨진 재능</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">희신·잠재 십신의 미발현 능력</div>
-        <div class="orb-chip" style="margin-top:8px;">190 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=totem'" style="background:linear-gradient(135deg,rgba(58,90,58,0.12),rgba(58,90,58,0.05));border:1px solid rgba(58,90,58,0.26);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(58,90,58,0.65)'" onmouseout="this.style.borderColor='rgba(58,90,58,0.26)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#3a5a3a;"><i class="pi pi-globe"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#3a5a3a;margin-bottom:5px;">사주 수호 동물</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">오행·납음이 가리키는 토템</div>
-        <div class="orb-chip" style="margin-top:8px;">190 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=era'" style="background:linear-gradient(135deg,rgba(90,74,42,0.12),rgba(90,74,42,0.05));border:1px solid rgba(90,74,42,0.26);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(90,74,42,0.65)'" onmouseout="this.style.borderColor='rgba(90,74,42,0.26)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#5a4a2a;"><i class="pi pi-clock"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#5a4a2a;margin-bottom:5px;">태어났어야 할 시대</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">납음·격국이 가리키는 시대 에너지</div>
-        <div class="orb-chip" style="margin-top:8px;">190 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=saju_poem'" style="background:linear-gradient(135deg,rgba(74,58,106,0.12),rgba(74,58,106,0.05));border:1px solid rgba(74,58,106,0.26);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(74,58,106,0.6)'" onmouseout="this.style.borderColor='rgba(74,58,106,0.26)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#4a3a6a;"><i class="pi pi-book"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#4a3a6a;margin-bottom:5px;">사주 한 줄 시</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">시적 언어로 풀어낸 내 사주</div>
-        <div class="orb-chip" style="margin-top:8px;">190 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=villain'" style="background:linear-gradient(135deg,rgba(90,58,42,0.12),rgba(90,58,42,0.05));border:1px solid rgba(90,58,42,0.26);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(90,58,42,0.6)'" onmouseout="this.style.borderColor='rgba(90,58,42,0.26)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#5a3a2a;"><i class="pi pi-exclamation-triangle"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#5a3a2a;margin-bottom:5px;">나의 사주 빌런 기질</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">기신·과다 십신이 만드는 내 안의 어두운 패턴과 흑역사</div>
-        <div class="orb-chip" style="margin-top:8px;">290 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=life_mission'" style="background:linear-gradient(135deg,rgba(58,90,72,0.12),rgba(58,90,72,0.05));border:1px solid rgba(58,90,72,0.26);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(58,90,72,0.6)'" onmouseout="this.style.borderColor='rgba(58,90,72,0.26)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#3a5a48;"><i class="pi pi-send"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#3a5a48;margin-bottom:5px;">이번 생 미션</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">격국·용신·기신이 가리키는 이번 생의 완성 과제와 내려놓아야 할 것</div>
-        <div class="orb-chip" style="margin-top:8px;">390 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=pastlife'" style="background:linear-gradient(135deg,rgba(74,29,150,0.13),rgba(74,29,150,0.06));border:1px solid rgba(74,29,150,0.28);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(74,29,150,0.65)'" onmouseout="this.style.borderColor='rgba(74,29,150,0.28)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#4a1d96;"><i class="pi pi-eye"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#4a1d96;margin-bottom:5px;">전생 분석</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">납음·일주·신살·격국으로 읽어낸 전생 정체·삶·카르마·이번 생 미션</div>
-        <div class="orb-chip" style="margin-top:8px;">390 Orb</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 6. 고전이 말하는 나 -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 16px 16px;margin-bottom:10px;">
-    <div style="margin-bottom:14px;">
-      <div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;font-family:'PicoSerif','Noto Serif KR',serif;">옛 고전이 본 나</div>
-      <div style="font-size:11px;color:var(--muted);">적천수·자평진전·기문둔갑</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <div onclick="window.location.href='report.html?type=health'" style="background:linear-gradient(135deg,rgba(100,200,140,0.12),rgba(45,134,89,0.06));border:1px solid rgba(100,200,140,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(100,200,140,0.6)'" onmouseout="this.style.borderColor='rgba(100,200,140,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#2d8659;"><i class="pi pi-medical"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#2d8659;margin-bottom:5px;">건강·체질 분석</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">오행 건강 지도 + 취약 장기 + 관리법</div>
-        <div class="orb-chip" style="margin-top:8px;">390 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=career_deep'" style="background:linear-gradient(135deg,rgba(100,220,150,0.12),rgba(45,134,89,0.06));border:1px solid rgba(100,220,150,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(100,220,150,0.6)'" onmouseout="this.style.borderColor='rgba(100,220,150,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#2d8659;"><i class="pi pi-target"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#2d8659;margin-bottom:5px;">직업·사업 심층</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">나에게 맞는 일과 일하는 방식</div>
-        <div class="orb-chip" style="margin-top:8px;">590 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=classic'" style="background:linear-gradient(135deg,rgba(180,140,100,0.15),rgba(140,100,60,0.15));border:1px solid rgba(180,140,100,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(180,140,100,0.7)'" onmouseout="this.style.borderColor='rgba(180,140,100,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#8b5a2b;"><i class="pi pi-book"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#8b5a2b;margin-bottom:5px;">고전 명리 해석 <span style="font-size:10px;background:linear-gradient(90deg,#8b5a2b,#a16d1f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800;">CLASSIC</span></div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">적천수 원문·자평진전 격국론·납음·조후 — 고전 명리의 정수</div>
-        <div class="orb-chip" style="margin-top:8px;">590 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=qimen_wonmyong'" style="background:linear-gradient(135deg,rgba(138,42,28,0.13),rgba(138,42,28,0.05));border:1px solid rgba(138,42,28,0.28);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(138,42,28,0.65)'" onmouseout="this.style.borderColor='rgba(138,42,28,0.28)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#8a2a1c;"><i class="pi pi-compass"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#8a2a1c;margin-bottom:5px;">기문 본명국 분석 <span style="font-size:10px;background:linear-gradient(90deg,#8a2a1c,#9a5fd0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800;">NEW</span></div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">출생 시점 9궁 포국으로 본 평생 운명 — 사주가 시간이라면 본명국은 공간 배치</div>
-        <div class="orb-chip" style="margin-top:8px;">590 Orb</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 7. 운명의 모든 각도 -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 16px 16px;margin-bottom:10px;">
-    <div style="margin-bottom:14px;">
-      <div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;font-family:'PicoSerif','Noto Serif KR',serif;">동서양이 본 나</div>
-      <div style="font-size:11px;color:var(--muted);">사주·별자리·자미두수 통합</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <div onclick="window.location.href='report.html?type=vedic_full'" style="background:linear-gradient(135deg,rgba(148,130,220,0.12),rgba(106,74,160,0.06));border:1px solid rgba(148,130,220,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(148,130,220,0.6)'" onmouseout="this.style.borderColor='rgba(148,130,220,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#8a2a1c;"><i class="pi pi-lotus"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#8a2a1c;margin-bottom:4px;">베딕 심층 분석</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">낙샤트라·다샤·라시 교차</div>
-        <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=astro_full'" style="background:linear-gradient(135deg,rgba(255,220,100,0.12),rgba(161,109,31,0.06));border:1px solid rgba(255,220,100,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(255,220,100,0.6)'" onmouseout="this.style.borderColor='rgba(255,220,100,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#a16d1f;"><i class="pi pi-star"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#a16d1f;margin-bottom:4px;">서양 점성술</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">행성 배치·트랜짓 교차</div>
-        <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=ziwei_full'" style="background:linear-gradient(135deg,rgba(100,180,255,0.12),rgba(46,107,168,0.06));border:1px solid rgba(100,180,255,0.25);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(100,180,255,0.6)'" onmouseout="this.style.borderColor='rgba(100,180,255,0.25)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#2e6ba8;"><i class="pi pi-ziwei"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#2e6ba8;margin-bottom:5px;">자미두수 심층 분석</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">성격·돈·일·배우자 네 자리로 보는 삶</div>
-        <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=triple'" style="background:linear-gradient(135deg,rgba(100,130,220,0.15),rgba(220,130,100,0.15));border:1px solid rgba(180,160,240,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(180,160,240,0.7)'" onmouseout="this.style.borderColor='rgba(180,160,240,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#8a2a1c;"><i class="pi pi-eye"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#8a2a1c;margin-bottom:5px;">동서양 통합 분석 <span style="font-size:10px;background:linear-gradient(90deg,#c8b4f0,#f0c8b4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800;">PREMIUM</span></div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">사주·베딕·서양·자미두수 4시스템 동시 교차 분석</div>
-        <div class="orb-chip" style="margin-top:8px;">790 Orb</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5. 베딕의 모든 비밀 -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 16px 16px;">
-    <div style="margin-bottom:14px;">
-      <div style="font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;font-family:'PicoSerif','Noto Serif KR',serif;">인도 별자리가 본 나 <span style="font-size:10px;background:linear-gradient(90deg,#8a3a6a,#6a3a8a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800;">NEW 16</span></div>
-      <div style="font-size:11px;color:var(--muted);">27낙샤트라·120년 다샤·요가·D9</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-      <div onclick="window.location.href='report.html?type=vedic_nakshatra'" style="background:rgba(138,58,106,0.1);border:1px solid rgba(138,58,106,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(138,58,106,0.55)'" onmouseout="this.style.borderColor='rgba(138,58,106,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#8a3a6a;"><i class="pi pi-moon"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#8a3a6a;margin-bottom:4px;">나의 낙샤트라 정체</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">27낙샤트라 신화·상징·기질로 본 영혼 별자리</div>
-        <div class="orb-chip" style="margin-top:8px;">290 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_pada'" style="background:rgba(58,106,138,0.1);border:1px solid rgba(58,106,138,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(58,106,138,0.55)'" onmouseout="this.style.borderColor='rgba(58,106,138,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#3a6a8a;"><i class="pi pi-compass"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#3a6a8a;margin-bottom:4px;">낙샤트라 파다 4세분</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">같은 낙샤트라도 파다(1~4)마다 달라지는 성향</div>
-        <div class="orb-chip" style="margin-top:8px;">290 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_dasha_life'" style="background:rgba(106,58,138,0.1);border:1px solid rgba(106,58,138,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(106,58,138,0.55)'" onmouseout="this.style.borderColor='rgba(106,58,138,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#6a3a8a;"><i class="pi pi-infinity"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#6a3a8a;margin-bottom:5px;">120년 다샤 인생 지도</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">빔쇼타리 다샤 120년 전체 로드맵과 각 행성기 테마</div>
-        <div class="orb-chip" style="margin-top:8px;">590 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_yoga'" style="background:rgba(166,117,0,0.1);border:1px solid rgba(166,117,0,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(166,117,0,0.55)'" onmouseout="this.style.borderColor='rgba(166,117,0,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#a67500;"><i class="pi pi-gem"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#a67500;margin-bottom:4px;">내 차트의 요가 발견</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">인도 점성술로 보는 타고난 복</div>
-        <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_atmakaraka'" style="background:rgba(90,58,138,0.1);border:1px solid rgba(90,58,138,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(90,58,138,0.55)'" onmouseout="this.style.borderColor='rgba(90,58,138,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#5a3a8a;"><i class="pi pi-star"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#5a3a8a;margin-bottom:4px;">영혼의 행성 Atmakaraka</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">Jaimini 영혼 행성이 가리키는 이번 생의 핵심 주제</div>
-        <div class="orb-chip" style="margin-top:8px;">390 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_karakamsha'" style="background:rgba(58,90,138,0.1);border:1px solid rgba(58,90,138,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(58,90,138,0.55)'" onmouseout="this.style.borderColor='rgba(58,90,138,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#3a5a8a;"><i class="pi pi-send"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#3a5a8a;margin-bottom:4px;">카라캄샤 영적 사명</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">D9 속 Atmakaraka가 가리키는 해탈의 방향</div>
-        <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_sadesati'" style="background:rgba(74,74,90,0.1);border:1px solid rgba(74,74,90,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(74,74,90,0.55)'" onmouseout="this.style.borderColor='rgba(74,74,90,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#4a4a5a;"><i class="pi pi-exclamation-triangle"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#4a4a5a;margin-bottom:5px;">사데사티 토성 7.5년 진단</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">토성이 달 앞·위·뒤를 지나는 7.5년 시련기 분석</div>
-        <div class="orb-chip" style="margin-top:8px;">390 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_sandhi'" style="background:rgba(138,90,58,0.1);border:1px solid rgba(138,90,58,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(138,90,58,0.55)'" onmouseout="this.style.borderColor='rgba(138,90,58,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#8a5a3a;"><i class="pi pi-clock"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#8a5a3a;margin-bottom:4px;">다샤 전환기 경보</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">다샤 Sandhi 구간의 에너지 혼란과 준비 전략</div>
-        <div class="orb-chip" style="margin-top:8px;">390 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_ashtakavarga'" style="background:rgba(46,125,96,0.1);border:1px solid rgba(46,125,96,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(46,125,96,0.55)'" onmouseout="this.style.borderColor='rgba(46,125,96,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#2e7d60;"><i class="pi pi-chart"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#2e7d60;margin-bottom:4px;">아쉬타카바르가 강약</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">7행성 베네픽 점수(0~56)로 본 삶의 영역별 강약</div>
-        <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_navamsa'" style="background:rgba(184,80,80,0.1);border:1px solid rgba(184,80,80,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(184,80,80,0.55)'" onmouseout="this.style.borderColor='rgba(184,80,80,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#b85050;"><i class="pi pi-users"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#b85050;margin-bottom:5px;">나바암샤 D9 결혼·운명</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">D9 나바암샤로 보는 결혼 상대·영적 성숙·잠재 운명</div>
-        <div class="orb-chip" style="margin-top:8px;">490 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_moon'" style="background:rgba(90,106,138,0.1);border:1px solid rgba(90,106,138,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(90,106,138,0.55)'" onmouseout="this.style.borderColor='rgba(90,106,138,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#5a6a8a;"><i class="pi pi-moon"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#5a6a8a;margin-bottom:4px;">라시(월궁) 감정의 근원</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">달 별자리로 본 내면 감정 구조·무의식 패턴</div>
-        <div class="orb-chip" style="margin-top:8px;">290 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_ascendant'" style="background:rgba(138,106,58,0.1);border:1px solid rgba(138,106,58,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(138,106,58,0.55)'" onmouseout="this.style.borderColor='rgba(138,106,58,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#8a6a3a;"><i class="pi pi-person"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#8a6a3a;margin-bottom:4px;">라그나 페르소나</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">상승궁으로 본 외적 페르소나·세상이 보는 나</div>
-        <div class="orb-chip" style="margin-top:8px;">290 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_remedy'" style="background:rgba(58,138,106,0.1);border:1px solid rgba(58,138,106,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(58,138,106,0.55)'" onmouseout="this.style.borderColor='rgba(58,138,106,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#3a8a6a;"><i class="pi pi-heart"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#3a8a6a;margin-bottom:5px;">행성별 개운(Upaya)</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">약한 행성 강화 만트라·색상·요일·봉사 전통 개운법</div>
-        <div class="orb-chip" style="margin-top:8px;">390 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_gemstone'" style="background:rgba(106,74,154,0.1);border:1px solid rgba(106,74,154,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(106,74,154,0.55)'" onmouseout="this.style.borderColor='rgba(106,74,154,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#6a4a9a;"><i class="pi pi-crown"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#6a4a9a;margin-bottom:4px;">나의 행성 보석</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">Atmakaraka·이로운 행성이 가리키는 베딕 보석 처방</div>
-        <div class="orb-chip" style="margin-top:8px;">290 Orb</div>
-      </div>
-      <div onclick="window.location.href='report.html?type=vedic_muhurta'" style="background:rgba(74,122,138,0.1);border:1px solid rgba(74,122,138,0.3);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(74,122,138,0.55)'" onmouseout="this.style.borderColor='rgba(74,122,138,0.3)'">
-        <div style="font-size:20px;margin-bottom:6px;color:#4a7a8a;"><i class="pi pi-calendar"></i></div>
-        <div style="font-size:13px;font-weight:700;color:#4a7a8a;margin-bottom:4px;">7일 길시 캘린더</div>
-        <div style="font-size:10px;color:var(--muted);line-height:1.4;">이번주 7일 Tithi·Nakshatra·Muhurta 길흉 시간</div>
-        <div class="orb-chip" style="margin-top:8px;">190 Orb</div>
-      </div>
-    </div>
-  </div>
-
-  </div><!-- /moreReports -->
 
 </div>
 
@@ -2371,7 +1983,6 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
         <svg width="18" height="18" viewBox="0 0 24 24" fill="#3c1e1e"><path d="M12 2C6.48 2 2 5.92 2 10.8c0 3.07 1.7 5.78 4.32 7.46L5.5 22l4.27-2.14C10.47 20.28 11.22 20.4 12 20.4c5.52 0 10-3.92 10-8.8C22 5.92 17.52 2 12 2z"/></svg>
         카카오톡 공유
       </button>
-      <a href="consult.html" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;background:linear-gradient(135deg,#c2784e,#e8a87c);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;font-family:'PicoSerif','Noto Serif KR',sans-serif;cursor:pointer;text-decoration:none;margin-top:10px;box-sizing:border-box;"><i class="pi pi-person"></i> 전문 상담사 연결</a>
     </div>
   </div>
 </div>
@@ -5338,15 +4949,6 @@ async function loadMiniScore() {
 
   // 프로필 있음 → 계산
   if (_scoreWrap) _scoreWrap.style.display = '';
-  // 점수 가리고 맞춰보기: 오늘 일기를 쓰기 전에는 점수를 보여주지 않는다
-  if (BlindTest.hidden()) {
-    document.getElementById('scoreLoadingRow').style.display = 'none';
-    document.getElementById('scoreMiniResult').style.display = 'none';
-    var _bp = document.getElementById('scoreLoginPrompt');
-    _bp.style.display = '';
-    _bp.innerHTML = '<p style="margin:0 0 10px;line-height:1.6;word-break:keep-all;">오늘 점수는 가려 두었어요. 일기를 쓰면 열려요.</p><a href="diary.html" style="font-weight:700;color:var(--gold);text-decoration:underline;text-underline-offset:3px;">오늘 일기 쓰기</a>';
-    return;
-  }
   document.getElementById('scoreLoginPrompt').style.display = 'none';
   document.getElementById('scoreLoadingRow').style.display  = 'flex';
   document.getElementById('scoreMiniResult').style.display  = 'none';
@@ -5494,7 +5096,7 @@ async function loadMiniScore() {
 
 }
 </script>
-<script src="score.js?v=5" onload="checkAuth()"></script>
+<script src="score.js?v=6" onload="checkAuth()"></script>
 <script>
 function goScoreQuick() {
   var y = (document.getElementById('quickYear')  || {}).value;
@@ -5814,7 +5416,7 @@ initHeroSelects();
 var _currentTab = 'home';
 function switchTab(tab) {
   // 12-22: 홈 = 상담사(#tabAsk), 운세 = 예전 홈 내용(#tabHome). 'consult' 는 사람 상담사 화면으로 간다
-  if (tab === 'consult') { try { localStorage.setItem('pico_consult_viewed','1'); } catch(e) {} location.href = 'consult.html'; return; }
+  if (tab === 'consult') tab = 'home';   // 12-22 사람 상담 화면 지움
   var PANES = { home: 'tabAsk', fortune: 'tabHome', report: 'tabReport', mypage: 'tabMypage' };
   Object.keys(PANES).forEach(function(t) {
     var el = document.getElementById(PANES[t]);

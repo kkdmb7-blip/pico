@@ -12081,7 +12081,7 @@ function showRelatedReports() {
     const wrap = document.getElementById('relatedReportsWrap');
     const list = document.getElementById('relatedReportsList');
     if (!wrap || !list) return;
-    const items = RELATED[_type] || [];
+    const items = (RELATED[_type] || []).filter(function(x){ return ['character','money','love','year'].indexOf(x.t) >= 0 && x.t !== _type; });   // 12-22 파는 리포트만 추천
     if (items.length === 0) { wrap.style.display = 'none'; return; }
     const TC = {
       character:    {bg:'rgba(212,175,55,0.10)',  bd:'rgba(212,175,55,0.30)',  ic:'#9a7a26'},
