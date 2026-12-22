@@ -832,24 +832,6 @@ async function fetchSaju() {
         if (_isMe) localStorage.setItem('pico_yongsin', _ysActual);
       }
     } catch(e2) {}
-    // 용신 펫 EXP 연동 (사주 분석 완료 시 +50, 하루 1번)
-    try {
-      var _petS = JSON.parse(localStorage.getItem('yongsin_pet') || '{}');
-      var _petD = new Date(Date.now() + 9*3600000).toISOString().slice(0,10);
-      var _petEl = (_petS.all && _petS.element && _petS.all[_petS.element]) ? _petS.element : null;
-      if (_petEl && _petS._sajuExpDate !== _petD) {
-        _petS._sajuExpDate = _petD;
-        var _elS = _petS.all[_petEl];
-        _elS.exp = (_elS.exp || 0) + 50;
-        var _petN = (_elS.level||1)*(_elS.level||1)*100;
-        if (_elS.exp >= _petN) { _elS.exp -= _petN; _elS.level = (_elS.level||1)+1; }
-        _petS.all[_petEl] = _elS;
-        localStorage.setItem('yongsin_pet', JSON.stringify(_petS));
-        if (window._refreshPetCard) window._refreshPetCard();
-      }
-      // 오늘의 미션 사주 확인 완료 플래그
-      localStorage.setItem('pet_mission_saju', _petD);
-    } catch(e2) {}
   } catch(e) {
     document.getElementById('S_load').style.display='none';
     const fe=document.getElementById('f_err');

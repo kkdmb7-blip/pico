@@ -11841,20 +11841,6 @@ if (typeof Kakao !== 'undefined' && !Kakao.isInitialized()) {
 
 // ── 상담 배너 표시 ──
 function showConsultBanner() {
-  // 용신 펫 EXP 연동 (리포트 생성 완료 시 +100, 리포트 타입당 하루 1번)
-  try {
-    var _rps = JSON.parse(localStorage.getItem('yongsin_pet') || '{}');
-    var _rpd = new Date(Date.now() + 9*3600000).toISOString().slice(0,10);
-    var _rpk = '_reportExpDate_' + (_type || 'x');
-    if (_rps.element && _rps[_rpk] !== _rpd) {
-      _rps[_rpk] = _rpd;
-      _rps.exp = (_rps.exp || 0) + 100;
-      var _rpn = (_rps.level||1)*(_rps.level||1)*100;
-      if (_rps.exp >= _rpn) { _rps.exp -= _rpn; _rps.level = (_rps.level||1)+1; }
-      localStorage.setItem('yongsin_pet', JSON.stringify(_rps));
-      if (window._refreshPetCard) window._refreshPetCard();
-    }
-  } catch(e) {}
   const bannerTexts = {
     character: { title: '내 기질에 한 호흡 더 머물고 싶다면', desc: '타고난 성향과 잠재력을\n<em>전문 상담사</em>가 1:1로 같이 짚어드릴게요.' },
     money:     { title: '재물 흐름이 마음에 걸리는 게 있다면', desc: '투자 시기와 사업 방향을\n<em>전문 상담사</em>와 천천히 이야기해보세요.' },
