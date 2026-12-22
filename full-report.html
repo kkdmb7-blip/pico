@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>종합 리포트 · FORTUNA</title>
+<meta name="description" content="사주와 별자리를 함께 읽어 한 사람을 위해 쓰는 열두 장의 긴 글">
+<meta property="og:title" content="종합 리포트 · FORTUNA">
+<meta property="og:description" content="사주와 별자리를 함께 읽어, 당신 한 사람을 위해 쓰는 열두 장의 긴 글">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap">
+<script src="analytics.js" defer></script>
+<style>
+:root{--bg:#12151f;--card:#1a1e2b;--line:rgba(201,164,92,.24);--gold:#c9a45c;--pale:#e9d9b0;--text:#ece4d2;--soft:#b5ad9b;--serif:'PicoSerif','Noto Serif KR',serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;font-size:16px;line-height:1.7;word-break:keep-all}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+header a{color:var(--pale);text-decoration:none;font-family:var(--serif);letter-spacing:.14em;font-size:15px}
+header a.back{font-family:inherit;letter-spacing:0;color:var(--soft);font-size:14px}
+main{max-width:620px;margin:0 auto;padding:30px 20px 120px}
+h1{font-family:var(--serif);font-size:30px;line-height:1.35;color:var(--pale);margin:0 0 12px;font-weight:700}
+h2{font-family:var(--serif);font-size:20px;line-height:1.45;color:var(--pale);margin:0 0 14px;font-weight:700}
+.lead{color:var(--soft);margin:0 0 26px}
+.sec{margin-top:38px}
+.me{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.me b{display:block;color:var(--text);font-size:16px}
+.me span{color:var(--soft);font-size:14px}
+.txt{background:none;border:0;color:var(--gold);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0;white-space:nowrap}
+.pil{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.pil div{background:var(--card);border:1px solid var(--line);border-radius:12px;text-align:center;padding:10px 0 12px}
+.pil small{display:block;color:var(--soft);font-size:12.5px}
+.pil b{font-family:var(--serif);font-size:22px;color:var(--pale);line-height:1.4}
+.five i{display:grid;grid-template-columns:22px 1fr 44px;gap:10px;align-items:center;font-style:normal;font-size:14px;color:var(--soft);margin:7px 0}
+.five u{height:7px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden;text-decoration:none}
+.five u s{display:block;height:7px;border-radius:7px}
+.free{position:relative;margin-top:20px;max-height:300px;overflow:hidden}
+.free p{margin:0 0 15px}
+.free:after{content:'';position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(rgba(18,21,31,0),#12151f)}
+ol.toc{list-style:none;margin:0;padding:0}
+ol.toc li{display:flex;gap:14px;align-items:baseline;padding:11px 0;border-bottom:1px solid rgba(201,164,92,.13)}
+ol.toc li:last-child{border:0}
+ol.toc em{font-style:normal;color:var(--gold);font-size:13.5px;min-width:20px}
+ol.toc a{color:var(--text);text-decoration:none;flex:1}
+ol.toc .wait{color:#8b8475}
+ol.toc small{color:var(--soft);font-size:13px}
+.note{color:var(--soft);font-size:14px;margin:14px 0 0}
+.btn{display:block;width:100%;min-height:54px;padding:14px 16px;border-radius:14px;border:1px solid rgba(201,164,92,.6);background:rgba(201,164,92,.16);color:var(--pale);font:inherit;font-weight:700;font-size:17px;cursor:pointer;text-align:center;text-decoration:none}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.sub{font-size:15px;font-weight:600;border-color:var(--line);background:none;min-height:48px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(18,21,31,.96);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.bar>div{max-width:580px;margin:0 auto}
+.err{color:#eb9a8a;font-size:14.5px;margin:0 0 10px;display:none}
+form label{display:block;font-size:14px;color:var(--soft);margin:14px 0 6px}
+form input,form select{width:100%;height:50px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;padding:0 12px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.prog{padding:18px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 30px}
+.prog b{color:var(--pale)}
+.prog u{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin:12px 0 10px;overflow:hidden;text-decoration:none}
+.prog s{display:block;height:6px;background:var(--gold);width:0;transition:width .8s}
+.prog p{margin:0;font-size:14px;color:var(--soft)}
+article{padding-top:52px;margin-top:52px;border-top:1px solid var(--line)}
+article .no{color:var(--gold);font-size:14px;margin-bottom:6px}
+article h2{font-size:26px;margin-bottom:20px}
+article .key{font-family:var(--serif);font-size:18.5px;line-height:1.75;color:var(--pale);margin:0 0 26px;padding-bottom:24px;border-bottom:1px solid rgba(201,164,92,.18)}
+article h3{font-family:var(--serif);font-size:18.5px;color:var(--pale);margin:34px 0 10px;line-height:1.5}
+article p{margin:0 0 17px;font-size:16.5px;line-height:1.9}
+[hidden]{display:none!important}
+@media print{header,.bar,.prog,#acts{display:none}}
+</style>
+</head>
+<body>
+<header><a href="/">FORTUNA</a><a class="back" href="/index.html">돌아가기</a></header>
+
+<main id="intro" hidden>
+  <h1>당신 한 사람을 위해<br>쓰는 긴 글</h1>
+  <p class="lead">사주와 서양·인도 별자리, 자미두수를 함께 읽고 열두 장으로 풀어 드려요. 누구에게나 맞는 말 대신, 당신에게만 할 수 있는 이야기를 씁니다.</p>
+
+  <div class="me" id="meBox"><div><b id="meName"></b><span id="meBirth"></span></div><button class="txt" id="editBtn" type="button">고치기</button></div>
+
+  <form id="form" hidden>
+    <h2 id="formTitle">생일을 알려 주세요</h2>
+    <label for="fn">이름</label><input id="fn" maxlength="20" autocomplete="name" placeholder="리포트에 쓸 이름">
+    <label>생년월일 (양력)</label><div class="row"><select id="fy" aria-label="년"></select><select id="fm" aria-label="월"></select><select id="fd" aria-label="일"></select></div>
+    <label>태어난 시간</label><div class="row"><select id="fh" aria-label="시"></select><select id="fi" aria-label="분"></select></div>
+    <label for="fg">성별</label><select id="fg"><option value="">골라 주세요</option><option value="F">여성</option><option value="M">남성</option></select>
+    <p class="err" id="formErr" style="margin-top:12px"></p>
+    <button class="btn sub" style="margin-top:18px">이 정보로 보기</button>
+  </form>
+
+  <div id="taste" hidden>
+    <section class="sec">
+      <h2 id="tasteTitle">먼저 조금 보여 드릴게요</h2>
+      <div class="pil" id="pil"></div>
+      <div class="five" id="five"></div>
+      <p class="note" id="signs"></p>
+      <div class="free" id="free"></div>
+    </section>
+    <section class="sec">
+      <h2>열두 장의 차례</h2>
+      <ol class="toc" id="tocSell"></ol>
+      <p class="note" id="noHour" hidden>태어난 시간을 몰라 상승궁과 자미두수는 빠져요. 나머지 이야기는 그대로 볼 수 있어요.</p>
+    </section>
+    <section class="sec">
+      <h2>이렇게 받아요</h2>
+      <p style="margin:0 0 12px">결제하면 바로 쓰기 시작해요. 다 쓴 장부터 이 화면에서 읽을 수 있고, 열두 장이 모두 끝나는 데 5~10분쯤 걸려요.</p>
+      <p style="margin:0">화면을 닫아도 괜찮아요. 마이페이지에 남아 언제든 다시 볼 수 있고, PDF 파일로도 받을 수 있어요.</p>
+      <p class="note">글을 쓰기 시작하면 한 사람만을 위한 글이라 환불이 어려워요. 저희 잘못으로 받지 못하면 전액 돌려 드려요. 앞일을 단정하지 않으며 건강·법률·투자 판단을 대신하지 않아요.</p>
+    </section>
+  </div>
+</main>
+
+<main id="read" hidden>
+  <h1 id="rTitle">종합 리포트</h1>
+  <div class="prog" id="prog"><b id="pMain">쓰고 있어요</b><u><s id="pBar"></s></u><p id="pSub">다 쓴 장부터 읽을 수 있어요. 화면을 닫아도 계속 써요.</p></div>
+  <div id="acts" hidden style="margin-bottom:28px"><a class="btn sub" id="pdfBtn">PDF로 저장</a></div>
+  <ol class="toc" id="tocRead"></ol>
+  <div id="chapters"></div>
+</main>
+
+<main id="wait" hidden><h1 id="wTitle">결제를 확인하고 있어요</h1><p class="lead" id="wText">잠시만 기다려 주세요.</p><button class="btn sub" id="wBtn" hidden>다시 확인하기</button></main>
+
+<div class="bar" id="bar" hidden><div><p class="err" id="payErr" role="alert"></p><button class="btn" id="payBtn">29,000원에 받아 보기</button></div></div>
+
+<script src="https://cdn.portone.io/v2/browser-sdk.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://fortuna-silk.vercel.app/api/report', W = 'https://fortuna.kkdmb7.workers.dev';
+  var TITLES = ['한눈에 보는 나', '타고난 기질', '겉으로 보이는 나, 속마음의 나', '일과 재능', '돈', '사랑과 짝', '가족과 사람들', '몸과 마음 돌보기', '십 년씩 흐르는 인생', '앞으로 열두 달', '네 가지 눈으로 본 나', '당신에게 드리는 말'];
+  var $ = function (id) { return document.getElementById(id); }, q = new URLSearchParams(location.search);
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+  function user() { var u = store('pico_user'); return u && /^[0-9a-f-]{36}$/i.test(u.id || '') ? u : null; }
+  function noHour(p) { return p.hour == null || p.hour === '' || p.hour === 'unknown'; }
+  function show(id) { ['intro', 'read', 'wait'].forEach(function (x) { $(x).hidden = x !== id; }); $('bar').hidden = true; }
+
+  // ── 읽는 화면 ───────────────────────────────────────────
+  var drawn = {}, timer = null, jobId = null, who = null;
+  function body(t) {
+    var out = [], para = [], flush = function () { if (para.length) out.push('<p>' + para.map(esc).join('<br>') + '</p>'); para = []; };
+    String(t).split('\n').forEach(function (l) {
+      l = l.trim();
+      if (!l) flush();
+      else if (l[0] === '#') { flush(); out.push('<h3>' + esc(l.replace(/^#+\s*/, '')) + '</h3>'); }
+      else if (l[0] === '>') { flush(); out.push('<div class="key">' + esc(l.replace(/^>\s*/, '')) + '</div>'); }
+      else para.push(l);
+    });
+    flush(); return out.join('');
+  }
+  async function load() {
+    clearTimeout(timer);
+    var d, r;
+    try { r = await fetch(API + '?job=' + jobId); d = await r.json(); } catch (e) { d = null; }
+    if (r && (r.status === 404 || r.status === 400)) { show('wait'); $('wTitle').textContent = '리포트를 찾지 못했어요'; $('wText').textContent = '마이페이지의 저장된 리포트에서 다시 열어 주세요.'; return; }
+    if (!d || !d.chapters) { timer = setTimeout(load, 8000); return; }
+    if (d.status === 'unpaid') { show('wait'); $('wBtn').hidden = false; $('wTitle').textContent = '아직 결제가 확인되지 않았어요'; $('wText').textContent = '결제를 마쳤다면 1~2분 뒤에 다시 확인해 주세요.'; $('wBtn').onclick = function () { location.reload(); }; return; }
+    show('read');
+    $('rTitle').innerHTML = esc(d.name) + ' 님의<br>종합 리포트';
+    document.title = d.name + ' 님의 종합 리포트 · FORTUNA';
+    var n = d.chapters.filter(function (c) { return c.text; }).length;
+    $('tocRead').innerHTML = d.chapters.map(function (c, i) { return '<li><em>' + (i + 1) + '</em>' + (c.text ? '<a href="#c' + (i + 1) + '">' + esc(c.title) + '</a>' : '<a class="wait">' + esc(c.title) + '</a><small>쓰는 중</small>') + '</li>'; }).join('');
+    d.chapters.forEach(function (c, i) {
+      if (!c.text || drawn[i]) return;
+      var a = document.createElement('article'); a.id = 'c' + (i + 1); a.dataset.i = i;
+      a.innerHTML = '<div class="no">' + (i + 1) + '장</div><h2>' + esc(c.title) + '</h2>' + body(c.text);
+      var next = [].find.call($('chapters').children, function (x) { return +x.dataset.i > i; });
+      $('chapters').insertBefore(a, next || null); drawn[i] = 1; // 장 순서대로 끼운다
+    });
+    var done = d.status === 'done';
+    $('prog').hidden = done; $('acts').hidden = !d.pdf; if (d.pdf) $('pdfBtn').href = d.pdf;
+    if (!done) {
+      $('pBar').style.width = Math.max(4, n / 12 * 100) + '%';
+      $('pMain').textContent = d.status === 'failed' ? '잠시 늦어지고 있어요' : n === 12 ? 'PDF 파일을 만들고 있어요' : n ? '열두 장 가운데 ' + n + '장을 썼어요' : '당신의 이야기를 쓰기 시작했어요';
+      $('pSub').textContent = d.status === 'failed' ? '저희가 알림을 받고 확인하고 있어요. 다시 결제하지 않아도 돼요.' : '다 쓴 장부터 읽을 수 있어요. 화면을 닫아도 계속 써요.';
+      timer = setTimeout(load, d.status === 'failed' ? 60000 : 6000);
+    }
+  }
+  function openJob(id) { jobId = id; history.replaceState(null, '', '/full-report.html?job=' + id); load(); }
+
+  // ── 결제 확인 ───────────────────────────────────────────
+  async function confirmPay(orderId) {
+    show('wait'); $('wBtn').hidden = true; $('wTitle').textContent = '결제를 확인하고 있어요'; $('wText').textContent = '잠시만 기다려 주세요.';
+    for (var i = 0; i < 6; i++) {
+      try {
+        var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'paid', order_id: orderId }) }), d = await r.json();
+        if (d.ok) { store('pico_total_order', null); openJob(d.job_id); return; }
+        if (d.error === 'amount_mismatch' || d.error === 'no_order') break;
+      } catch (e) {}
+      await new Promise(function (s) { setTimeout(s, 2500); });
+    }
+    $('wTitle').textContent = '결제 확인이 늦어지고 있어요';
+    $('wText').textContent = '결제가 되었다면 몇 분 안에 자동으로 확인돼서 마이페이지에 리포트가 생겨요. 다시 결제하지 마세요.';
+    $('wBtn').hidden = false; $('wBtn').onclick = function () { confirmPay(orderId); };
+  }
+  function payFail(m) { $('payErr').textContent = m; $('payErr').style.display = m ? 'block' : 'none'; $('payBtn').disabled = false; $('payBtn').textContent = '29,000원에 받아 보기'; }
+  async function pay() {
+    var u = user(), p = who; // 화면에 보이는 그 사람
+    if (!u) { try { localStorage.setItem('pico_after_login', '/full-report.html'); } catch (e) {} location.href = '/index.html?kakao_login=1'; return; }
+    payFail(''); $('payBtn').disabled = true; $('payBtn').textContent = '결제창을 여는 중이에요';
+    try {
+      if (!window.PortOne) throw new Error('결제창을 아직 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+      var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'order', user_id: u.id, who: p }) }), o = await r.json();
+      if (!o.order_id) throw new Error(o.error || '주문을 만들지 못했어요.');
+      store('pico_total_order', { order: o.order_id, at: Date.now() });
+      var x = await PortOne.requestPayment({
+        storeId: 'store-1139f195-d75f-44ca-bed6-c2c89c59e913', channelKey: 'channel-key-c7608d6b-f758-4bbb-a0ad-252c5141c50c',
+        paymentId: o.order_id, orderName: '포르투나 종합 리포트', totalAmount: o.price, currency: 'KRW', payMethod: 'CARD',
+        customer: { fullName: p.name || '손님', email: u.email || 'user@fortuna.app', phoneNumber: '01000000000' },
+        redirectUrl: 'https://picolab.kr/full-report.html'
+      });
+      if (x && x.code) { payFail(/취소|CANCEL/i.test((x.message || '') + x.code) ? '결제를 멈췄어요. 원할 때 다시 누르면 돼요.' : (x.message || '결제가 되지 않았어요.')); return; }
+      if (x) confirmPay(o.order_id);
+    } catch (e) { payFail(e.message || '잠시 뒤 다시 시도해 주세요.'); }
+  }
+
+  // ── 소개 화면 ───────────────────────────────────────────
+  function opts(el, a, b, unit, first) { var h = first ? '<option value="">' + first + '</option>' : ''; for (var i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) h += '<option value="' + i + '">' + i + unit + '</option>'; el.innerHTML = h; }
+  function openForm(p) {
+    $('form').hidden = false; $('meBox').hidden = true; $('taste').hidden = true; $('bar').hidden = true;
+    $('formTitle').textContent = p ? '어떤 분의 리포트인가요?' : '생일을 알려 주세요';
+    if (p) { $('fn').value = p.name || ''; $('fy').value = p.year; $('fm').value = p.month; $('fd').value = p.day; $('fh').value = noHour(p) ? '' : p.hour; $('fi').value = noHour(p) ? 0 : (p.minute || 0); $('fg').value = /^(f|여)/i.test(p.gender || '') ? 'F' : p.gender ? 'M' : ''; }
+  }
+  function intro() {
+    show('intro');
+    opts($('fy'), new Date().getFullYear(), 1930, '년', '년'); opts($('fm'), 1, 12, '월', '월'); opts($('fd'), 1, 31, '일', '일'); opts($('fh'), 0, 23, '시', '시간 모름'); opts($('fi'), 0, 59, '분');
+    $('tocSell').innerHTML = TITLES.map(function (t, i) { return '<li><em>' + (i + 1) + '</em><a>' + t + '</a></li>'; }).join('');
+    $('editBtn').onclick = function () { openForm(who); };
+    $('payBtn').onclick = pay;
+    $('form').onsubmit = function (e) {
+      e.preventDefault();
+      var y = +$('fy').value, m = +$('fm').value, d = +$('fd').value, er = '';
+      if (!$('fn').value.trim()) er = '이름을 적어 주세요.';
+      else if (!y || !m || !d) er = '생년월일을 모두 골라 주세요.';
+      else if (new Date(y, m, 0).getDate() < d) er = '없는 날짜예요. 다시 확인해 주세요.';
+      else if (!$('fg').value) er = '성별을 골라 주세요.';
+      $('formErr').textContent = er; $('formErr').style.display = er ? 'block' : 'none'; if (er) return;
+      var p = store('pico_profile') || {};
+      p.name = $('fn').value.trim(); p.year = y; p.month = m; p.day = d; p.gender = $('fg').value;
+      p.hour = $('fh').value === '' ? 'unknown' : +$('fh').value; p.minute = $('fh').value === '' ? 0 : +$('fi').value;
+      store('pico_total_who', p); taste(p);
+    };
+    var p = store('pico_total_who') || store('pico_profile');
+    if (p && p.year && p.month && p.day && p.gender) taste(p); else openForm(p && p.year ? p : null);
+  }
+  async function taste(p) {
+    who = p;
+    $('form').hidden = true; $('meBox').hidden = false; $('taste').hidden = true;
+    $('meName').textContent = (p.name || '손님') + ' 님';
+    $('meBirth').textContent = p.year + '년 ' + p.month + '월 ' + p.day + '일 · ' + (noHour(p) ? '시간 모름' : p.hour + '시 ' + (p.minute || 0) + '분') + ' · ' + (/^(f|여)/i.test(p.gender) ? '여성' : '남성');
+    var g = /^(f|여)/i.test(p.gender) ? 'female' : 'male', b = 'year=' + p.year + '&month=' + p.month + '&day=' + p.day + '&gender=' + g, t = noHour(p) ? '' : '&hour=' + p.hour + '&minute=' + (p.minute || 0);
+    if (p.lat && p.lon) b += '&lat=' + p.lat + '&lon=' + p.lon;
+    $('bar').hidden = false; $('taste').hidden = false; $('noHour').hidden = !noHour(p);
+    try {
+      var a = await Promise.all([fetch(W + '/saju-test?' + b + (t || '&hour=unknown')).then(function (r) { return r.json(); }), fetch(W + '/astro?' + b + (t || '&hour=12')).then(function (r) { return r.json(); }), fetch(W + '/saju-report?' + b + (t || '&hour=unknown')).then(function (r) { return r.json(); })]);
+      if (who !== p) return;
+      var s = a[0].summary.pillars, f = a[0].five_pct, C = { wood: ['목', '#5fd38a'], fire: ['화', '#f2897a'], earth: ['토', '#e3bd62'], metal: ['금', '#cdd3dd'], water: ['수', '#73a9e8'] };
+      $('pil').innerHTML = [['시', s.hour], ['일', s.day], ['월', s.month], ['년', s.year]].map(function (x) { return '<div><small>' + x[0] + '</small><b>' + (x[1] ? esc(x[1][0]) + '<br>' + esc(x[1][1]) : '?<br>?') + '</b></div>'; }).join('');
+      $('five').innerHTML = Object.keys(C).map(function (k) { return '<i><span>' + C[k][0] + '</span><u><s style="width:' + f[k] + '%;background:' + C[k][1] + '"></s></u><span>' + Math.round(f[k]) + '%</span></i>'; }).join('');
+      var sg = function (n) { var z = (a[1].planets || []).find(function (z) { return z.name === n; }); return z ? z.sign : ''; };
+      $('signs').textContent = '태양은 ' + sg('태양') + ', 달은 ' + sg('달') + (noHour(p) ? '' : ', 상승궁은 ' + sg('상승궁')) + '에 있어요.';
+      var r = (a[2]['리포트'] && a[2]['리포트']['기본']) || {};
+      // 옛 해설이라 어려운 말이 든 문장은 뺀다
+      var easy = function (x) { return (x || '').split(/(?<=[.])\s+/).filter(function (z) { return !/[一-龥]|격'|[가-힣]격의|신살|양인|괴강|백호|일덕|납음|편인|정인|식신|상관|편재|정재|편관|정관|비견|겁재|지지|천간|암장|일주|오행|용신|귀인|공망/.test(z); }).join(' '); };
+      $('free').innerHTML = [r['성격'], r['연애운'], r['직업운']].map(easy).filter(Boolean).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
+      $('free').hidden = !$('free').innerHTML;
+    } catch (e) { $('tasteTitle').parentNode.hidden = true; }
+  }
+  // ── 시작 ────────────────────────────────────────────────
+  var pend = store('pico_total_order');
+  if (/^[0-9a-f-]{36}$/i.test(q.get('job') || '')) openJob(q.get('job'));
+  else if (q.get('paymentId')) { // 휴대폰은 결제 뒤 이 주소로 돌아온다
+    if (q.get('code')) { history.replaceState(null, '', '/full-report.html'); intro(); payFail(/CANCEL/i.test(q.get('code')) ? '결제를 멈췄어요. 원할 때 다시 누르면 돼요.' : (q.get('message') || '결제가 되지 않았어요.')); }
+    else confirmPay(q.get('paymentId'));
+  } else {
+    intro();
+    // 결제하고 화면을 닫았던 손님: 조용히 한 번 확인해 본다
+    if (pend && Date.now() - pend.at < 864e5) fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'paid', order_id: pend.order }) }).then(function (r) { return r.json(); }).then(function (d) { if (d.ok) { store('pico_total_order', null); openJob(d.job_id); } }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
