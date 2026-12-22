@@ -51,9 +51,9 @@ nav{
 
 .hero{text-align:center;margin-bottom:36px;}
 .hero-badge{
-  display:inline-block;font-size:10px;letter-spacing:0.3em;color:var(--gold-deep);
+  display:inline-block;font-size:11.5px;letter-spacing:0;color:var(--gold-deep);
   background:rgba(138,106,21,0.1);border:1px solid rgba(138,106,21,0.28);
-  border-radius:16px;padding:5px 14px;margin-bottom:16px;text-transform:uppercase;font-weight:700;
+  border-radius:16px;padding:5px 14px;margin-bottom:16px;font-weight:700;
 }
 .hero-title{
   font-family:'PicoSerif','Noto Serif KR',serif;font-size:26px;font-weight:500;
@@ -204,7 +204,7 @@ select.input option{background:#fff;color:var(--text);}
 
 .result-pill{
   position:relative;z-index:1;
-  display:inline-block;font-size:10.5px;letter-spacing:0.28em;
+  display:inline-block;font-size:10.5px;letter-spacing:0.02em;
   color:var(--planet);
   background:linear-gradient(135deg, rgba(var(--planet-rgb),0.22), rgba(var(--planet-rgb),0.1));
   border:1px solid rgba(var(--planet-rgb),0.45);
@@ -225,8 +225,8 @@ select.input option{background:#fff;color:var(--text);}
 .result-planet-en{
   position:relative;z-index:1;
   font-family:'PicoSerif','Noto Serif KR',serif;font-size:11px;
-  color:var(--muted);letter-spacing:0.42em;
-  margin-bottom:14px;font-weight:500;text-transform:uppercase;
+  color:var(--muted);letter-spacing:0.02em;
+  margin-bottom:14px;font-weight:500;
 }
 .result-keyword{
   position:relative;z-index:1;
@@ -375,7 +375,7 @@ select.input option{background:#fff;color:var(--text);}
 
 <div class="wrap">
   <div class="hero">
-    <div class="hero-badge">무료 · 도미넌트 행성 계산기</div>
+    <div class="hero-badge">무료 · 나를 이끄는 행성</div>
     <h1 class="hero-title">나를 움직이는<br>핵심 행성은?</h1>
     <p class="hero-sub">생년월일을 입력하면 무료로 확인할 수 있어요<br>출생 시간을 알면 더 정확해요</p>
   </div>
@@ -388,6 +388,7 @@ select.input option{background:#fff;color:var(--text);}
       </select>
       <button class="prof-btn new" onclick="clearDomForm()">새로 입력</button>
     </div>
+    <script>(function(){try{var m=JSON.parse(localStorage.getItem('pico_profile')||'null'),l=JSON.parse(localStorage.getItem('pico_profiles')||'[]');if(!(m&&m.year)&&!(l&&l.length)){var r=document.currentScript.previousElementSibling;if(r)r.style.display='none';}}catch(e){}})();</script>
     <div class="field">
       <label class="label">생년월일 *</label>
       <div style="display:flex;gap:8px;">
