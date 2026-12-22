@@ -172,8 +172,8 @@ svg.ic,.map svg path.ic{fill:none;stroke:var(--gold);stroke-width:2.6;stroke-lin
     }
   }
   function load() { return fetch(API + 'room?id=' + encodeURIComponent(R)).then(function (r) { return r.json(); }); }
-  // 보고 있을 때만 15초에 한 번, 최대 10분. 다른 앱에 갔다 오면 바로 새로 읽는다
-  function poll() { clearInterval(timer); polls = 0; timer = setInterval(function () { if (document.hidden) return; if (++polls > 40 || ms.length >= max) { clearInterval(timer); return; } fresh(); }, 15000); }
+  // 보고 있을 때만 15초에 한 번, 최대 5분. 다른 앱에 갔다 오면 바로 새로 읽는다
+  function poll() { clearInterval(timer); polls = 0; timer = setInterval(function () { if (document.hidden) return; if (++polls > 20 || ms.length >= max) { clearInterval(timer); return; } fresh(); }, 15000); }
   function fresh() { load().then(function (r) { if (r.ok && !$('room').classList.contains('hide')) { ms = r.members; draw(); } }).catch(function () {}); }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && R && !$('room').classList.contains('hide')) { fresh(); poll(); } });
   $('list').onclick = function (e) {
