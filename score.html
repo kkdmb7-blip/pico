@@ -469,7 +469,7 @@ nav {
   </div>
 </div>
 
-<script src="score.js?v=4"></script>
+<script src="score.js?v=5"></script>
 <script>
 const WORKER_BASE_S = 'https://fortuna.kkdmb7.workers.dev';
 
@@ -592,10 +592,10 @@ function renderFive(systems) {
 // 세부 분석 렌더링
 function renderBreakdown(scores) {
   const srcs = [
-    { key:'saju',  label:'사주', badge:'<i class="pi pi-temple"></i>️' },
-    { key:'qimen', label:'기문', badge:'<i class="pi pi-globe"></i>️' },
+    { key:'saju',  label:'사주', badge:'<i class="pi pi-temple"></i>' },
+    { key:'qimen', label:'기문', badge:'<i class="pi pi-globe"></i>' },
     { key:'astro', label:'점성', badge:'<i class="pi pi-star"></i>' },
-    { key:'vedic', label:'베딕', badge:'<i class="pi pi-om"></i>️' },
+    { key:'vedic', label:'베딕', badge:'<i class="pi pi-om"></i>' },
     { key:'ziwei', label:'자미', badge:'<i class="pi pi-ziwei"></i>' },
   ];
   const grid = document.getElementById('breakdownGrid');
@@ -702,11 +702,11 @@ function openScoreShareCard() {
   var name = (profile && profile.name) ? profile.name + '님' : '';
 
   var DOMAIN_INFO = {
-    money:   { emoji:'<i class="pi pi-coin"></i>', label:'재물' },
-    love:    { emoji:'<i class="pi pi-heart"></i>️', label:'관계' },
-    health:  { emoji:'<i class="pi pi-muscle"></i>', label:'건강' },
+    money:   { emoji:'<i class="pi pi-briefcase"></i>', label:'재물' },
+    love:    { emoji:'<i class="pi pi-heart"></i>', label:'관계' },
+    health:  { emoji:'<i class="pi pi-bolt"></i>', label:'건강' },
     wisdom:  { emoji:'<i class="pi pi-book"></i>', label:'학업' },
-    travel:  { emoji:'<i class="pi pi-rocket"></i>️', label:'이동' },
+    travel:  { emoji:'<i class="pi pi-globe"></i>', label:'이동' },
   };
   var domains = ['money','love','health','wisdom','travel'];
 
@@ -810,7 +810,7 @@ function shareScoreDirectKakao() {
   var overall = _scoreResult ? _scoreResult.overall : 0;
   var today = _scoreResult ? _scoreResult.today : '';
   var pageUrl = 'https://picolab.kr?utm_source=share&utm_medium=kakao';
-  var text = '✦ 오늘(' + today + ') 포르투나 운세점수: ' + overall + '점\n재물/관계/건강/학업/이동 5분야 종합\n같이 한 번 살펴봐요 👇';
+  var text = '✦ 오늘(' + today + ') 포르투나 운세점수: ' + overall + '점\n재물/관계/건강/학업/이동 5분야 종합\n같이 한 번 살펴봐요';
   try { navigator.clipboard && navigator.clipboard.writeText(pageUrl); } catch(e) {}
 
   if (!_ssmCanvas) {
@@ -852,7 +852,7 @@ function shareScoreKakao() {
   var overall = _scoreResult ? _scoreResult.overall : 0;
   var today = _scoreResult ? _scoreResult.today : '';
   var pageUrl = 'https://picolab.kr?utm_source=share&utm_medium=kakao';
-  var text = '✦ 오늘(' + today + ') 포르투나 운세점수: ' + overall + '점\n\n재물/관계/건강/학업/이동 5분야 종합\n\n같이 한 번 살펴봐요 👇';
+  var text = '✦ 오늘(' + today + ') 포르투나 운세점수: ' + overall + '점\n\n재물/관계/건강/학업/이동 5분야 종합\n\n같이 한 번 살펴봐요';
   var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   if (isMobile && navigator.share) {
     navigator.share({ title: 'FORTUNA 운세점수', text: text, url: pageUrl }).catch(function(){});
