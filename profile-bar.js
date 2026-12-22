@@ -230,7 +230,7 @@
       var infoSpan = document.createElement('span');
       infoSpan.style.cssText = 'margin-left:auto;font-size:11px;color:#a59d8c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex-shrink:1;';
       infoSpan.textContent = urlP.get('year') + '.' + String(urlP.get('month')).padStart(2,'0') + '.' + String(urlP.get('day')).padStart(2,'0');
-      if (urlP.get('hour')) infoSpan.textContent += ' ' + String(urlP.get('hour')).padStart(2,'0') + ':' + String(urlP.get('minute')||0).padStart(2,'0');
+      if (urlP.get('hour') && /^\d+$/.test(urlP.get('hour'))) infoSpan.textContent += ' ' + String(urlP.get('hour')).padStart(2,'0') + ':' + String(urlP.get('minute')||0).padStart(2,'0');
       bar.appendChild(infoSpan);
     }
 
