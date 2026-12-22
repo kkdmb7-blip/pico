@@ -3810,7 +3810,7 @@ async function loadVedicData() {
   try {
     const p = _profile;
     const hour = (p.hour != null && p.hour !== 'unknown') ? p.hour : 12;
-    const url = `${WORKER_BASE}/vedic?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&tz=9`;
+    const url = `${WORKER_BASE}/vedic?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${_hourMissing(p) ? 0 : (parseInt(p.minute) || 0)}&tz=9`;
     const res = await picoRetryFetch(url);
     if (!res.ok) return;
     const data = await res.json();
@@ -3856,7 +3856,7 @@ async function loadExtraData(withZiwei, withAstro) {
   const promises = [];
   const flags = [];
   if (withZiwei) { promises.push(fetch(`${WORKER_BASE}/ziwei?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&gender=${gender}`)); flags.push('ziwei'); }
-  if (withAstro)  { promises.push(fetch(`${WORKER_BASE}/astro?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&lat=37.5&lng=127.0`)); flags.push('astro'); }
+  if (withAstro)  { promises.push(fetch(`${WORKER_BASE}/astro?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${_hourMissing(p) ? 0 : (parseInt(p.minute) || 0)}&lat=37.5665&lng=126.978`)); flags.push('astro'); }
   const results = await Promise.allSettled(promises);
   for (let i = 0; i < flags.length; i++) {
     try {
@@ -3894,10 +3894,10 @@ async function loadAllData(withZiwei, withAstro) {
   const promises = [
     fetch(`${WORKER_BASE}/saju-test`, {signal:loadCtrl.signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({birth:birthISO,gender,calendar:'solar',midnightType:p.yajasi?1:0,hourUnknown:p.hour==null||p.hour==='unknown'})}),
     fetch(`${WORKER_BASE}/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${(p.hour == null || p.hour === 'unknown') ? 'unknown' : hour}&minute=${minute}&midnightType=${p.yajasi ? 1 : 0}&gender=${gender}&age=${_ageBracket}&current_year=${now.getFullYear()}&current_month=${now.getMonth()+1}&current_day=${now.getDate()}`, {signal:loadCtrl.signal}),
-    fetch(`${WORKER_BASE}/vedic?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&tz=9`, {signal:loadCtrl.signal})
+    fetch(`${WORKER_BASE}/vedic?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${_hourMissing(p) ? 0 : (parseInt(p.minute) || 0)}&tz=9`, {signal:loadCtrl.signal})
   ];
   if (withZiwei) promises.push(fetch(`${WORKER_BASE}/ziwei?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&gender=${gender}`, {signal:loadCtrl.signal}));
-  if (withAstro)  promises.push(fetch(`${WORKER_BASE}/astro?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&lat=37.5&lng=127.0`, {signal:loadCtrl.signal}));
+  if (withAstro)  promises.push(fetch(`${WORKER_BASE}/astro?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${_hourMissing(p) ? 0 : (parseInt(p.minute) || 0)}&lat=37.5665&lng=126.978`, {signal:loadCtrl.signal}));
   const results = await Promise.allSettled(promises);
   clearTimeout(loadTid);
   try { if (results[0].status==='fulfilled'&&results[0].value.ok) { _sdFull = await results[0].value.json(); _curDaeunBL = _computeCurDaeun(_sdFull); } } catch(e){}
