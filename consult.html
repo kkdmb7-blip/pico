@@ -117,6 +117,10 @@
   .feat.np .go { margin-top:10px; padding:10px 18px; align-self:flex-start; }
   .feat .rt, .feat .tg, .feat .pr { font-size:13px; line-height:1.5; }
   .join { text-align:center; font-size:13px; color:var(--sub); margin-top:18px; } .join a { color:var(--red); }
+  /* 12-22: 좁은 폰에서 '고\n르기'처럼 단어 중간이 끊기던 것 — 단어 단위로 접고, 360 아래는 세 칸을 세로로 */
+  body { word-break:keep-all; overflow-wrap:anywhere; }
+  .join a, .pr span { white-space:nowrap; }
+  @media (max-width:360px) { .how { grid-template-columns:1fr; } .how div { display:flex; gap:8px; align-items:baseline; } .how b { display:inline; white-space:nowrap; margin:0; } }
 </style>
 <link rel="stylesheet" href="pico-calm.css">
 <link rel="stylesheet" href="consult-night.css">
