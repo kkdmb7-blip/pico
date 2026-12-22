@@ -4,7 +4,7 @@
 <script src="/orb-ticket.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>기문둔갑 포국반 · FORTUNA</title>
+<title>지금 이 시간 기문 · FORTUNA</title>
 <meta name="theme-color" content="#12151f">
 <meta name="description" content="기문둔갑 시가·일가 포국반. 날짜와 시각을 입력하면 9궁 포국 결과를 즉시 확인할 수 있습니다.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Noto+Serif+KR:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -434,168 +434,12 @@
   }
 
   /* ── 시간대별 운표 ── */
-  .hourly-yun-section {
-    margin-top: 32px;
-    position: relative;
-    z-index: 1;
-  }
-  .hourly-yun-title {
-    font-size: 11px; color: var(--muted); letter-spacing: 0.5px;
-    text-transform: uppercase; font-weight: 600; margin-bottom: 14px;
-  }
-  .yun-list { display: flex; flex-direction: column; gap: 6px; }
-  .yun-row {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 11px 14px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    transition: all 0.2s;
-  }
-  .yun-row.current-shi {
-    border: 1px solid var(--accent);
-    background: rgba(122,36,24,0.07);
-  }
-  .yun-row.past-shi { opacity: 0.45; }
-  .yun-shi {
-    font-family: 'PicoSerif','Noto Serif KR', serif;
-    font-size: 14px; font-weight: 700; min-width: 34px; color: var(--ink);
-  }
-  .yun-range { font-size: 10px; color: var(--muted); min-width: 78px; }
-  .yun-grade {
-    font-size: 11px; font-weight: 800;
-    min-width: 36px; text-align: center;
-    padding: 3px 7px; border-radius: 20px;
-    letter-spacing: 0.5px;
-  }
-  .yun-grade-대길 { color: #3c2a04; background: #f2d64d; border: 1px solid #d4b837; }
-  .yun-grade-길   { color: #0a2a14; background: #9fd9ac; border: 1px solid #6eb57f; }
-  .yun-grade-평   { color: #4a3a2a; background: rgba(122,104,80,0.14); border: 1px solid rgba(122,104,80,0.30); }
-  .yun-grade-흉   { color: #6a3a0e; background: rgba(200,100,40,0.18); border: 1px solid rgba(200,100,40,0.40); }
-  .yun-grade-대흉 { color: #6a1a14; background: rgba(176,42,26,0.16); border: 1px solid rgba(176,42,26,0.40); }
-  .yun-keyword { font-size: 13px; color: var(--text); flex: 1; }
-  .yun-now-dot {
-    display: inline-block; width: 6px; height: 6px;
-    background: var(--accent); border-radius: 50%;
-    margin-left: 4px; vertical-align: middle;
-    animation: yunPulse 1.5s infinite;
-  }
-  @keyframes yunPulse {
-    0%,100% { opacity: 1; } 50% { opacity: 0.3; }
-  }
-
-  /* ── 사용자 친화적 요약 카드 ── */
-  .qm-when { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; margin-bottom:12px; }
-  .qm-when-title { font-size:16px; font-weight:800; color:var(--ink); white-space:nowrap; }
-  .qm-when-sub { font-size:12px; color:var(--muted); white-space:nowrap; }
-  .qm-form-title { font-size:13px; font-weight:700; color:var(--ink); margin:24px 0 10px; position:relative; z-index:1; }
-  .qm-summary-card {
-    display: none;
-    flex-direction: column;
-    gap: 14px;
-    margin-bottom: 24px;
-    position: relative;
-    z-index: 1;
-  }
-  .qm-summary-card.visible { display: flex; }
-  .qm-headline {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 28px 24px;
-    text-align: center;
-    box-shadow: var(--shadow-lift);
-  }
-  .qm-headline-badge {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 4px 14px;
-    border-radius: 20px;
-    margin-bottom: 14px;
-    letter-spacing: 0.08em;
-  }
-  .qm-headline-badge.badge-길   { background: rgba(42,122,62,0.12);  color: #2a7a3e; border: 1px solid rgba(42,122,62,0.28); }
-  .qm-headline-badge.badge-대길 { background: rgba(212,175,90,0.20); color: #7a5e1c; border: 1px solid rgba(154,122,38,0.35); }
-  .qm-headline-badge.badge-흉   { background: rgba(200,100,40,0.12); color: #a85a2e; border: 1px solid rgba(200,100,40,0.28); }
-  .qm-headline-badge.badge-대흉 { background: rgba(176,42,26,0.12);  color: #a8322a; border: 1px solid rgba(176,42,26,0.30); }
-  .qm-headline-badge.badge-보통 { background: rgba(122,104,80,0.10); color: #5a4830; border: 1px solid rgba(122,104,80,0.22); }
-  .qm-headline-text {
-    font-family: 'PicoSerif','Noto Serif KR', serif;
-    font-size: 17px;
-    font-weight: 400;
-    line-height: 1.8;
-    color: var(--ink);
-    letter-spacing: 0.01em;
-  }
-  .qm-headline-geok {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 10px;
-    letter-spacing: 0.06em;
-  }
-  .qm-rec-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 10px;
-  }
-  @media (max-width: 480px) {
-    .qm-rec-grid { grid-template-columns: 1fr; }
-  }
-  .qm-rec-item {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    box-shadow: var(--shadow-soft);
-  }
-  .qm-rec-icon { font-size: 20px; line-height: 1; color: var(--accent); }
-  .qm-rec-label {
-    font-size: 10px;
-    color: var(--gold-deep);
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-top: 2px;
-  }
-  .qm-rec-value {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--ink);
-    line-height: 1.6;
-    font-family: 'PicoSerif','Noto Serif KR', serif;
-  }
-  .qm-rec-sub {
-    font-size: 11px;
-    color: var(--muted);
-    line-height: 1.6;
-    letter-spacing: 0.02em;
-  }
-  .qm-warn-box {
-    background: rgba(200,100,40,0.08);
-    border: 1px solid rgba(200,100,40,0.25);
-    border-radius: var(--radius);
-    padding: 16px 20px;
-    display: none;
-  }
-  .qm-warn-box.visible { display: block; }
-  .qm-warn-title {
-    font-size: 12px;
-    font-weight: 700;
-    color: #a85a2e;
-    margin-bottom: 6px;
-    letter-spacing: 0.05em;
-  }
-  .qm-warn-text {
-    font-size: 13px;
-    color: var(--text2);
-    line-height: 1.7;
-  }
+  .qm-links { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:24px 0; position:relative; z-index:1; }
+  .qm-link { display:flex; align-items:center; justify-content:center; gap:10px; min-height:48px; padding:0 14px; background:var(--surface); border:1px solid var(--border); border-radius:14px; color:var(--text); font-size:14px; font-weight:600; font-family:inherit; text-decoration:none; cursor:pointer; white-space:nowrap; }
+  .qm-link.qm-wide { grid-column:1/-1; justify-content:space-between; padding:0 18px; min-height:54px; background:rgba(201,164,92,0.12); }
+  .qm-link em { font-style:normal; font-size:12.5px; color:var(--accent); }
+  #qm-date-wrap { margin:10px 0 0; }
+  #qm-date-wrap .form-card { margin-bottom:0; }
   .qm-detail-toggle {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -606,6 +450,7 @@
     color: var(--text2);
     cursor: pointer;
     text-align: center;
+    margin-top: 10px; position: relative; z-index: 1;
     transition: all 0.2s;
     font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;
     width: 100%;
@@ -618,7 +463,7 @@
     gap: 16px;
     margin-top: 8px;
   }
-  .qm-detail-wrap.open { display: flex; }
+  .qm-detail-wrap:not([hidden]) { display: flex; }
 
   /* ── 팔문/팔신 상세 패널 ── */
   .doorshen-wrap {
@@ -709,34 +554,67 @@
 <script src="profile-bar.js?v=night3"></script>
 
 <main class="main">
-  <h1 class="page-title">기문둔갑 <em>포국반</em></h1>
-  <p class="page-sub">지금 이 시간, 나에게 맞는 때와 방향을 봅니다.</p>
+  <h1 class="page-title">지금 이 시간 <em>기문</em></h1>
+  <p class="page-sub">움직이기 좋은 때와 방향을 두 시간마다 새로 봅니다.</p>
 
+  <!-- 손님 화면: 등급·한마디·방향·시간만 (qimen-now.js) -->
+  <div id="qnow"></div>
+  <div id="qbirth"></div>
+
+  <div class="qm-links" id="qimenShareBtnWrap">
+    <a class="qm-link qm-wide" href="report.html?type=qimen_today"><span id="ql-report">오늘 하루 자세한 풀이</span><em>290 Orb</em></a>
+    <button class="qm-link" id="qimenKakaoBtn" onclick="shareQimenKakao()">친구에게 보내기</button>
+    <a class="qm-link" id="ql-consult" href="consult.html">상담하기</a>
+  </div>
+
+  <button class="qm-detail-toggle" id="qm-date-toggle" aria-expanded="false" onclick="toggleQmBox('qm-date-wrap', this)">다른 날짜·시각 보기</button>
+  <div id="qm-date-wrap" hidden>
+  <div class="form-card">
+    <div class="form-row">
+      <div class="form-group">
+        <label>연도</label>
+        <input type="number" id="inp-year" placeholder="2024">
+      </div>
+      <div class="form-group">
+        <label>월</label>
+        <input type="number" id="inp-month" placeholder="1" min="1" max="12" class="w-sm">
+      </div>
+      <div class="form-group">
+        <label>일</label>
+        <input type="number" id="inp-day" placeholder="1" min="1" max="31" class="w-sm">
+      </div>
+      <div class="form-group">
+        <label>시</label>
+        <input type="number" id="inp-hour" placeholder="0" min="0" max="23" class="w-sm" value="0">
+      </div>
+      <div class="form-group">
+        <label>분</label>
+        <input type="number" id="inp-minute" placeholder="0" min="0" max="59" class="w-sm" value="0">
+      </div>
+      <button class="btn-fetch" id="btn-fetch" onclick="doFetch(true)">보기</button>
+    </div>
+  </div>
+
+
+  </div>
   <div class="status-msg" id="status"></div>
 
+
+  <button class="qm-detail-toggle" id="qm-detail-toggle" aria-expanded="false" onclick="toggleQmBox('qm-detail-wrap', this)">전문가용 포국 보기</button>
+  <!-- ── 상세 보기 (접기/펼치기) ── -->
+  <div class="qm-detail-wrap" id="qm-detail-wrap" hidden>
+    <div class="type-toggle">
+      <button class="type-btn"        id="btn-wonmyong" onclick="setType('wonmyong')">원명국</button>
+      <button class="type-btn active" id="btn-siga"     onclick="setType('siga')">시가기문</button>
+      <button class="type-btn"        id="btn-ilga"     onclick="setType('ilga')">일가기문</button>
+      <button class="type-btn"        id="btn-wolga"    onclick="setType('wolga')">월가기문</button>
+      <button class="type-btn"        id="btn-nyeonga"  onclick="setType('nyeonga')">연가기문</button>
+    </div>
   <div id="wonmyong-notice" style="display:none;background:rgba(122,36,24,0.08);border:1px solid rgba(122,36,24,0.28);border-radius:12px;padding:12px 20px;margin-bottom:16px;">
     <div id="wonmyong-date-label" style="font-size:13px;font-weight:700;color:var(--accent);"><i class="pi pi-calendar"></i> 원명국</div>
     <div style="font-size:12px;color:var(--muted);margin-top:4px;">이 판은 태어난 순간의 고정된 기운입니다.</div>
   </div>
 
-  <!-- ── 사용자 친화적 요약 카드 ── -->
-  <div class="qm-summary-card" id="qm-summary-card">
-    <div class="qm-when"><span class="qm-when-title" id="qm-when-title"></span><span class="qm-when-sub" id="qm-when-sub"></span></div>
-    <div class="qm-headline" id="qm-headline">
-      <div id="qm-headline-badge" class="qm-headline-badge"></div>
-      <div id="qm-headline-text" class="qm-headline-text"></div>
-      <div id="qm-headline-geok" class="qm-headline-geok"></div>
-    </div>
-    <div class="qm-rec-grid" id="qm-rec-grid"></div>
-    <div class="qm-warn-box" id="qm-warn-box">
-      <div class="qm-warn-title"><i class="pi pi-warning"></i>️ 주의할 점</div>
-      <div class="qm-warn-text" id="qm-warn-text"></div>
-    </div>
-    <button class="qm-detail-toggle" id="qm-detail-toggle" onclick="toggleQmDetail()">▼ 기문둔갑 포국 상세 보기</button>
-  </div>
-
-  <!-- ── 상세 보기 (접기/펼치기) ── -->
-  <div class="qm-detail-wrap" id="qm-detail-wrap">
 
   <div class="meta-bar" id="meta-bar">
     <div class="meta-item">
@@ -836,104 +714,24 @@
 
   </div><!-- /qm-detail-wrap -->
 
-  <div class="qm-form-title" id="qm-form-title">다른 날짜·시각으로 보기</div>
-  <div class="form-card">
-    <div class="form-row">
-      <div class="form-group">
-        <label>연도</label>
-        <input type="number" id="inp-year" placeholder="2024">
-      </div>
-      <div class="form-group">
-        <label>월</label>
-        <input type="number" id="inp-month" placeholder="1" min="1" max="12" class="w-sm">
-      </div>
-      <div class="form-group">
-        <label>일</label>
-        <input type="number" id="inp-day" placeholder="1" min="1" max="31" class="w-sm">
-      </div>
-      <div class="form-group">
-        <label>시</label>
-        <input type="number" id="inp-hour" placeholder="0" min="0" max="23" class="w-sm" value="0">
-      </div>
-      <div class="form-group">
-        <label>분</label>
-        <input type="number" id="inp-minute" placeholder="0" min="0" max="59" class="w-sm" value="0">
-      </div>
-      <button class="btn-fetch" id="btn-fetch" onclick="doFetch(true)">포국 보기</button>
-    </div>
-    <div class="type-toggle">
-      <button class="type-btn"        id="btn-wonmyong" onclick="setType('wonmyong')">원명국</button>
-      <button class="type-btn active" id="btn-siga"     onclick="setType('siga')">시가기문</button>
-      <button class="type-btn"        id="btn-ilga"     onclick="setType('ilga')">일가기문</button>
-      <button class="type-btn"        id="btn-wolga"    onclick="setType('wolga')">월가기문</button>
-      <button class="type-btn"        id="btn-nyeonga"  onclick="setType('nyeonga')">연가기문</button>
-    </div>
-  </div>
 
-
-  <!-- 기문 정밀 리포트 추천 -->
-  <div id="qimenReportSuggestWrap" style="display:none;padding:24px 20px 16px;max-width:520px;margin:0 auto;">
-    <div style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:16px;font-weight:800;color:#8a2a1c;margin-bottom:4px;">이 포국으로 정밀 리포트 받기</div>
-    <div style="font-size:11px;color:#8a7a8a;margin-bottom:14px;">출생 시점 9궁 포국 + 사주 통합 — 평생 운명의 청사진</div>
-    <a href="report.html?type=qimen_wonmyong" style="display:block;text-decoration:none;background:linear-gradient(135deg,rgba(138,42,28,0.13),rgba(138,42,28,0.05));border:1px solid rgba(138,42,28,0.30);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:12px;" onmouseover="this.style.borderColor='rgba(138,42,28,0.65)'" onmouseout="this.style.borderColor='rgba(138,42,28,0.30)'">
-      <div style="font-size:24px;color:#8a2a1c;"><i class="pi pi-compass"></i></div>
-      <div style="flex:1;">
-        <div style="font-size:12px;font-weight:700;color:#8a2a1c;margin-bottom:3px;">기문 본명국 분석 <span style="font-size:9px;color:#9a5fd0;">NEW</span></div>
-        <div style="font-size:10px;color:#8a7a8a;line-height:1.4;">출생 시점 9궁 포국으로 본 평생 운명 — 사주가 시간이라면 본명국은 공간 배치</div>
-      </div>
-      <div style="font-size:10px;font-weight:700;color:#8a2a1c;flex-shrink:0;">590 Orb</div>
-    </a>
-    <a href="index.html#tabReport" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;padding:12px;background:rgba(138,42,28,0.05);border:1px dashed rgba(138,42,28,0.3);border-radius:12px;text-decoration:none;color:#8a2a1c;font-size:12px;font-weight:700;transition:all 0.2s;" onmouseover="this.style.borderStyle='solid';this.style.background='rgba(138,42,28,0.1)'" onmouseout="this.style.borderStyle='dashed';this.style.background='rgba(138,42,28,0.05)'">
-      <i class="pi pi-list"></i> 모든 리포트 보기 →
-    </a>
-  </div>
-
-  <!-- 버튼 그룹 -->
-  <div id="qimenShareBtnWrap" style="display:none;padding:0 20px 36px;flex-direction:column;gap:10px;max-width:440px;margin:0 auto;">
-    <button onclick="shareQimenKakao()" id="qimenKakaoBtn" style="display:block;width:100%;padding:16px 20px;background:#fbf7ee;border:1px solid rgba(36,26,16,0.18);border-radius:14px;text-align:center;cursor:pointer;font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;transition:all 0.3s;box-sizing:border-box;" onmouseover="this.style.borderColor='rgba(36,26,16,0.4)';this.style.background='#f4ecdb'" onmouseout="this.style.borderColor='rgba(36,26,16,0.18)';this.style.background='#fbf7ee'">
-      <div style="font-size:15px;font-weight:700;color:#241a10;margin-bottom:4px;"><i class="pi pi-chat"></i> 카카오톡 공유 →</div>
-      <div style="font-size:11px;color:#6b5a44;">내 기문둔갑 결과를 친구에게 보내기</div>
-    </button>
-    <a href="https://kkdmb7-blip.github.io/memox/" target="_blank" style="display:block;width:100%;padding:16px 20px;background:#fbf7ee;border:1px solid rgba(36,26,16,0.18);border-radius:14px;text-decoration:none;text-align:center;box-sizing:border-box;transition:all 0.3s;" onmouseover="this.style.borderColor='rgba(36,26,16,0.4)';this.style.background='#f4ecdb'" onmouseout="this.style.borderColor='rgba(36,26,16,0.18)';this.style.background='#fbf7ee'">
-      <div style="font-size:15px;font-weight:700;color:#241a10;margin-bottom:4px;">AI 운세 상담 →</div>
-      <div style="font-size:11px;color:#6b5a44;">대화로 풀어보는 나만의 기문 이야기</div>
-    </a>
-    <a href="consult.html" style="display:block;width:100%;padding:16px 20px;background:#fbf7ee;border:1px solid rgba(36,26,16,0.18);border-radius:14px;text-decoration:none;text-align:center;box-sizing:border-box;transition:all 0.3s;" onmouseover="this.style.borderColor='rgba(36,26,16,0.4)';this.style.background='#f4ecdb'" onmouseout="this.style.borderColor='rgba(36,26,16,0.18)';this.style.background='#fbf7ee'">
-      <div style="font-size:15px;font-weight:700;color:#241a10;margin-bottom:4px;"><i class="pi pi-person"></i> 전문 상담사 연결 →</div>
-      <div style="font-size:11px;color:#6b5a44;">기문둔갑 전문가와 1:1 깊은 상담</div>
-    </a>
-  </div>
-
-  <div class="action-row" id="action-row"></div>
-
-  <!-- 오늘의 시간대별 운표 -->
-  <div class="hourly-yun-section" id="hourlyYunSection">
-    <div class="hourly-yun-title">오늘의 시간대별 운표 <span style="font-size:11px;font-weight:400;opacity:0.82">진태양시 기준</span></div>
-    <div class="yun-list" id="hourlyYunList">
-      <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">
-        <span class="spinner"></span>시간대별 운세 계산 중…
-      </div>
-    </div>
-  </div>
 </main>
 
-<script src="qimen_geokguk.js"></script>
+<script src="qimen_geokguk.js?v=2"></script>
+<script src="birth-gate.js?v=1"></script>
+<script src="qimen-now.js?v=1"></script>
 <script>
 // ── 일본어 국제화 (5단계-4) ──
 var QIMEN_LANG = localStorage.getItem('pico_lang') || 'ko';
 var GONG_DIR_JA = {1:'北',2:'南西',3:'東',4:'南東',5:'中央',6:'北西',7:'西',8:'北東',9:'南'};
 function _qGD(n) { return QIMEN_LANG==='ja'?(GONG_DIR_JA[n]||GONG_DIR[n]||''):(GONG_DIR[n]||''); }
 function _qBL(b) { if(QIMEN_LANG==='ja'){return b==='daegil'?'大吉':b==='gil'?'吉':b==='hyung'?'凶':b==='daehyung'?'大凶':'中';} return b==='daegil'?'대길':b==='gil'?'길':b==='hyung'?'흉':b==='daehyung'?'대흉':'중'; }
-function _qGH(g) { if(QIMEN_LANG!=='ja')return g; return({'대길':'大吉','길':'吉','보통':'普通','평':'普通','흉':'凶','대흉':'大凶'})[g]||g; }
 function _qDoorD(d){return QIMEN_LANG==='ja'?(DOOR_DETAIL_JA[d]||DOOR_DETAIL[d]||{kr:d,desc:'',badge:'jung'}):(DOOR_DETAIL[d]||{kr:d,desc:'',badge:'jung'});}
 function _qShenD(s){return QIMEN_LANG==='ja'?(SHEN_DETAIL_JA[s]||SHEN_DETAIL[s]||{kr:s,desc:'',badge:'jung'}):(SHEN_DETAIL[s]||{kr:s,desc:'',badge:'jung'});}
 function _qStarD(s){return QIMEN_LANG==='ja'?(STAR_DETAIL_JA[s]||STAR_DETAIL[s]||{kr:s,desc:'',badge:'jung'}):(STAR_DETAIL[s]||{kr:s,desc:'',badge:'jung'});}
 var DOOR_KR_JA = {'生':'生門（新たな始まり）','開':'開門（チャンス到来）','休':'休門（休息に最適）','景':'景門（注目される）','傷':'傷門（衝突注意）','杜':'杜門（潜伏に最適）','驚':'驚門（驚き注意）','死':'死門（停滞）'};
 var DOOR_KW_JA = {'生':'契約·署名·創業 最適','開':'旺盛な活動·投資·拡張','休':'安定·和解·養生 有利','景':'文書·学習·創作 有利','傷':'移動·衝突 注意','杜':'停滞·막힘 注意','驚':'緊張·驚き 注意','死':'重要な決断 保留推奨'};
-var YM_DOOR_SUMMARY_JA = {'生':'新しい始まりのエネルギーがあなたに集中しています。チャレンジに最適な時です。','開':'チャンスが開く流れです。積極的に動いてみましょう。','休':'充電と回復に最適な時です。無理せず余裕を持ちましょう。','景':'注目されやすいエネルギーです。表現して輝いてみましょう。','傷':'感情的な衝突が起きやすい流れです。言葉と行動に慎重に。','杜':'詰まる感じがするかもしれません。無理に押すより待ってみましょう。','驚':'予想外のことが起きるかもしれません。冷静に対応しましょう。','死':'エネルギーが停滞している流れです。大きな決断は先延ばしにした方が良いです。'};
-var YM_DOOR_ACTION_JA = {'生':'新プロジェクト開始、契約、引っ越し','開':'ミーティング、営業、投資、拡張','休':'休息、健康管理、瞑想','景':'発表、創作、書類作業','傷':'運動、エネルギー発散活動','杜':'内面整理、静かな計画立案','驚':'確認、再確認、バックアップ','死':'整理、締めくくり、不要なものを手放す'};
-var YM_DOOR_WARN_JA = {'傷':'口論·衝突注意。感情的な決断は避けましょう。','杜':'新しいこと始めるのは不向き。待ちましょう。','驚':'急な変動注意。重要な約束は再確認。','死':'大きな決断·契約は保留。エネルギーが低い時です。'};
-var DOOR_DIR_DESC_JA = {'生':'新たな始まりに良い方向','開':'チャンスが開く方向'};
+
 var DOOR_DETAIL_JA = {'開':{kr:'開門',desc:'始まり·出発 最吉',badge:'daegil'},'生':{kr:'生門',desc:'生産·創造 吉',badge:'gil'},'休':{kr:'休門',desc:'休息·充電 吉',badge:'gil'},'景':{kr:'景門',desc:'文書·訴訟 中',badge:'jung'},'傷':{kr:'傷門',desc:'負傷·争い 凶',badge:'hyung'},'杜':{kr:'杜門',desc:'隠遁·逃走 凶',badge:'hyung'},'驚':{kr:'驚門',desc:'驚き·変動 凶',badge:'hyung'},'死':{kr:'死門',desc:'死滅·損失 大凶',badge:'daehyung'}};
 var SHEN_DETAIL_JA = {'直符':{kr:'直符',desc:'貴人 大吉',badge:'daegil'},'値符':{kr:'直符',desc:'貴人 大吉',badge:'daegil'},'六合':{kr:'六合',desc:'協力·合意 吉',badge:'gil'},'太陰':{kr:'太陰',desc:'秘密·陰謀 中',badge:'jung'},'九天':{kr:'九天',desc:'遠距離·飛行 中',badge:'jung'},'螣蛇':{kr:'螣蛇',desc:'虚偽·噂 凶',badge:'hyung'},'騰蛇':{kr:'螣蛇',desc:'虚偽·噂 凶',badge:'hyung'},'九地':{kr:'九地',desc:'停滞·妨害 凶',badge:'hyung'},'玄武':{kr:'玄武',desc:'盗賊·損失 凶',badge:'hyung'},'白虎':{kr:'白虎',desc:'暴力·事故 大凶',badge:'daehyung'}};
 var STAR_DETAIL_JA = {'天輔':{kr:'天輔',desc:'文昌·知恵·試験 大吉',badge:'daegil'},'天心':{kr:'天心',desc:'医術·慈悲 吉星',badge:'gil'},'天任':{kr:'天任',desc:'安定·財物 吉星',badge:'gil'},'天禽':{kr:'天禽',desc:'中央·均衡 中',badge:'jung'},'天衝':{kr:'天衝',desc:'活動·決断 中',badge:'jung'},'天冲':{kr:'天冲',desc:'活動·決断 中',badge:'jung'},'天蓬':{kr:'天蓬',desc:'指導·盗賊 凶',badge:'hyung'},'天柱':{kr:'天柱',desc:'破壊·絶嗣 凶',badge:'hyung'},'天英':{kr:'天英',desc:'虚栄·消耗 凶',badge:'hyung'},'天芮':{kr:'天芮',desc:'疾病·障害 大凶',badge:'daehyung'}};
@@ -944,17 +742,19 @@ var EL_KR_JA = {목:'木(木)',화:'火(火)',토:'土(土)',금:'金(金)',수:
 function applyQimenI18n() {
   if (QIMEN_LANG !== 'ja') return;
   document.documentElement.lang = 'ja';
-  document.title = '奇門遁甲 布局盤 · FORTUNA';
+  document.title = '今この時間の奇門 · FORTUNA';
   var _qs = function(s){return document.querySelector(s);};
   var _qsa = function(s){return document.querySelectorAll(s);};
   var _st = function(sel,txt){var el=_qs(sel);if(el)el.textContent=txt;};
   var _sh = function(sel,html){var el=_qs(sel);if(el)el.innerHTML=html;};
-  _sh('.page-title','奇門遁甲 <em>布局盤</em>');
-  _st('.page-sub','今この時間、自分に合うタイミングと方位を見ます。');
+  _sh('.page-title','今この時間の <em>奇門</em>');
+  _st('.page-sub','動くのに良い時と方角を、二時間ごとに見直します。');
   var fLabels=_qsa('.form-group label'),fTexts=['年','月','日','時','分'];
   fLabels.forEach(function(el,i){if(fTexts[i])el.textContent=fTexts[i];});
-  _st('#qm-form-title','別の日付·時刻で見る');
-  var fb=document.getElementById('btn-fetch');if(fb)fb.textContent='布局を見る';
+  _st('#qm-date-toggle','別の日付·時刻で見る');
+  _st('#ql-report','今日一日の詳しい解説');
+  _st('#ql-consult','相談する');
+  var fb=document.getElementById('btn-fetch');if(fb)fb.textContent='見る';
   var typeMap={wonmyong:'本命局',siga:'時家奇門',ilga:'日家奇門',wolga:'月家奇門',nyeonga:'年家奇門'};
   Object.keys(typeMap).forEach(function(k){var el=document.getElementById('btn-'+k);if(el)el.textContent=typeMap[k];});
   var wnLabel=document.getElementById('wonmyong-date-label');
@@ -968,29 +768,10 @@ function applyQimenI18n() {
   _sh('.bestdir-title','吉方 · 凶方 <span style="font-size:11px;font-weight:400;opacity:0.82">生門·開門 / 死門·傷門·驚門 方位</span>');
   _qsa('.zhifu-label').forEach(function(el,i){var t=['直符宮','直符星','直使門'];if(t[i])el.textContent=t[i];});
   _st('.interp-section-title','布局解釈');
-  _st('.qm-warn-title','⚠️ 注意点');
-  var toggleBtn=document.getElementById('qm-detail-toggle');
-  if(toggleBtn)toggleBtn.textContent='▼ 奇門遁甲布局 詳細を見る';
+  _st('#qm-detail-toggle','専門家向けの布局を見る');
   var aiBtn=document.getElementById('qm-ai-btn');
   if(aiBtn)aiBtn.innerHTML='<div>無料 奇門解析を受け取る</div><div style="font-size:10px;font-weight:500;color:rgba(138,42,28,0.7);margin-top:3px;">Orb消費なし · 即時生成 · 無制限</div>';
-  var suggestWrap=document.getElementById('qimenReportSuggestWrap');
-  if(suggestWrap){
-    var divs=suggestWrap.querySelectorAll(':scope > div');
-    if(divs[0])divs[0].textContent='この布局で精密レポートを受け取る';
-    if(divs[1])divs[1].textContent='出生時点 九宮布局 + 四柱統合 — 生涯運命の青写真';
-    var links=suggestWrap.querySelectorAll('a');
-    if(links[0]){var lt=links[0].querySelector('div:first-child');if(lt)lt.innerHTML='奇門 本命局分析 <span style="font-size:9px;color:#9a5fd0;">NEW</span>';var ld=links[0].querySelector('div:last-child');if(ld)ld.textContent='出生時点 九宮布局で見た生涯運命 — 四柱が時間なら本命局は空間配置';}
-    if(links[1])links[1].innerHTML='<i class="pi pi-list"></i> すべてのレポートを見る →';
-  }
-  var kakaoBtn=document.getElementById('qimenKakaoBtn');
-  if(kakaoBtn)kakaoBtn.innerHTML='<div style="font-size:15px;font-weight:700;color:#9a6e10;margin-bottom:4px;"><i class="pi pi-chat"></i> カカオトーク 共有 →</div><div style="font-size:11px;color:rgba(154,110,16,0.65);">自分の奇門遁甲結果を友達に送る</div>';
-  var ac2=_qs('#qimenShareBtnWrap a:nth-child(2)');
-  if(ac2)ac2.innerHTML='<div style="font-size:15px;font-weight:700;color:#8a2a1c;margin-bottom:4px;">AI 運勢相談 →</div><div style="font-size:11px;color:rgba(138,42,28,0.65);">対話で解き明かす自分だけの奇門の物語</div>';
-  var ac3=_qs('#qimenShareBtnWrap a:nth-child(3)');
-  if(ac3)ac3.innerHTML='<div style="font-size:15px;font-weight:700;color:#1a5fa0;margin-bottom:4px;"><i class="pi pi-person"></i> 専門家相談 →</div><div style="font-size:11px;color:rgba(26,95,160,0.65);">奇門遁甲の専門家と1:1の深い相談</div>';
-  _sh('.hourly-yun-title','今日の時間帯別運勢表 <span style="font-size:11px;font-weight:400;opacity:0.82">真太陽時基準</span>');
-  var yList=document.getElementById('hourlyYunList');
-  if(yList)yList.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;"><span class="spinner"></span>時間帯別運勢計算中…</div>';
+  _st('#qimenKakaoBtn','友だちに送る');
 }
 
 // 낙서 배치: 행×열
@@ -1041,7 +822,7 @@ const EL_BG    = {목:'rgba(29,138,62,0.10)',화:'rgba(200,48,46,0.10)',토:'rgb
 // 구성·팔신·팔문 오행
 const STAR_EL = {'天蓬':'수','天芮':'토','天衝':'목','天冲':'목','天輔':'목','天禽':'토','天心':'금','天柱':'금','天任':'토','天英':'화'};
 const SHEN_EL = {'値符':'토','螣蛇':'화','太陰':'금','六合':'목','白虎':'금','玄武':'수','九地':'토','九天':'금'};
-const DOOR_EL = {'生':'목','傷':'목','杜':'목','景':'화','死':'토','開':'금','驚':'금','休':'수'};
+const DOOR_EL = {'生':'토','傷':'목','杜':'목','景':'화','死':'토','開':'금','驚':'금','休':'수'};
 
 function charBox(ch, el) {
   // fallback도 베이지 배경에 보이는 진한 톤 (흰색 fallback이 안 보이던 문제 수정)
@@ -1059,7 +840,7 @@ function charBoxes(str, el) {
 
 let currentType = 'siga';
 let hasResult = false;
-var _birthDateParams = null;
+
 
 function setType(t, silent) {
   currentType = t;
@@ -1072,7 +853,7 @@ function setType(t, silent) {
     // 프로필에서 직접 읽어서 폼 채우기
     var _wy = '', _wm = '', _wd = '', _wh = '0', _wmin = '0';
     try {
-      var _rp = JSON.parse(localStorage.getItem('pico_profile'));
+      var _rp = window._qmPerson || JSON.parse(localStorage.getItem('pico_profile'));
       if (_rp) {
         if (_rp.birth_date) {
           var _bd = _rp.birth_date.split('-');
@@ -1125,8 +906,6 @@ function setVisible(id, v) {
   document.getElementById(id).classList.toggle('visible', v);
 }
 function hideResults() {
-  setVisible('qm-summary-card', false);
-  document.getElementById('qm-detail-wrap').classList.remove('open');
   setVisible('meta-bar', false);
   setVisible('saju-bar', false);
   setVisible('grid-wrap', false);
@@ -1137,14 +916,12 @@ function hideResults() {
   setVisible('bestdir-box', false);
   setVisible('zhifu-bar', false);
   setVisible('interp-wrap', false);
-  setVisible('action-row', false);
   hasResult = false;
 }
-function toggleQmDetail() {
-  var wrap = document.getElementById('qm-detail-wrap');
-  var btn  = document.getElementById('qm-detail-toggle');
-  var isOpen = wrap.classList.toggle('open');
-  btn.textContent = isOpen ? (QIMEN_LANG === 'ja' ? '▲ 詳細を折りたたむ' : '▲ 상세 보기 접기') : (QIMEN_LANG === 'ja' ? '▼ 奇門遁甲布局 詳細を見る' : '▼ 기문둔갑 포국 상세 보기');
+function toggleQmBox(id, btn) {
+  var box = document.getElementById(id);
+  box.hidden = !box.hidden;
+  btn.setAttribute('aria-expanded', String(!box.hidden));
 }
 
 // ── 사주 8자 ─────────────────────────────────────────────
@@ -1193,25 +970,24 @@ async function fetchSaju(year, month, day, hour, minute) {
   } catch(e) { console.error('사주 로드 오류', e); }
 }
 
-// 서버(/qimen)와 같은 시간대 계산: 한국시각 - 30분
-function qmShiIdx(h, m) { return Math.floor((Math.floor(((h * 60 + m - 30 + 1440) % 1440) / 60) + 1) / 2) % 12; }
 var _qmShowingNow = false; // 지금 시간대의 시가기문을 보고 있는지
-function updateQmWhen(y, mo, d, h, mi) {
-  var ja = QIMEN_LANG === 'ja', n = new Date();
-  var isToday = y === n.getFullYear() && mo === n.getMonth() + 1 && d === n.getDate();
-  _qmShowingNow = currentType === 'siga' && isToday && qmShiIdx(h, mi) === qmShiIdx(n.getHours(), n.getMinutes());
-  var hasMe = !!window._memoxBirthParams;
-  try { var p = JSON.parse(localStorage.getItem('pico_profile')); hasMe = hasMe || !!(p && p.year); } catch(e) {}
-  var names = ja ? {wonmyong:'本命局',siga:'時家奇門',ilga:'日家奇門',wolga:'月家奇門',nyeonga:'年家奇門'}
-                 : {wonmyong:'원명국',siga:'시가기문',ilga:'일가기문',wolga:'월가기문',nyeonga:'연가기문'};
-  var title = names[currentType];
-  if (_qmShowingNow) title = ja ? (hasMe ? '今この時間、私の奇門' : '今この時間の奇門') : (hasMe ? '지금 이 시간, 나의 기문' : '지금 이 시간의 기문');
-  else if (currentType === 'ilga' && isToday) title = ja ? '今日の奇門' : (hasMe ? '나의 오늘 기문' : '오늘의 기문');
-  var sub = y + '.' + mo + '.' + d;
-  if (currentType === 'siga' || currentType === 'wonmyong') sub += ' ' + String(h).padStart(2,'0') + ':' + String(mi).padStart(2,'0');
-  document.getElementById('qm-when-title').textContent = title;
-  document.getElementById('qm-when-sub').textContent = sub;
+// 손님 화면 다시 그리기 — 시가기문일 때만 (일가·월가·연가·원명국 단추는 전문가용 칸 안에서만 바뀐다)
+async function renderQnow(at) {
+  var got = await QimenNow.render(document.getElementById('qnow'), { at: at, who: window._qmPerson });
+  if (!got) return;
+  var me = got.me;
+  if (me) { window._userDayStemHan = KOR_STEM[me.dayPillar[0]]; window._userDayBranchHan = KOR_BRANCH[me.dayPillar[1]]; }
+  _personalCache = { userDayEl: me && me.el, ymGong: me ? me.gong : 0 };
+  if (_currentPojuData) renderPersonalQimen(_currentPojuData);
 }
+QimenNow.addBirth = function () {
+  var box = document.getElementById('qbirth');
+  PicoBirthGate.mount(box, QIMEN_LANG === 'ja'
+    ? { title: '生年月日を入れてください', sub: '自分に合わせた結果を表示します。', btn: '見る' }
+    : { title: '생일을 넣어 주세요', sub: '내 생일에 맞춰 지금 시간을 다시 봅니다.', btn: '나에게 맞춰 보기' });
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return false;
+};
 
 async function doFetch(scrollUp) {
   const year   = parseInt(document.getElementById('inp-year').value);
@@ -1232,10 +1008,14 @@ async function doFetch(scrollUp) {
 
   // URL: wonmyong 유지 / API: wonmyong → siga
   const apiType = currentType === 'wonmyong' ? 'siga' : currentType;
-  const urlSp = new URLSearchParams({year, month, day, hour, minute, type: currentType});
-  // 다른 사람 생년월일을 보는 중이면 새로고침해도 성별이 남게
-  if (window._qimenUrlGender && _birthDateParams && year < 2010 && parseInt(_birthDateParams.year) === year) urlSp.set('gender', window._qimenUrlGender);
-  history.replaceState(null, '', '?' + urlSp.toString());
+  const _n = new Date(), at = new Date(year, month - 1, day, hour, minute);
+  _qmShowingNow = currentType === 'siga' && at.toDateString() === _n.toDateString() && QimenNow.shiIdx(at) === QimenNow.shiIdx(_n);
+  // 지금을 볼 때는 주소에 시각을 남기지 않는다 — 나중에 새로고침하면 그때의 '지금'이 나오게
+  const keep = new URLSearchParams(), who = window._qmPerson;
+  if (!_qmShowingNow) Object.entries({year, month, day, hour, minute, type: currentType}).forEach(([k, v]) => keep.set(k, v));
+  if (who) Object.entries({byear: who.year, bmonth: who.month, bday: who.day, bhour: who.hour, bgender: /^f/i.test(who.gender) ? 'female' : 'male'}).forEach(([k, v]) => { if (v != null) keep.set(k, v); });
+  history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep : ''));
+  if (currentType === 'siga') renderQnow(_qmShowingNow ? null : at);
   const apiSp = new URLSearchParams({year, month, day, hour, minute, type: apiType});
 
   try {
@@ -1246,9 +1026,8 @@ async function doFetch(scrollUp) {
     }
     const data = await res.json();
     hideStatus();
-    updateQmWhen(year, month, day, hour, minute);
     renderResult(data);
-    if (scrollUp) document.getElementById('qm-summary-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (scrollUp) document.getElementById('qnow').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
     showStatus((QIMEN_LANG === 'ja' ? '布局計算エラー: ' : '포국 계산 오류: ') + e.message, true);
     console.error(e);
@@ -1257,313 +1036,13 @@ async function doFetch(scrollUp) {
   }
 }
 
-// ── 팔문 한글 매핑 (요약 카드용) ──
-var DOOR_KR = {
-  '生': '생문(새로운 시작)',
-  '開': '개문(기회 오픈)',
-  '休': '휴문(쉬어가기 좋은)',
-  '景': '경문(빛나는, 주목받는)',
-  '傷': '상문(충돌 주의)',
-  '杜': '두문(숨기기 좋은)',
-  '驚': '경문(놀랄 일 주의)',
-  '死': '사문(정체, 막힘)'
-};
-var DOOR_DIR_DESC = {
-  '生': '새로운 시작에 좋은 방향',
-  '開': '기회가 열리는 방향'
-};
-// (좋은 시간은 시간대별 운표의 개인화 분석 결과를 사용)
-
-// 전역: 포국 데이터 + 개인화 데이터 (양쪽 준비되면 업데이트)
 var _currentPojuData = null;
-var _personalCache = null; // { userDayEl, ymGong, shiNames, shiGrades, shiRanges }
-
-function renderSummaryCard(data) {
-  _currentPojuData = data;
-
-  // 탭 전환 시 시간대 캐시 초기화 (새 포국에 맞게 재계산)
-  if (_personalCache) {
-    _personalCache.shiNames = null;
-    _personalCache.shiGrades = null;
-    _personalCache.shiRanges = null;
-  }
-
-  // 개인화 데이터가 이미 준비됐으면 바로 업데이트
-  if (_personalCache) {
-    var c = _personalCache;
-    updateSummaryPersonal(c.userDayEl, c.ymGong, c.currentData, null, null, null);
-    // 접기 초기화
-    document.getElementById('qm-detail-wrap').classList.remove('open');
-    document.getElementById('qm-detail-toggle').textContent = QIMEN_LANG === 'ja' ? '▼ 奇門遁甲布局 詳細を見る' : '▼ 기문둔갑 포국 상세 보기';
-    setVisible('qm-summary-card', true);
-    return;
-  }
-
-  // 아직 안 왔으면 로딩 상태
-  var badgeEl = document.getElementById('qm-headline-badge');
-  badgeEl.textContent = QIMEN_LANG === 'ja' ? '分析中' : '분석 중';
-  badgeEl.className = 'qm-headline-badge badge-보통';
-  document.getElementById('qm-headline-text').textContent = QIMEN_LANG === 'ja' ? 'カスタム分析を準備しています…' : '맞춤 분석을 준비하고 있어요…';
-  var geokEl = document.getElementById('qm-headline-geok');
-  geokEl.style.display = 'none';
-
-  var recGrid = document.getElementById('qm-rec-grid');
-  recGrid.innerHTML = '';
-  recGrid.appendChild(buildRecItem('<i class="pi pi-compass"></i>', QIMEN_LANG === 'ja' ? '良い方向' : '좋은 방향', QIMEN_LANG === 'ja' ? '分析中…' : '분석 중…', ''));
-  var timeItem = buildRecItem('⏰', QIMEN_LANG === 'ja' ? '良い時間' : '좋은 시간', QIMEN_LANG === 'ja' ? '分析中…' : '분석 중…', '');
-  timeItem.id = 'qm-rec-time';
-  recGrid.appendChild(timeItem);
-  recGrid.appendChild(buildRecItem('<i class="pi pi-briefcase"></i>', QIMEN_LANG === 'ja' ? '今日の活動' : '오늘 하면 좋은 일', QIMEN_LANG === 'ja' ? '分析中…' : '분석 중…', ''));
-
-  document.getElementById('qm-warn-box').classList.remove('visible');
-
-  // 접기 초기화
-  document.getElementById('qm-detail-wrap').classList.remove('open');
-  document.getElementById('qm-detail-toggle').textContent = '▼ 기문둔갑 포국 상세 보기';
-
-  setVisible('qm-summary-card', true);
-}
-
-// ── 연명궁 팔문 기반 개인화 텍스트 ──
-var YM_DOOR_SUMMARY = {
-  '生': '새로운 시작의 에너지가 당신에게 집중되고 있어요. 도전하기 좋은 때입니다.',
-  '開': '기회의 문이 열리는 흐름이에요. 적극적으로 움직여 보세요.',
-  '休': '충전과 회복에 최적인 때예요. 무리하지 말고 여유를 가지세요.',
-  '景': '주목받기 좋은 에너지예요. 표현하고 드러내 보세요.',
-  '傷': '감정 충돌이 생기기 쉬운 흐름이에요. 말과 행동에 신중하세요.',
-  '杜': '막히는 느낌이 들 수 있어요. 억지로 밀어붙이기보다 기다려 보세요.',
-  '驚': '예상 못한 일이 생길 수 있어요. 침착하게 대응하세요.',
-  '死': '에너지가 정체된 흐름이에요. 큰 결정은 미루는 게 좋아요.'
-};
-var YM_DOOR_ACTION = {
-  '生': '새 프로젝트 시작, 계약, 이사',
-  '開': '미팅, 영업, 투자, 확장',
-  '休': '휴식, 건강 관리, 명상',
-  '景': '발표, 창작, 문서 작업',
-  '傷': '운동, 에너지 발산 활동',
-  '杜': '내면 정리, 조용한 계획 수립',
-  '驚': '점검, 재확인, 백업',
-  '死': '정리, 마무리, 불필요한 것 버리기'
-};
-var YM_DOOR_WARN = {
-  '傷': '말다툼·충돌 주의. 감정적 결정은 피하세요.',
-  '杜': '새로운 일 시작은 비추. 기다리세요.',
-  '驚': '갑작스러운 변동 주의. 중요한 약속 재확인.',
-  '死': '큰 결정·계약 보류. 에너지가 낮은 때입니다.'
-};
-
-// 시간대별 운표 로딩 완료 후 요약 카드 전체 개인화 업데이트
-function updateSummaryPersonal(userDayEl, ymGong, currentData, shichenList, gradeList, rangeList) {
-  if (!_currentPojuData) return;
-  var data = _currentPojuData;
-  var matched = (typeof checkGeokguk === 'function') ? checkGeokguk(data) : [];
-  var hasProfile = !!(userDayEl && ymGong);
-
-  // ── 연명궁 팔문 ──
-  var ymDoor = '';
-  var ymDir = '';
-  if (hasProfile && data.palaces && data.palaces[String(ymGong)]) {
-    ymDoor = data.palaces[String(ymGong)].팔문 || '';
-    ymDir = GONG_DIR[ymGong] || '';
-  }
-
-  // ── 1. 길흉 배지 (개인화 등급) ──
-  var gilHyung = '보통';
-  if (hasProfile) {
-    var DOOR_BASE = {'生':2,'開':2,'休':1,'景':1,'傷':-1,'杜':-1,'驚':-1,'死':-2};
-    var DOOR_EL_MAP = {'生':'목','傷':'목','杜':'목','景':'화','死':'토','開':'금','驚':'금','休':'수'};
-    var SAENG_MAP = {목:'화',화:'토',토:'금',금:'수',수:'목'};
-    var GEUK_MAP = {목:'토',토:'수',수:'화',화:'금',금:'목'};
-    var STEM_OHAENG_MAP = {'甲':'목','乙':'목','丙':'화','丁':'화','戊':'토','己':'토','庚':'금','辛':'금','壬':'수','癸':'수'};
-    function _elScore(src, tgt) {
-      if (!src || !tgt || src === tgt) return 0;
-      if (SAENG_MAP[src] === tgt) return 1;
-      if (GEUK_MAP[src] === tgt) return -1;
-      return 0;
-    }
-    // base: 직사문 자체 점수
-    var base = DOOR_BASE[data.직사문] || 0;
-    // ymS: 연명궁 팔문 점수
-    var ymS = DOOR_BASE[ymDoor] || 0;
-    // ilS: 직사문 오행 vs 일간
-    var ilS = 0;
-    if (userDayEl && data.직사문 && DOOR_EL_MAP[data.직사문]) {
-      ilS = _elScore(DOOR_EL_MAP[data.직사문], userDayEl);
-    }
-    // siS: 직부궁 지반 오행 vs 일간
-    var siS = 0;
-    if (data.직부궁 && data.palaces && data.palaces[String(data.직부궁)]) {
-      var _stem = (data.palaces[String(data.직부궁)].지반 || '').trim();
-      if (_stem && STEM_OHAENG_MAP[_stem[0]]) {
-        siS = _elScore(STEM_OHAENG_MAP[_stem[0]], userDayEl);
-      }
-    }
-    var total = base + ymS + ilS + siS;
-    if (total >= 4)       gilHyung = '대길';
-    else if (total >= 2)  gilHyung = '길';
-    else if (total >= -1) gilHyung = '보통';
-    else if (total >= -3) gilHyung = '흉';
-    else                  gilHyung = '대흉';
-  } else {
-    // 프로필 없음: 직사문 기반
-    var dm = data.직사문 || '';
-    if (dm === '生' || dm === '開') gilHyung = '대길';
-    else if (dm === '休' || dm === '景') gilHyung = '길';
-    else if (dm === '傷' || dm === '杜' || dm === '驚') gilHyung = '흉';
-    else if (dm === '死') gilHyung = '대흉';
-  }
-  var badgeEl = document.getElementById('qm-headline-badge');
-  badgeEl.textContent = _qGH(gilHyung);
-  badgeEl.className = 'qm-headline-badge badge-' + gilHyung;
-
-  // ── 2. 한줄 요약 (개인화) ──
-  var summaryText = '';
-  if (hasProfile && ymDoor && YM_DOOR_SUMMARY[ymDoor]) {
-    summaryText = QIMEN_LANG === 'ja' ? (YM_DOOR_SUMMARY_JA[ymDoor] || YM_DOOR_SUMMARY[ymDoor]) : YM_DOOR_SUMMARY[ymDoor];
-  } else if (matched.length) {
-    summaryText = matched[0].요약;
-  } else {
-    if (QIMEN_LANG === 'ja') {
-      var 직사문명JA = {'生':'生気','開':'旺盛な活動','休':'安定','景':'明るい気運','傷':'注意','杜':'停滞','驚':'緊張','死':'침체'};
-      summaryText = (직사문명JA[data.직사문] || '普通') + 'のエネルギーが流れています。';
-    } else {
-      var 직사문명 = {'生':'생기','開':'왕성한 활동','休':'안정','景':'밝은 기운','傷':'주의','杜':'막힘','驚':'긴장','死':'침체'};
-      summaryText = (직사문명[data.직사문] || '보통') + '의 기운이 흐르는 때입니다.';
-    }
-  }
-  document.getElementById('qm-headline-text').textContent = summaryText;
-
-  // 격국명 (있으면 표시)
-  var geokEl = document.getElementById('qm-headline-geok');
-  if (matched.length) {
-    var geokNames = matched.map(function(g) { return g.name.replace(/\([^)]*\)/g, '').trim(); });
-    geokEl.textContent = geokNames.join(' · ');
-    geokEl.style.display = '';
-  } else {
-    geokEl.style.display = 'none';
-  }
-
-  // ── 3. 추천 카드 ──
-  var recGrid = document.getElementById('qm-rec-grid');
-  recGrid.innerHTML = '';
-
-  // 3-1. 좋은 방향 (개인화: 연명궁 방위 우선)
-  var dirVal, dirSub;
-  if (hasProfile && ymDir) {
-    dirVal = QIMEN_LANG === 'ja' ? GONG_DIR_JA[ymDir] || ymDir : ymDir;
-    dirSub = QIMEN_LANG === 'ja' ? '自分の年命宮(' + ymGong + '宮)の方位' : '내 연명궁(' + ymGong + '궁)의 방위';
-    var extraDirs = [];
-    ['生', '開'].forEach(function(door) {
-      Object.entries(data.palaces).forEach(function(entry) {
-        var n = entry[0], p = entry[1];
-        if (p.팔문 === door) {
-          extraDirs.push((QIMEN_LANG === 'ja' ? DOOR_DIR_DESC_JA[door] : DOOR_DIR_DESC[door]) + ': ' + _qGD(parseInt(n)) + (QIMEN_LANG === 'ja' ? '方' : '쪽'));
-        }
-      });
-    });
-    if (extraDirs.length) dirSub += '<br>' + extraDirs.join(', ');
-  } else {
-    var dirLines = [];
-    ['生', '開'].forEach(function(door) {
-      Object.entries(data.palaces).forEach(function(entry) {
-        var n = entry[0], p = entry[1];
-        if (p.팔문 === door) dirLines.push({ desc: QIMEN_LANG === 'ja' ? DOOR_DIR_DESC_JA[door] : DOOR_DIR_DESC[door], dir: _qGD(parseInt(n)) });
-      });
-    });
-    dirVal = dirLines.length ? dirLines.map(function(d) { return d.dir; }).join(', ') : '—';
-    dirSub = dirLines.length ? dirLines.map(function(d) { return d.desc + ': ' + d.dir + (QIMEN_LANG === 'ja' ? '方' : '쪽'); }).join('<br>') : (QIMEN_LANG === 'ja' ? '該当なし' : '해당 없음');
-  }
-  recGrid.appendChild(buildRecItem('<i class="pi pi-compass"></i>', QIMEN_LANG === 'ja' ? '自分の良い方向' : '나의 좋은 방향', dirVal, dirSub));
-
-  // 3-2. 좋은 시간 (개인화 — 시간대별 운표 결과)
-  var timeItem = buildRecItem('⏰', QIMEN_LANG === 'ja' ? '自分の良い時間' : '나의 좋은 시간', '—', '');
-  timeItem.id = 'qm-rec-time';
-  recGrid.appendChild(timeItem);
-  if (shichenList && gradeList && rangeList) {
-    updateSummaryTimeFromHourly(shichenList, gradeList, rangeList);
-  }
-
-  // 3-3. 오늘 하면 좋은 일 (개인화: 연명궁 팔문 기반)
-  var actVal;
-  if (hasProfile && ymDoor && YM_DOOR_ACTION[ymDoor]) {
-    actVal = QIMEN_LANG === 'ja' ? (YM_DOOR_ACTION_JA[ymDoor] || YM_DOOR_ACTION[ymDoor]) : YM_DOOR_ACTION[ymDoor];
-  } else if (matched.length && matched[0].추천행동) {
-    var acts = matched[0].추천행동.split(',').map(function(a) { return a.trim(); });
-    actVal = acts.slice(0, 2).join(', ');
-  } else {
-    actVal = QIMEN_LANG === 'ja' ? '通常の日課を進める' : '정상적인 일과 진행';
-  }
-  recGrid.appendChild(buildRecItem('<i class="pi pi-briefcase"></i>', QIMEN_LANG === 'ja' ? '自分に良い活動' : '나에게 좋은 활동', actVal, ''));
-
-  // ── 4. 주의할 점 (개인화: 연명궁 흉문이면 경고) ──
-  var warnBox = document.getElementById('qm-warn-box');
-  var warnText = document.getElementById('qm-warn-text');
-  var warnMsg = '';
-  if (hasProfile && ymDoor && YM_DOOR_WARN[ymDoor]) {
-    warnMsg = QIMEN_LANG === 'ja' ? (YM_DOOR_WARN_JA[ymDoor] || YM_DOOR_WARN[ymDoor]) : YM_DOOR_WARN[ymDoor];
-  } else if (matched.length && matched[0].주의) {
-    warnMsg = matched[0].주의.trim();
-  }
-  if (warnMsg) {
-    warnText.textContent = warnMsg;
-    warnBox.classList.add('visible');
-  } else {
-    warnBox.classList.remove('visible');
-  }
-}
-
-function buildRecItem(icon, label, value, sub) {
-  var item = document.createElement('div');
-  item.className = 'qm-rec-item';
-  var html = '<div class="qm-rec-icon">' + icon + '</div>'
-    + '<div class="qm-rec-label">' + label + '</div>'
-    + '<div class="qm-rec-value">' + value + '</div>';
-  if (sub) html += '<div class="qm-rec-sub">' + sub + '</div>';
-  item.innerHTML = html;
-  return item;
-}
-
-// 시간대별 운표 로딩 완료 후 요약 카드의 "좋은 시간" 업데이트
-function updateSummaryTimeFromHourly(shichenList, gradeList, rangeList) {
-  var timeEl = document.getElementById('qm-rec-time');
-  if (!timeEl) return;
-
-  // 시진 한자 → 한글
-  var SHI_KR = {'子時':'자시','丑時':'축시','寅時':'인시','卯時':'묘시',
-    '辰時':'진시','巳時':'사시','午時':'오시','未時':'미시',
-    '申時':'신시','酉時':'유시','戌時':'술시','亥時':'해시'};
-
-  // 길 이상인 시간대 수집 (대길 우선, 길 그 다음)
-  var best = [];
-  for (var i = 0; i < gradeList.length; i++) {
-    if (gradeList[i] === '대길' || gradeList[i] === '길') {
-      best.push({ shi: shichenList[i], grade: gradeList[i], range: rangeList[i], order: gradeList[i] === '대길' ? 0 : 1 });
-    }
-  }
-  best.sort(function(a, b) { return a.order - b.order; });
-
-  var valText, subText;
-  if (best.length === 0) {
-    valText = QIMEN_LANG === 'ja' ? '特に良い時間なし' : '특별히 좋은 시간 없음';
-    subText = QIMEN_LANG === 'ja' ? '無難な一日です' : '무난한 하루입니다';
-  } else {
-    valText = best.map(function(b) { return b.range; }).join(', ');
-    subText = best.map(function(b) {
-      return (SHI_KR[b.shi] || b.shi) + ' (' + _qGH(b.grade) + ')';
-    }).join(', ');
-  }
-
-  timeEl.innerHTML = '<div class="qm-rec-icon">⏰</div>'
-    + '<div class="qm-rec-label">' + (QIMEN_LANG === 'ja' ? '良い時間' : '좋은 시간') + '</div>'
-    + '<div class="qm-rec-value">' + valText + '</div>'
-    + '<div class="qm-rec-sub">' + subText + '</div>';
-}
+var _personalCache = null; // { userDayEl, ymGong }
 
 function renderResult(data) {
   const meta = data.meta;
 
-  // 사용자 친화적 요약 카드 (기존 상세 위에)
-  renderSummaryCard(data);
+  _currentPojuData = data;
 
   // 사주 8자 (URL에 날짜 있을 때)
   const _y = parseInt(document.getElementById('inp-year').value);
@@ -1640,9 +1119,6 @@ function renderResult(data) {
 
   // 공유 카드용 데이터 저장
   _qimenData = data;
-  var wrap = document.getElementById('qimenShareBtnWrap');
-  wrap.style.display = 'flex';
-  var _qrsw = document.getElementById('qimenReportSuggestWrap'); if (_qrsw) _qrsw.style.display = 'block';
 }
 
 function buildCell(n, p, isZhifu) {
@@ -1688,7 +1164,8 @@ function buildCell(n, p, isZhifu) {
   const ohaeng = STEM_OHAENG[stem[0]] || 'unknown';
   const stemEl = document.createElement('div');
   stemEl.className = 'palace-stem stem-' + ohaeng;
-  stemEl.textContent = stem || '—';
+  // 위: 천반(하늘판), 아래: 지반(땅판)
+  stemEl.innerHTML = stem ? '<small style="display:block;font-size:0.72em;opacity:0.75;">' + (p.천반 || '') + '</small>' + stem : '—';
   cell.appendChild(stemEl);
 
   // 팔문 (한자 박스 + 오행 색상)
@@ -2394,10 +1871,6 @@ function renderInterp(data) {
     });
   });
 
-  const doorTimeMapJA = {'生':'午前5~7時、午前11~13時','開':'深夜3~5時、夕方7~9時','休':'夜11時~深夜1時、深夜1~3時','景':'午前11~13時、午後1~3時'};
-  const doorTimeMap = {'生':'오전 5~7시, 오전 11~13시','開':'새벽 3~5시, 저녁 7~9시','休':'밤 11~새벽 1시, 새벽 1~3시','景':'오전 11~13시, 오후 1~3시'};
-  const 최적시간 = QIMEN_LANG === 'ja' ? (doorTimeMapJA[data.직사문] || '良い門が開いた時間帯') : (doorTimeMap[data.직사문] || '좋은 문이 열린 시간대');
-
   // 추천행동·주의사항 — 너무 많이 나열되지 않도록 핵심 2개씩만
   const 추천Set = new Set();
   const 주의Set = new Set();
@@ -2425,7 +1898,6 @@ function renderInterp(data) {
   const rowData = [];
   if (격국텍스트) rowData.push({ key: '<i class="pi pi-bookmark"></i> ' + (QIMEN_LANG === 'ja' ? '格局' : '격국'), val: 격국텍스트, html: true });
   rowData.push({ key: '<i class="pi pi-compass"></i> ' + (QIMEN_LANG === 'ja' ? '良い方向' : '좋은 방향'), val: 방향풀이 });
-  rowData.push({ key: '<i class="pi pi-clock"></i> ' + (QIMEN_LANG === 'ja' ? '良い時間' : '좋은 시간'), val: 최적시간 });
   if (추천Top.length) rowData.push({ key: '<i class="pi pi-check-circle"></i> ' + (QIMEN_LANG === 'ja' ? '良い活動' : '하면 좋은 일'), val: 추천Top.join(', ') });
   if (주의Top.length) rowData.push({ key: '<i class="pi pi-warning"></i> ' + (QIMEN_LANG === 'ja' ? '注意すること' : '조심할 것'), val: 주의Top.join(' / ') });
 
@@ -2483,45 +1955,24 @@ applyQimenI18n();
   const p = new URLSearchParams(location.search);
   const year = p.get('year'), month = p.get('month'), day = p.get('day');
   const hour = p.get('hour'), minute = p.get('minute'), type = p.get('type');
-  // gender: URL 우선, 없으면 pico_profile
-  const genderParam = p.get('gender');
-  if (genderParam) window._qimenUrlGender = genderParam; // 'male' or 'female'
-  // 메목스에서 넘어온 생년월일 파라미터 — URL 교체 전에 미리 저장
-  const _mby = parseInt(p.get('byear'));
-  if (_mby && _mby > 1900) {
-    window._memoxBirthParams = {
-      year: _mby, month: parseInt(p.get('bmonth')) || 1,
-      day: parseInt(p.get('bday')) || 1,
-      hour: parseInt(p.get('bhour')) || 12,
-      gender: (p.get('bgender') || genderParam) === 'female' ? 'F' : 'M'
-    };
+  // 누구를 볼지: ① b* 값 ② 프로필 줄·생일 입력칸이 붙인 생년월일(성별이 같이 온다) ③ 없으면 저장된 프로필
+  const num = k => { const v = parseInt(p.get(k)); return isNaN(v) ? null : v; };
+  const birthUrl = !!(year && month && day && p.get('gender'));
+  if (num('byear') > 1900) {
+    window._qmPerson = { year: num('byear'), month: num('bmonth') || 1, day: num('bday') || 1, hour: num('bhour'), minute: 0,
+      gender: (p.get('bgender') || p.get('gender')) === 'female' ? 'F' : 'M' };
+  } else if (birthUrl) {
+    window._qmPerson = { year: num('year'), month: num('month'), day: num('day'), hour: num('hour'), minute: num('minute') || 0,
+      gender: p.get('gender') === 'female' ? 'F' : 'M' };
   }
-  // 생년월일 파라미터 저장 (원명국 탭에서 재사용)
-  if (year && month && day) {
-    _birthDateParams = { year, month, day, hour: hour||'0', minute: minute||'0' };
-  } else {
-    // URL에 없으면 프로필에서 가져오기
-    try {
-      var _prof = JSON.parse(localStorage.getItem('pico_profile'));
-      if (_prof && _prof.year && _prof.month && _prof.day) {
-        var _ph = '0', _pmin = '0';
-        if (_prof.birth_time && _prof.birth_time !== 'unknown') {
-          var _pbt = _prof.birth_time.split(':');
-          _ph = String(parseInt(_pbt[0])); _pmin = String(parseInt(_pbt[1]) || 0);
-        } else if (_prof.hour != null && _prof.hour !== 'unknown') {
-          _ph = String(_prof.hour); _pmin = String(_prof.minute || 0);
-        }
-        _birthDateParams = { year: String(_prof.year), month: String(_prof.month), day: String(_prof.day), hour: _ph, minute: _pmin };
-      }
-    } catch(e) {}
-  }
-  if (year && month && day) {
+  if (year && month && day && !birthUrl) {
+    document.getElementById('qm-date-wrap').hidden = false;
     document.getElementById('inp-year').value   = year;
     document.getElementById('inp-month').value  = month;
     document.getElementById('inp-day').value    = day;
     if (hour != null)   document.getElementById('inp-hour').value   = hour;
     if (minute != null) document.getElementById('inp-minute').value = minute;
-    if (['ilga','wolga','nyeonga','wonmyong'].includes(type)) setType(type, true);
+    if (['ilga','wolga','nyeonga','wonmyong'].includes(type)) { setType(type, true); renderQnow(null); }
     doFetch();
   } else {
     // URL 파라미터 없으면 현재 날짜/시각으로 채우고 자동 조회
@@ -2539,7 +1990,7 @@ window.addEventListener('pageshow', function(e) { if (e.persisted) location.relo
 
 // 시간대가 바뀌면 자동으로 다시 조회 (한국시각 그대로 보낸다 — 보정은 서버가 한다)
 (function() {
-  function curShi() { var n = new Date(); return qmShiIdx(n.getHours(), n.getMinutes()); }
+  function curShi() { return QimenNow.shiIdx(new Date()); }
   var _lastShi = curShi();
   setInterval(async function() {
     var cur = curShi();
@@ -2555,7 +2006,6 @@ window.addEventListener('pageshow', function(e) { if (e.persisted) location.relo
       document.getElementById('inp-minute').value = now.getMinutes();
       await doFetch();
     }
-    if (window._loadHourlyYun) window._loadHourlyYun();
   }, 60000);
 })();
 
@@ -2606,7 +2056,7 @@ function _drawQimenCard(cb) {
   var EL_B = { 목:'rgba(58,122,58,0.10)', 화:'rgba(169,74,58,0.10)', 토:'rgba(154,122,38,0.12)', 금:'rgba(107,96,83,0.10)', 수:'rgba(58,111,138,0.10)' };
   var STAR_EL2 = {'天蓬':'수','天芮':'토','天衝':'목','天冲':'목','天輔':'목','天禽':'토','天心':'금','天柱':'금','天任':'토','天英':'화'};
   var SHEN_EL2 = {'直符':'토','値符':'토','騰蛇':'화','太陰':'금','六合':'목','白虎':'금','玄武':'수','九地':'토','九天':'금'};
-  var DOOR_EL2 = {'生':'목','傷':'목','杜':'목','景':'화','死':'토','開':'금','驚':'금','休':'수'};
+  var DOOR_EL2 = {'生':'토','傷':'목','杜':'목','景':'화','死':'토','開':'금','驚':'금','休':'수'};
   var DOOR_GOOD = {'生':true,'開':true,'休':true};
 
   var W = 1080, H = 1920;
@@ -2882,310 +2332,6 @@ function shareQimenKakao() {
     }, 'image/png');
   });
 }
-</script>
-<script>
-// ── 오늘의 시간대별 운표 (진태양시 + 연명궁·일간·시간 3중 분석) ──
-(function() {
-  // 진태양시 보정값 (서울 lon 127°, KST 기준경도 135°)
-  var _now = new Date();
-  var _doy = Math.floor((_now - new Date(_now.getFullYear(),0,0)) / 86400000);
-  var _B   = 2 * Math.PI * (_doy - 81) / 365;
-  var _eot = 9.87 * Math.sin(2*_B) - 7.53 * Math.cos(_B) - 1.5 * Math.sin(_B);
-  var _tstOffsetMin = -32 + _eot; // TST = KST + offset → KST = TST - offset
-  // 시진 경계(TST)를 KST로 변환: KST = TST시각 - offset
-  function tstToKst(tstHour) {
-    var totalMin = tstHour * 60 - _tstOffsetMin;
-    if (totalMin < 0) totalMin += 1440;
-    totalMin = totalMin % 1440;
-    var h = Math.floor(totalMin / 60), m = Math.round(totalMin % 60);
-    if (m === 60) { h++; m = 0; }
-    return String(h % 24).padStart(2,'0') + ':' + String(m).padStart(2,'0');
-  }
-
-  var SHICHEN = [
-    { name: '子時', tstStart: 23, tstEnd: 1,  repHour: 23 },
-    { name: '丑時', tstStart: 1,  tstEnd: 3,  repHour: 1  },
-    { name: '寅時', tstStart: 3,  tstEnd: 5,  repHour: 3  },
-    { name: '卯時', tstStart: 5,  tstEnd: 7,  repHour: 5  },
-    { name: '辰時', tstStart: 7,  tstEnd: 9,  repHour: 7  },
-    { name: '巳時', tstStart: 9,  tstEnd: 11, repHour: 9  },
-    { name: '午時', tstStart: 11, tstEnd: 13, repHour: 11 },
-    { name: '未時', tstStart: 13, tstEnd: 15, repHour: 13 },
-    { name: '申時', tstStart: 15, tstEnd: 17, repHour: 15 },
-    { name: '酉時', tstStart: 17, tstEnd: 19, repHour: 17 },
-    { name: '戌時', tstStart: 19, tstEnd: 21, repHour: 19 },
-    { name: '亥時', tstStart: 21, tstEnd: 23, repHour: 21 },
-  ];
-  // 각 시진에 KST 변환 시간범위 추가
-  SHICHEN.forEach(function(shi) {
-    shi.range = tstToKst(shi.tstStart) + '~' + tstToKst(shi.tstEnd);
-  });
-
-  var DOOR_KW = QIMEN_LANG === 'ja' ? {
-    '生':'契約·署名·創業 最適','開':'旺盛な活動·投資·拡張',
-    '休':'安定·和解·養生 有利','景':'文書·学習·創作 有利',
-    '傷':'移動·衝突 注意','杜':'停滞·詰まり 注意',
-    '驚':'緊張·驚き 注意','死':'重要な決断 保留推奨',
-  } : {
-    '生':'계약·서명·창업 최적','開':'왕성한 활동·투자·확장',
-    '休':'안정·화해·양생 유리','景':'문서·공부·창작 유리',
-    '傷':'이동·충돌 주의','杜':'막힘·정체 조심',
-    '驚':'긴장·놀람 주의','死':'중요 결정 보류 권장',
-  };
-
-  var DOOR_EL  = {'生':'목','傷':'목','杜':'목','景':'화','死':'토','開':'금','驚':'금','休':'수'};
-  var SAENG    = {목:'화',화:'토',토:'금',금:'수',수:'목'};
-  var GEUK     = {목:'토',토:'수',수:'화',화:'금',금:'목'};
-  var EL_HAN   = {목:'木',화:'火',토:'土',금:'金',수:'水'};
-  var STEM_EL_KOR = {갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'};
-  var KOR_HAN  = {갑:'甲',을:'乙',병:'丙',정:'丁',무:'戊',기:'己',경:'庚',신:'辛',임:'壬',계:'癸'};
-  var GONG_NAME = {1:'坎',2:'坤',3:'震',4:'巽',6:'乾',7:'兌',8:'艮',9:'離'};
-  var DOOR_SCORE = {'生':2,'開':2,'休':1,'景':1,'傷':-1,'杜':-1,'驚':-1,'死':-2};
-
-  // ── 연명궁 계산 ──
-  function calcYeonmyeong(year, gender) {
-    var sum = 0, s = String(year);
-    for (var i = 0; i < s.length; i++) sum += parseInt(s[i]);
-    while (sum > 9) { var t = 0, ss = String(sum); for (var j = 0; j < ss.length; j++) t += parseInt(ss[j]); sum = t; }
-    var isMale = (gender !== 'F' && gender !== 'female');
-    var gong;
-    if (year < 2000) { gong = isMale ? 11 - sum : sum + 4; }
-    else { gong = isMale ? 9 - sum : sum + 6; }
-    if (gong > 9) gong -= 9;
-    if (gong <= 0) gong += 9;
-    if (gong === 5) gong = isMale ? 2 : 8;
-    return gong;
-  }
-
-  // ── 오행 상생상극 점수 ──
-  function elScore(srcEl, tgtEl) {
-    if (!srcEl || !tgtEl || srcEl === tgtEl) return 0;
-    if (SAENG[srcEl] === tgtEl) return 1;   // src生tgt → tgt 유리
-    if (GEUK[srcEl] === tgtEl) return -1;   // src克tgt → tgt 불리
-    return 0;
-  }
-
-  // ── 3중 종합 점수 → 등급 ──
-  function calcPersonalGrade(data, userDayEl, ymGong) {
-    if (!data) return { grade: '평', total: 0, ymDoor: '', detail: '' };
-
-    // 1) 기본: 직사문
-    var base = DOOR_SCORE[data.직사문] || 0;
-
-    // 2) 연명궁: 내 궁의 팔문
-    var ymDoor = '', ymS = 0;
-    if (ymGong && data.palaces && data.palaces[String(ymGong)]) {
-      ymDoor = data.palaces[String(ymGong)].팔문 || '';
-      ymS = DOOR_SCORE[ymDoor] || 0;
-    }
-
-    // 3) 일간: 직사문 오행 → 나
-    var ilS = 0;
-    if (userDayEl && data.직사문 && DOOR_EL[data.직사문]) {
-      ilS = elScore(DOOR_EL[data.직사문], userDayEl);
-    }
-
-    // 4) 시간: 직부궁 지반 오행 → 나
-    var siS = 0;
-    if (userDayEl && data.직부궁 && data.palaces && data.palaces[String(data.직부궁)]) {
-      var stem = (data.palaces[String(data.직부궁)].지반 || '').trim();
-      if (stem && STEM_OHAENG[stem[0]]) {
-        siS = elScore(STEM_OHAENG[stem[0]], userDayEl);
-      }
-    }
-
-    var total = base + ymS + ilS + siS; // -6 ~ +6
-
-    var grade;
-    if (total >= 4)       grade = '대길';
-    else if (total >= 2)  grade = '길';
-    else if (total >= -1) grade = '평';
-    else if (total >= -3) grade = '흉';
-    else                  grade = '대흉';
-
-    // 세부 표시 텍스트
-    var parts = [];
-    if (ymDoor) {
-      var ymGood = DOOR_SCORE[ymDoor] > 0;
-      parts.push((ymGood ? '▲' : '▼') + ymDoor + '門');
-    }
-    var personalDelta = ilS + siS;
-    if (personalDelta > 0)      parts.push('▲' + EL_HAN[userDayEl]);
-    else if (personalDelta < 0) parts.push('▼' + EL_HAN[userDayEl]);
-
-    return { grade: grade, total: total, ymDoor: ymDoor, detail: parts.join(' ') };
-  }
-
-  // ── 진태양시(TST) — 서울 기준 ──
-  function getTSTShichenIdx() {
-    var now = new Date();
-    var kstH = now.getHours(), kstM = now.getMinutes();
-    var lonCorr = -32;
-    var start = new Date(now.getFullYear(), 0, 0);
-    var doy = Math.floor((now - start) / 86400000);
-    var B = 2 * Math.PI * (doy - 81) / 365;
-    var eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-    var tstMin = kstH * 60 + kstM + lonCorr + eot;
-    if (tstMin < 0) tstMin += 1440;
-    var tstH = Math.floor(tstMin / 60) % 24;
-    if (tstH === 23) return 0;
-    return Math.floor((tstH + 1) / 2);
-  }
-
-  async function loadHourlyYun() {
-    var now = new Date();
-    var y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
-    var currentIdx = getTSTShichenIdx();
-
-    // ── 사용자 프로필 → 일간 + 연명궁 ──
-    // _birthDateParams: 피코 모달에서 선택한 프로필의 생년월일 (있으면 우선)
-    // 없으면 pico_profile 사용
-    var userDayEl = null, userDayStem = '', ymGong = 0;
-    var profile = null;
-    var _urlGender = window._qimenUrlGender || null;
-    if (!_urlGender) { // 주소에 성별이 없으면 저장된 프로필 성별을 쓴다
-      try { var _gp = JSON.parse(localStorage.getItem('pico_profile')); if (_gp && /^(f|여)/i.test(_gp.gender || '')) _urlGender = 'female'; } catch(e) {}
-    }
-
-    // 메목스에서 넘어온 생년월일 (initFromUrl에서 미리 저장)
-    if (window._memoxBirthParams) {
-      profile = {
-        year: window._memoxBirthParams.year, month: window._memoxBirthParams.month,
-        day: window._memoxBirthParams.day, hour: window._memoxBirthParams.hour, minute: 0,
-        gender: window._memoxBirthParams.gender
-      };
-    } else if (_birthDateParams && _birthDateParams.year && parseInt(_birthDateParams.year) < 2010) {
-      // 피코 모달에서 넘어온 생년월일 (생년이 최소 2010년 이전이어야 실제 출생년도)
-      profile = {
-        year: parseInt(_birthDateParams.year), month: parseInt(_birthDateParams.month),
-        day: parseInt(_birthDateParams.day), hour: _birthDateParams.hour || 0, minute: 0,
-        gender: _urlGender === 'female' ? 'F' : 'M'
-      };
-    } else {
-      try { profile = JSON.parse(localStorage.getItem('pico_profile')); } catch(e) {}
-    }
-
-    if (profile && profile.year) {
-      // 연명궁
-      ymGong = calcYeonmyeong(parseInt(profile.year), profile.gender);
-
-      // 일간
-      try {
-        var sp = new URLSearchParams({
-          year: profile.year, month: profile.month, day: profile.day,
-          hour: (profile.hour === 'unknown' || !profile.hour) ? 12 : profile.hour,
-          minute: profile.minute || 0, gender: (profile.gender === 'F') ? 'female' : 'male'
-        });
-        var sajuRes = await fetch('https://fortuna.kkdmb7.workers.dev/saju-test?' + sp.toString());
-        var sajuData = await sajuRes.json();
-        var dayPillar = sajuData.summary && sajuData.summary.pillars ? sajuData.summary.pillars.day : '';
-        if (dayPillar && dayPillar.length >= 1) {
-          userDayEl = STEM_EL_KOR[dayPillar[0]];
-          userDayStem = KOR_HAN[dayPillar[0]] || dayPillar[0];
-          if (dayPillar.length >= 2) {
-            window._userDayStemHan = userDayStem;
-            window._userDayBranchHan = KOR_BRANCH[dayPillar[1]] || dayPillar[1];
-          }
-        }
-      } catch(e) {}
-    }
-
-    // ── 12 시간대 병렬 호출 ──
-    // API는 KST 입력 → 내부 TST 변환. TST 시주 중간값(+1h)을 KST로 환산: +32분
-    var results = await Promise.all(SHICHEN.map(function(shi) {
-      var kstMid = (shi.tstStart + 1) * 60 + 32;
-      if (kstMid >= 1440) kstMid -= 1440;
-      var apiH = Math.floor(kstMid / 60), apiM = kstMid % 60;
-      var sp = new URLSearchParams({ year: y, month: m, day: d, hour: apiH, minute: apiM, type: 'siga' });
-      return fetch('https://fortuna.kkdmb7.workers.dev/qimen?' + sp.toString())
-        .then(function(r) { return r.ok ? r.json() : null; })
-        .catch(function() { return null; });
-    }));
-
-    // ── 타이틀 업데이트 ──
-    var section = document.getElementById('hourlyYunSection');
-    var titleEl = section.querySelector('.hourly-yun-title');
-    if (userDayEl && ymGong) {
-      titleEl.innerHTML = (QIMEN_LANG === 'ja' ? '今日の時間帯別運勢表 ' : '오늘의 시간대별 운표 ')
-        + '<span style="font-size:11px;font-weight:400;opacity:0.82">' + (QIMEN_LANG === 'ja' ? '真太陽時基準' : '진태양시 기준') + '</span>'
-        + '<br><span style="font-size:11px;font-weight:700;color:var(--accent2);margin-top:4px;display:inline-block;">'
-        + '' + userDayStem + '(' + EL_HAN[userDayEl] + ') ' + (QIMEN_LANG === 'ja' ? '日干 · ' : '일간 · ')
-        + ymGong + (QIMEN_LANG === 'ja' ? '宮(' : '궁(') + (GONG_NAME[ymGong]||'') + (QIMEN_LANG === 'ja' ? ') 年命 맞춤</span>' : ') 연명 맞춤</span>');
-    }
-
-    // ── 렌더링 ──
-    var list = document.getElementById('hourlyYunList');
-    list.innerHTML = '';
-
-    var _shiNames = [], _shiGrades = [], _shiRanges = [];
-    SHICHEN.forEach(function(shi, i) {
-      var data = results[i];
-      var isCurrent = (i === currentIdx);
-      var isPast = (currentIdx === 0) ? (i > 0) : (i < currentIdx);
-      var door = data && data.직사문 ? data.직사문 : null;
-      var keyword = door && DOOR_KW[door] ? DOOR_KW[door] : (QIMEN_LANG === 'ja' ? '通常の日課' : '정상적인 일과');
-
-      // 개인화 분석
-      var grade, personNote = '';
-      if (userDayEl && ymGong) {
-        var result = calcPersonalGrade(data, userDayEl, ymGong);
-        grade = result.grade;
-        if (result.detail) {
-          var noteColor = result.total >= 2 ? '#7c3aed' : result.total <= -2 ? '#e05c6a' : 'var(--muted)';
-          personNote = '<span style="font-size:10px;color:' + noteColor + ';margin-left:4px;">' + result.detail + '</span>';
-        }
-      } else {
-        // 비로그인: 직사문 기반 단순 등급
-        var DOOR_GRADE = {'生':'대길','開':'대길','休':'길','景':'길','傷':'흉','杜':'흉','驚':'흉','死':'대흉'};
-        grade = door && DOOR_GRADE[door] ? DOOR_GRADE[door] : (QIMEN_LANG === 'ja' ? '평' : '평');
-      }
-
-      _shiNames.push(shi.name);
-      _shiGrades.push(grade);
-      _shiRanges.push(shi.range);
-
-      var row = document.createElement('div');
-      row.className = 'yun-row' + (isCurrent ? ' current-shi' : '') + (isPast && !isCurrent ? ' past-shi' : '');
-      if (isCurrent) row.id = 'currentShiRow';
-      row.innerHTML =
-        '<div class="yun-shi">' + shi.name + (isCurrent ? '<span class="yun-now-dot"></span>' : '') + '</div>' +
-        '<div class="yun-range">' + shi.range + '</div>' +
-        '<div class="yun-grade yun-grade-' + grade + '">' + _qGH(grade) + '</div>' +
-        '<div class="yun-keyword">' + keyword +
-          (door ? ' <span style="font-size:11px;color:var(--muted);">(' + door + '門)</span>' : '') +
-          personNote +
-        '</div>';
-      list.appendChild(row);
-    });
-
-    // 개인화 데이터 캐시 저장
-    _personalCache = {
-      userDayEl: userDayEl, ymGong: ymGong, currentData: results[currentIdx],
-      shiNames: _shiNames, shiGrades: _shiGrades, shiRanges: _shiRanges
-    };
-    // 포국 데이터가 이미 있으면 바로 업데이트, 없으면 renderSummaryCard에서 처리
-    if (_currentPojuData && typeof updateSummaryPersonal === 'function') {
-      updateSummaryPersonal(userDayEl, ymGong, results[currentIdx], _shiNames, _shiGrades, _shiRanges);
-    }
-    // 사주 맞춤 정밀 해석 패널 갱신 (renderDoorShenPanel 이후 캐시가 준비되면 재렌더)
-    if (_currentPojuData && typeof renderPersonalQimen === 'function') {
-      try { renderPersonalQimen(_currentPojuData); } catch(e) {}
-    }
-
-    // 프로필 없으면 안내
-    if (!userDayEl) {
-      var tip = document.createElement('div');
-      tip.style.cssText = 'text-align:center;padding:10px;font-size:12px;color:var(--muted);';
-      tip.textContent = QIMEN_LANG === 'ja' ? 'プロフィールを設定すると年命宮·日干·時間の3重カスタム運勢表を見ることができます' : '프로필을 설정하면 연명궁·일간·시간 3중 맞춤 운표를 볼 수 있어요';
-      list.appendChild(tip);
-    }
-
-    // 현재 시간대 하이라이트만 (스크롤은 하지 않음)
-  }
-
-  window._loadHourlyYun = loadHourlyYun;
-  loadHourlyYun();
-})();
 </script>
 <script>
 (function(){

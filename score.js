@@ -94,20 +94,17 @@ const _SHEN_BONUS = {
 };
 
 // 연명궁 계산 (출생년 + 성별)
-function _calcYeonmyeong(year, gender) {
-  let sum = 0;
-  const s = String(year);
-  for (let i = 0; i < s.length; i++) sum += parseInt(s[i]);
-  while (sum > 9) { let t = 0; const ss = String(sum); for (let j = 0; j < ss.length; j++) t += parseInt(ss[j]); sum = t; }
+// 남 11-합, 여 4+합 (2000년 이후도 같은 식 — 예전 식은 2000년생부터 틀렸다). 입춘(2/4) 전 생일은 전년도
+function _calcYeonmyeong(year, gender, month, day) {
+  let y = parseInt(year);
+  if (month && (+month < 2 || (+month === 2 && +day < 4))) y--;
+  while (y > 9) y = String(y).split('').reduce((a, c) => a + +c, 0);
   const isMale = (gender !== 'F' && gender !== 'female');
-  let gong = year < 2000 ? (isMale ? 11 - sum : sum + 4) : (isMale ? 9 - sum : sum + 6);
-  if (gong > 9) gong -= 9;
-  if (gong <= 0) gong += 9;
-  if (gong === 5) gong = isMale ? 2 : 8;
-  return gong;
+  const g = ((isMale ? 11 - y : y + 4) - 1 + 9) % 9 + 1;
+  return g === 5 ? (isMale ? 2 : 8) : g;
 }
 
-const _QM_DOOR_EL = {'生':'목','傷':'목','杜':'목','景':'화','死':'토','開':'금','驚':'금','休':'수'};
+const _QM_DOOR_EL = {'生':'토','傷':'목','杜':'목','景':'화','死':'토','開':'금','驚':'금','休':'수'};
 const _QM_SAENG   = {목:'화',화:'토',토:'금',금:'수',수:'목'};
 const _QM_GEUK    = {목:'토',토:'수',수:'화',화:'금',금:'목'};
 const _QM_STEM_EL = {'甲':'목','乙':'목','丙':'화','丁':'화','戊':'토','己':'토','庚':'금','辛':'금','壬':'수','癸':'수'};
@@ -140,7 +137,7 @@ function _scoreQimen(data, profile, saju) {
 
   // ③ 연명궁: 내 궁의 팔문 점수를 25% 가중치로 블렌딩
   if (profile && profile.year) {
-    const ymGong = _calcYeonmyeong(parseInt(profile.year), profile.gender);
+    const ymGong = _calcYeonmyeong(profile.year, profile.gender, profile.month, profile.day);
     const ymPal  = ymGong && data.palaces[String(ymGong)];
     const ymDoor = ymPal && ymPal['팔문'];
     if (ymDoor && _DOOR_SC[ymDoor]) {
@@ -356,11 +353,8 @@ async function calcFortuneScore(profile) {
   // 오늘 캐시 확인
   const genderKey = (gender === 'M' || gender === 'male') ? 'M' : 'F';
   // 시(時) 블록 정규화 (캐시 키용)
-  const _shiStarts = [23,1,3,5,7,9,11,13,15,17,19,21];
-  const _shiH = _shiStarts.reduce(function(prev, cur) {
-    return ((nh - cur + 24) % 24) < ((nh - prev + 24) % 24) ? cur : prev;
-  });
-  const cacheKey = `pico_score_${year}_${month}_${day}_${genderKey}_${todayStr}_shi${_shiH}`;
+  const _shiH = Math.floor((Math.floor(((nh * 60 + nmin - 30 + 1440) % 1440) / 60) + 1) / 2) % 12; // 서버와 같은 한국시각-30분
+  const cacheKey = `pico_score_q2_${year}_${month}_${day}_${genderKey}_${todayStr}_shi${_shiH}`;
   try {
     const cached = JSON.parse(localStorage.getItem(cacheKey));
     if (cached && cached.today === todayStr) return cached;
@@ -371,20 +365,13 @@ async function calcFortuneScore(profile) {
   const mNum = parseInt(minute) || 0;
   const birthISO = `${year}-${String(parseInt(month)).padStart(2,'0')}-${String(parseInt(day)).padStart(2,'0')}T${String(hNum).padStart(2,'0')}:${String(mNum).padStart(2,'0')}:00`;
 
-  // 기문은 한국 전통 시(時) 블록 기준으로 정규화 (2시간 단위)
-  // 자(23)·축(1)·인(3)·묘(5)·진(7)·사(9)·오(11)·미(13)·신(15)·유(17)·술(19)·해(21)
-  const SHI_STARTS = [23,1,3,5,7,9,11,13,15,17,19,21];
-  const qimenH = SHI_STARTS.reduce(function(prev, cur) {
-    return ((nh - cur + 24) % 24) < ((nh - prev + 24) % 24) ? cur : prev;
-  });
-
   const [sajuR, qimenR, astroR, vedicR, ziweiR] = await Promise.allSettled([
     fetch(`${SCORE_WORKER}/saju-test`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ birth: birthISO, gender: g, calendar: 'solar', midnightType: 0 })
+      body: JSON.stringify({ birth: birthISO, gender: g, calendar: 'solar', midnightType: 0, hourUnknown: hour === 'unknown' || hour == null || hour === '' })
     }).then(r => r.json()),
-    fetch(`${SCORE_WORKER}/qimen?year=${ny}&month=${nm}&day=${nd}&hour=${qimenH}&minute=0&type=siga`).then(r => r.json()),
+    fetch(`${SCORE_WORKER}/qimen?year=${ny}&month=${nm}&day=${nd}&hour=${nh}&minute=${nmin}&type=siga`).then(r => r.json()),
     fetch(`${SCORE_WORKER}/astro`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

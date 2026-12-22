@@ -1391,6 +1391,10 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
     </div>
   </div>
 </section>
+<!-- 지금 이 시간 기문 — 로그인·결제 없이 바로 (2026-12-22) -->
+<div id="qimenNowHome" style="display:none;padding:0 16px 16px;max-width:640px;margin:0 auto;"></div>
+<script src="qimen-now.js?v=1"></script>
+<script>QimenNow.home(document.getElementById('qimenNowHome'));</script>
 <!-- 오늘 — 오늘의 결 · 이번 주 기문 · 오늘의 메시지를 옆으로 넘겨 본다 (2026-12-08) -->
 <div class="home-sec-h"><b>오늘</b><span id="todaySwipeHint">옆으로 넘겨 보세요 ›</span></div>
 <div class="today-swipe" id="todaySwipe">
@@ -1476,10 +1480,10 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
         <p data-i18n="why_ziwei_desc">열두 궁으로 보는 삶의 영역</p>
         <div data-i18n="why_ziwei_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#2a8577;background:rgba(109,213,194,0.1);border:1px solid rgba(109,213,194,0.3);border-radius:8px;padding:4px 10px;">자미 분석</div>
       </div>
-      <div class="why-card" onclick="openQimenModal()" style="cursor:pointer;">
+      <div class="why-card" onclick="location.href='qimen.html'" style="cursor:pointer;">
         <h3 data-i18n="why_qimen_title">기문둔갑</h3>
         <p data-i18n="why_qimen_desc">언제 움직이면 좋은지</p>
-        <div data-i18n="why_qimen_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#3a8f4d;background:rgba(123,198,126,0.1);border:1px solid rgba(123,198,126,0.3);border-radius:8px;padding:4px 10px;">기문 포국</div>
+        <div data-i18n="why_qimen_btn" style="margin-top:10px;display:inline-block;font-size:11px;font-weight:600;color:#3a8f4d;background:rgba(123,198,126,0.1);border:1px solid rgba(123,198,126,0.3);border-radius:8px;padding:4px 10px;">지금 보기</div>
       </div>
       <div class="why-card" onclick="openGunghapModal()" style="cursor:pointer;">
         <h3>사주 궁합</h3>
@@ -1610,7 +1614,7 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
               + 'T' + String(hour).padStart(2,'0') + ':00:00';
       fetch('https://fortuna.kkdmb7.workers.dev/saju-test', {
         method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ birth: iso, gender: (p.gender==='F'?'female':'male'), calendar: 'solar' })
+        body: JSON.stringify({ birth: iso, gender: (p.gender==='F'?'female':'male'), calendar: 'solar', hourUnknown: p.hour === 'unknown' || p.hour == null })
       }).then(function(r){ return r.ok ? r.json() : null; }).then(function(sd) {
         if (!sd || !sd.geokguk) return;
         var geok = sd.geokguk.geok_zpjj || sd.geokguk.geok_kor || '';
@@ -3166,8 +3170,8 @@ async function submitGunghap() {
   var EL_KOR = {fire:'화',water:'수',wood:'목',metal:'금',earth:'토'};
   try {
     var [srvA, srvB] = await Promise.all([
-      fetch('https://fortuna.kkdmb7.workers.dev/saju-test?year='+_ghMyProfile.year+'&month='+_ghMyProfile.month+'&day='+_ghMyProfile.day+'&hour='+myH+'&minute=0&gender=male').then(function(r){return r.json()}).catch(function(){return{}}),
-      fetch('https://fortuna.kkdmb7.workers.dev/saju-test?year='+pY+'&month='+pM+'&day='+pD+'&hour='+pH+'&minute=0&gender=male').then(function(r){return r.json()}).catch(function(){return{}})
+      fetch('https://fortuna.kkdmb7.workers.dev/saju-test?year='+_ghMyProfile.year+'&month='+_ghMyProfile.month+'&day='+_ghMyProfile.day+'&hour='+((_ghMyProfile.hour !== 'unknown' && _ghMyProfile.hour != null) ? myH : 'unknown')+'&minute=0&gender=male').then(function(r){return r.json()}).catch(function(){return{}}),
+      fetch('https://fortuna.kkdmb7.workers.dev/saju-test?year='+pY+'&month='+pM+'&day='+pD+'&hour='+(phVal !== '' ? pH : 'unknown')+'&minute=0&gender=male').then(function(r){return r.json()}).catch(function(){return{}})
     ]);
     if (srvA.yongshin) mySaju._yongsin = EL_KOR[srvA.yongshin.final || srvA.yongshin.primary] || (srvA.yongshin.final || srvA.yongshin.primary);
     if (srvB.yongshin) pSaju._yongsin  = EL_KOR[srvB.yongshin.final || srvB.yongshin.primary] || (srvB.yongshin.final || srvB.yongshin.primary);
@@ -4971,7 +4975,7 @@ function submitSaju() {
   var d = document.getElementById('sajuDay').value;
   if (!y || !m || !d) { alert('생년월일을 모두 선택해주세요.'); return; }
   var hourVal = document.getElementById('sajuHour').value;
-  var hour = (hourVal === 'unknown' || hourVal === '') ? 12 : parseInt(hourVal);
+  var hour = (hourVal === 'unknown' || hourVal === '') ? 'unknown' : parseInt(hourVal);
   var minute = parseInt(document.getElementById('sajuMinute').value) || 0;
   var gender = _sajuGender === 'M' ? 'male' : 'female';
   var midnight = (document.getElementById('sajuYajasi') && document.getElementById('sajuYajasi').checked) ? 1 : 0;
@@ -5497,7 +5501,7 @@ async function loadMiniScore() {
 
 }
 </script>
-<script src="score.js?v=2" onload="checkAuth()"></script>
+<script src="score.js?v=3" onload="checkAuth()"></script>
 <script>
 function goScoreQuick() {
   var y = (document.getElementById('quickYear')  || {}).value;
@@ -6076,7 +6080,7 @@ function urlBase64ToUint8Array(base64String) {
   var DOOR_KW = {'生':'계약·서명·창업','開':'활동·투자·확장','休':'안정·화해·양생','景':'문서·공부·창작','傷':'이동·충돌 주의','杜':'막힘·정체 조심','驚':'긴장·놀람 주의','死':'중요결정 보류'};
   var DOOR_ICON = {'生':'<i class="pi pi-clover"></i>','開':'<i class="pi pi-rocket"></i>','休':'<i class="pi pi-utensils"></i>','景':'<i class="pi pi-book"></i>','傷':'<i class="pi pi-bolt"></i>','杜':'<i class="pi pi-lock"></i>','驚':'<i class="pi pi-sparkle"></i>','死':'<i class="pi pi-warning"></i>'};
   var DOOR_SCORE = {'生':2,'開':2,'休':1,'景':1,'傷':-1,'杜':-1,'驚':-1,'死':-2};
-  var DOOR_EL = {'生':'목','傷':'목','杜':'목','景':'화','死':'토','開':'금','驚':'금','休':'수'};
+  var DOOR_EL = {'生':'토','傷':'목','杜':'목','景':'화','死':'토','開':'금','驚':'금','休':'수'};
   var SAENG = {목:'화',화:'토',토:'금',금:'수',수:'목'};
   var GEUK = {목:'토',토:'수',수:'화',화:'금',금:'목'};
   var EL_HAN = {목:'木',화:'Fire',토:'土',금:'金',수:'水'};
@@ -6094,7 +6098,7 @@ function urlBase64ToUint8Array(base64String) {
   };
 
   function elScore(a,b){if(!a||!b||a===b)return 0;if(SAENG[a]===b)return 1;if(GEUK[a]===b)return -1;return 0;}
-  function calcYM(year,gender){var s=0,st=String(year);for(var i=0;i<st.length;i++)s+=parseInt(st[i]);while(s>9){var t=0,ss=String(s);for(var j=0;j<ss.length;j++)t+=parseInt(ss[j]);s=t;}var m=(gender!=='F'&&gender!=='female');var g;if(year<2000){g=m?11-s:s+4}else{g=m?9-s:s+6}if(g>9)g-=9;if(g<=0)g+=9;if(g===5)g=m?2:8;return g;}
+  function calcYM(p){return QimenNow.gua(p.year,p.gender,p.month,p.day);}
 
   function getGrade(door,data,userDayEl,ymGong){
     var base=DOOR_SCORE[door]||0;
@@ -6112,7 +6116,7 @@ function urlBase64ToUint8Array(base64String) {
     try{
       var profile=JSON.parse(localStorage.getItem('pico_profile'));
       if(profile&&profile.year){
-        ymGong=calcYM(profile.year, profile.gender);
+        ymGong=calcYM(profile);
         // pico_daystem: loadMiniScore()가 saju API 결과에서 추출해 저장한 일간 오행
         var cached = localStorage.getItem('pico_daystem');
         if(cached) userDayEl = cached;
@@ -6675,7 +6679,7 @@ window.togglePushSubscription = async function() {
       if (prof && prof.year) {
         var hour = (prof.hour != null && prof.hour !== 'unknown') ? parseInt(prof.hour) : 12;
         var birth = prof.year + '-' + String(prof.month).padStart(2,'0') + '-' + String(prof.day).padStart(2,'0') + 'T' + String(hour).padStart(2,'0') + ':00:00';
-        var sdRes = await fetch('https://fortuna.kkdmb7.workers.dev/saju-test', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({birth, gender: prof.gender==='F'?'female':'male', calendar:'solar'}) });
+        var sdRes = await fetch('https://fortuna.kkdmb7.workers.dev/saju-test', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({birth, gender: prof.gender==='F'?'female':'male', calendar:'solar', hourUnknown: prof.hour == null || prof.hour === 'unknown'}) });
         if (sdRes.ok) { var sd = await sdRes.json(); var dayS = sd?.summary?.pillars?.day||''; ilgan=dayS?dayS[0]:''; geokguk=sd?.geokguk?.geok_kor||''; yongshin=sd?.yongshin?.primary||''; }
       }
     } catch(e2) {}
@@ -6970,7 +6974,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       why_ziwei_btn: '자미 분석',
       why_qimen_title: '기문둔갑',
       why_qimen_desc: '언제 움직이면 좋은지',
-      why_qimen_btn: '기문 포국',
+      why_qimen_btn: '지금 보기',
       why_tarot_title: '타로카드',
       why_tarot_desc: '지금 마음에 걸린 질문 하나',
       why_tarot_btn: '카드 뽑기',
@@ -7097,7 +7101,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;}
       why_ziwei_btn: '紫微分析',
       why_qimen_title: '奇門遁甲',
       why_qimen_desc: 'あなたの決定的タイミング',
-      why_qimen_btn: '奇門布局',
+      why_qimen_btn: '今すぐ見る',
       why_tarot_title: 'タロットカード',
       why_tarot_desc: 'あなたの直感シグナル',
       why_tarot_btn: 'カードを引く',

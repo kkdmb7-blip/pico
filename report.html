@@ -3775,7 +3775,7 @@ async function loadSajuData() {
     const hour = (p.hour != null && p.hour !== 'unknown') ? p.hour : 12;
     const minute = p.minute || 0;
     const now = new Date();
-    const url = `${WORKER_BASE}/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${minute}&midnightType=${p.yajasi ? 1 : 0}&gender=${gender}&current_year=${now.getFullYear()}&current_month=${now.getMonth()+1}&current_day=${now.getDate()}`;
+    const url = `${WORKER_BASE}/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${(p.hour == null || p.hour === 'unknown') ? 'unknown' : hour}&minute=${minute}&midnightType=${p.yajasi ? 1 : 0}&gender=${gender}&current_year=${now.getFullYear()}&current_month=${now.getMonth()+1}&current_day=${now.getDate()}`;
     const res = await picoRetryFetch(url);
     if (!res.ok) return;
     const data = await res.json();
@@ -3881,8 +3881,8 @@ async function loadAllData(withZiwei, withAstro) {
   const loadCtrl = new AbortController();
   const loadTid = setTimeout(() => loadCtrl.abort(), 20000);
   const promises = [
-    fetch(`${WORKER_BASE}/saju-test`, {signal:loadCtrl.signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({birth:birthISO,gender,calendar:'solar',midnightType:p.yajasi?1:0})}),
-    fetch(`${WORKER_BASE}/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${minute}&midnightType=${p.yajasi ? 1 : 0}&gender=${gender}&age=${_ageBracket}&current_year=${now.getFullYear()}&current_month=${now.getMonth()+1}&current_day=${now.getDate()}`, {signal:loadCtrl.signal}),
+    fetch(`${WORKER_BASE}/saju-test`, {signal:loadCtrl.signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({birth:birthISO,gender,calendar:'solar',midnightType:p.yajasi?1:0,hourUnknown:p.hour==null||p.hour==='unknown'})}),
+    fetch(`${WORKER_BASE}/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${(p.hour == null || p.hour === 'unknown') ? 'unknown' : hour}&minute=${minute}&midnightType=${p.yajasi ? 1 : 0}&gender=${gender}&age=${_ageBracket}&current_year=${now.getFullYear()}&current_month=${now.getMonth()+1}&current_day=${now.getDate()}`, {signal:loadCtrl.signal}),
     fetch(`${WORKER_BASE}/vedic?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&tz=9`, {signal:loadCtrl.signal})
   ];
   if (withZiwei) promises.push(fetch(`${WORKER_BASE}/ziwei?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&gender=${gender}`, {signal:loadCtrl.signal}));
@@ -7829,9 +7829,9 @@ async function generateCharacterReport() {
       const [sdRes, rptRes] = await Promise.all([
         fetch('https://fortuna.kkdmb7.workers.dev/saju-test', {
           method: 'POST', headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({birth: birthISO, gender, calendar: 'solar', midnightType: p.yajasi ? 1 : 0})
+          body: JSON.stringify({birth: birthISO, gender, calendar: 'solar', midnightType: p.yajasi ? 1 : 0, hourUnknown: p.hour == null || p.hour === 'unknown'})
         }),
-        fetch(`https://fortuna.kkdmb7.workers.dev/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${minute}&midnightType=${p.yajasi ? 1 : 0}&gender=${gender}&current_year=${new Date().getFullYear()}&current_month=${new Date().getMonth()+1}&current_day=${new Date().getDate()}`)
+        fetch(`https://fortuna.kkdmb7.workers.dev/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${(p.hour == null || p.hour === 'unknown') ? 'unknown' : hour}&minute=${minute}&midnightType=${p.yajasi ? 1 : 0}&gender=${gender}&current_year=${new Date().getFullYear()}&current_month=${new Date().getMonth()+1}&current_day=${new Date().getDate()}`)
       ]);
       if (sdRes.ok) { sd = await sdRes.json(); _sdFull = sd; _curDaeunBL = _computeCurDaeun(_sdFull); }
       if (rptRes.ok) { rpt = await rptRes.json(); _rptFull = rpt; }
@@ -9257,11 +9257,11 @@ function buildQimenBlock(qm) {
     const p = palaces[String(n)];
     if (!p) continue;
     const isZf = (n === qm['직부궁']);
-    palaceLines.push(`  ${n}궁(${GONG_DIR[n]}): 지반 ${p.지반||'-'} / 구성 ${p.구성||'-'} / 팔문 ${p.팔문||'-'}門 / 팔신 ${p.팔신||'-'}${isZf?' ★직부궁':''}`);
+    palaceLines.push(`  ${n}궁(${GONG_DIR[n]}): 천반 ${p.천반||'-'} / 지반 ${p.지반||'-'} / 구성 ${p.구성||'-'} / 팔문 ${p.팔문||'-'}門 / 팔신 ${p.팔신||'-'}${isZf?' ★직부궁':''}`);
   }
   const door_kr = {生:'생문(시작·생기)',開:'개문(개운·왕성)',休:'휴문(안정·휴식)',景:'경문(문서·창작)',傷:'상문(충돌·손상)',杜:'두문(은닉·정체)',驚:'경문(놀람·변동)',死:'사문(소멸·정체)'};
-  const star_kr = {天蓬:'천봉(흐름·움직임)',天芮:'천예(질병·장애)',天衝:'천충(투쟁·돌격)',天輔:'천보(문창·지혜)',天禽:'천금(중앙·균형)',天心:'천심(자비·의술)',天柱:'천주(파괴·절손)',天任:'천임(안정·수성)',天英:'천영(허영·소모)'};
-  const shen_kr = {直符:'직부(귀인·보호)',値符:'직부(귀인·보호)',螣蛇:'등사(허위·기이)',太陰:'태음(은밀·여성)',六合:'육합(합작·역마)',白虎:'백호(살기·사고)',玄武:'현무(도둑·어둠)',九地:'구지(잠복·안정)',九天:'구천(성취·비상)'};
+  const star_kr = {天蓬:'천봉(흐름·움직임)',天芮:'천예(질병·장애)',天衝:'천충(투쟁·돌격)',天冲:'천충(투쟁·돌격)',天輔:'천보(문창·지혜)',天禽:'천금(중앙·균형)',天心:'천심(자비·의술)',天柱:'천주(파괴·절손)',天任:'천임(안정·수성)',天英:'천영(허영·소모)'};
+  const shen_kr = {直符:'직부(귀인·보호)',値符:'직부(귀인·보호)',螣蛇:'등사(허위·기이)',騰蛇:'등사(허위·기이)',太陰:'태음(은밀·여성)',六合:'육합(합작·역마)',白虎:'백호(살기·사고)',玄武:'현무(도둑·어둠)',九地:'구지(잠복·안정)',九天:'구천(성취·비상)'};
   const zfStar = qm['직부성']||'';
   const zfDoor = qm['직사문']||'';
   const zfPal = palaces[String(qm['직부궁'])] || {};
@@ -9278,7 +9278,7 @@ function buildQimenBlock(qm) {
 ${palaceLines.join('\n')}
 
 ★ 인용 절대 규칙:
-1. 위 9궁 데이터(지반·구성·팔문·팔신·궁번호·방위)만 인용. 데이터 외 천간·구성·팔문 만들기 금지.
+1. 위 9궁 데이터(천반·지반·구성·팔문·팔신·궁번호·방위)만 인용. 데이터 외 천간·구성·팔문 만들기 금지.
 2. 직부궁/직부성/직사문은 위 표시만 사용.
 3. 본명국은 출생 시점 고정 데이터 — "오늘", "현재"가 아닌 "타고난", "본래"로 표현.`;
 }
@@ -9311,7 +9311,7 @@ async function generateQimenWonmyongReport() {
 - 본문 안 소항목은 가), 나), 다) 형식 사용.
 
 ★ 환각 방지 절대 규칙 (위반 시 사실 오류로 간주):
-1. 【기문 본명국】 블록의 9궁 데이터(지반·구성·팔문·팔신·궁번호·방위)만 인용. 데이터에 없는 천간·구성·팔문·팔신 절대 만들지 말 것.
+1. 【기문 본명국】 블록의 9궁 데이터(천반·지반·구성·팔문·팔신·궁번호·방위)만 인용. 데이터에 없는 천간·구성·팔문·팔신 절대 만들지 말 것.
 2. 직부성·직사문·직부궁 번호는 위 데이터 그대로만. 다른 직부성·다른 직사문 만들기 금지.
 3. 사주 인용은 【사주 원국】 블록의 8글자만. 사주에 없는 천간·지지를 "이 사주에 있다"고 쓰지 말 것.
 4. 한자는 반드시 한글 병기 (예: 천보(天輔), 두문(杜門)). 한자만 단독 사용 금지.
@@ -9396,7 +9396,7 @@ async function generateQimenTodayReport() {
 섹션 제목 쓰지 말 것 (카드 헤더에 이미 표시됨). 본문 안 소항목은 가)·나)·다) 형식.
 
 ★ 환각 방지 절대 규칙 (위반 시 사실 오류로 간주):
-1. 【기문 본명국】 블록의 9궁 데이터(지반·구성·팔문·팔신·궁번호·방위)만 인용. 데이터 외 천간·구성·팔문·팔신 절대 만들지 말 것.
+1. 【기문 본명국】 블록의 9궁 데이터(천반·지반·구성·팔문·팔신·궁번호·방위)만 인용. 데이터 외 천간·구성·팔문·팔신 절대 만들지 말 것.
 2. 직부성·직사문은 위 데이터 그대로만. 다른 것 만들기 금지.
 3. 사주 인용은 【사주 원국】 블록의 8글자만. 사주에 없는 천간·지지를 "이 사주에 있다"고 쓰지 말 것.
 4. 한자는 반드시 한글 병기 (예: 천보(天輔), 두문(杜門)). 한자만 단독 사용 금지.
