@@ -863,7 +863,7 @@ function navBack() {
           <input type="checkbox" id="childYajasi" style="width:15px;height:15px;flex-shrink:0;accent-color:#8a2a1c;cursor:pointer;appearance:auto;-webkit-appearance:checkbox">
           야자시 (夜子時) 적용
         </label>
-        <p style="font-size:11px;color:rgba(0,0,0,0.4);margin-top:4px;margin-left:23px">23:00~00:00을 당일 자시로 처리합니다</p>
+        <p style="font-size:11px;color:rgba(0,0,0,0.4);margin-top:4px;margin-left:23px">밤 11시 30분~12시 출생의 일주를 다음 날이 아닌 당일로 봅니다</p>
       </div>
       <div class="saju-form-group">
         <label>성별</label>
@@ -3775,7 +3775,7 @@ async function loadSajuData() {
     const hour = (p.hour != null && p.hour !== 'unknown') ? p.hour : 12;
     const minute = p.minute || 0;
     const now = new Date();
-    const url = `${WORKER_BASE}/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${minute}&gender=${gender}&current_year=${now.getFullYear()}&current_month=${now.getMonth()+1}&current_day=${now.getDate()}`;
+    const url = `${WORKER_BASE}/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${minute}&midnightType=${p.yajasi ? 1 : 0}&gender=${gender}&current_year=${now.getFullYear()}&current_month=${now.getMonth()+1}&current_day=${now.getDate()}`;
     const res = await picoRetryFetch(url);
     if (!res.ok) return;
     const data = await res.json();
@@ -3881,8 +3881,8 @@ async function loadAllData(withZiwei, withAstro) {
   const loadCtrl = new AbortController();
   const loadTid = setTimeout(() => loadCtrl.abort(), 20000);
   const promises = [
-    fetch(`${WORKER_BASE}/saju-test`, {signal:loadCtrl.signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({birth:birthISO,gender,calendar:'solar'})}),
-    fetch(`${WORKER_BASE}/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${minute}&gender=${gender}&age=${_ageBracket}&current_year=${now.getFullYear()}&current_month=${now.getMonth()+1}&current_day=${now.getDate()}`, {signal:loadCtrl.signal}),
+    fetch(`${WORKER_BASE}/saju-test`, {signal:loadCtrl.signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({birth:birthISO,gender,calendar:'solar',midnightType:p.yajasi?1:0})}),
+    fetch(`${WORKER_BASE}/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${minute}&midnightType=${p.yajasi ? 1 : 0}&gender=${gender}&age=${_ageBracket}&current_year=${now.getFullYear()}&current_month=${now.getMonth()+1}&current_day=${now.getDate()}`, {signal:loadCtrl.signal}),
     fetch(`${WORKER_BASE}/vedic?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&tz=9`, {signal:loadCtrl.signal})
   ];
   if (withZiwei) promises.push(fetch(`${WORKER_BASE}/ziwei?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&gender=${gender}`, {signal:loadCtrl.signal}));
@@ -5099,7 +5099,7 @@ function _normalizeChildProfile(p) {
   if (g === 'male') g = 'M';
   else if (g === 'female') g = 'F';
   // gender fallback 제거 — 누락된 경우 빈 값으로 두고 사용자가 직접 선택
-  return { name: p.name || '', year: year, month: month, day: day, hour: hour, minute: minute, gender: (g === 'M' || g === 'F') ? g : '' };
+  return { name: p.name || '', year: year, month: month, day: day, hour: hour, minute: minute, gender: (g === 'M' || g === 'F') ? g : '', yajasi: p.yajasi ? 1 : 0 };
 }
 
 function initChildDateSelects() {
@@ -5171,6 +5171,7 @@ function _fillChildFields(norm) {
   document.getElementById('childMinute').value = norm.minute;
   var row = document.getElementById('childYajasiRow');
   row.style.display = (String(norm.hour) === '23') ? 'block' : 'none';
+  document.getElementById('childYajasi').checked = String(norm.hour) === '23' && !!norm.yajasi;
   // 성별 fallback 'M' 제거 — 명시된 'F'/'M' 만 적용, 누락은 미선택으로
   if (norm.gender === 'F' || norm.gender === 'M') {
     selectChildGender(norm.gender);
@@ -5303,7 +5304,8 @@ function submitChild() {
     return;
   }
 
-  var profile = { name: name, year: year, month: month, day: day, hour: hour, minute: minute, gender: _childGender };
+  var profile = { name: name, year: year, month: month, day: day, hour: hour, minute: minute, gender: _childGender,
+    yajasi: (hour === 23 && document.getElementById('childYajasi').checked) ? 1 : 0 };
 
   // 타입별 캐시 (새로고침 시 자동복원)
   try {
@@ -7827,9 +7829,9 @@ async function generateCharacterReport() {
       const [sdRes, rptRes] = await Promise.all([
         fetch('https://fortuna.kkdmb7.workers.dev/saju-test', {
           method: 'POST', headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({birth: birthISO, gender, calendar: 'solar'})
+          body: JSON.stringify({birth: birthISO, gender, calendar: 'solar', midnightType: p.yajasi ? 1 : 0})
         }),
-        fetch(`https://fortuna.kkdmb7.workers.dev/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${minute}&gender=${gender}&current_year=${new Date().getFullYear()}&current_month=${new Date().getMonth()+1}&current_day=${new Date().getDate()}`)
+        fetch(`https://fortuna.kkdmb7.workers.dev/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${minute}&midnightType=${p.yajasi ? 1 : 0}&gender=${gender}&current_year=${new Date().getFullYear()}&current_month=${new Date().getMonth()+1}&current_day=${new Date().getDate()}`)
       ]);
       if (sdRes.ok) { sd = await sdRes.json(); _sdFull = sd; _curDaeunBL = _computeCurDaeun(_sdFull); }
       if (rptRes.ok) { rpt = await rptRes.json(); _rptFull = rpt; }

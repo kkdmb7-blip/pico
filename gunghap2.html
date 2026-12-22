@@ -168,6 +168,7 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
         <div class="g-row">
           <button class="g-btn on" id="a_cal_solar" onclick="selCal('a','solar')">양력</button>
           <button class="g-btn" id="a_cal_lunar" onclick="selCal('a','lunar')">음력</button>
+          <button class="g-btn" id="a_cal_leap" onclick="selCal('a','leap')">윤달</button>
         </div>
       </div>
       <div class="f-field">
@@ -205,6 +206,7 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
         <div class="g-row">
           <button class="g-btn on" id="b_cal_solar" onclick="selCal('b','solar')">양력</button>
           <button class="g-btn" id="b_cal_lunar" onclick="selCal('b','lunar')">음력</button>
+          <button class="g-btn" id="b_cal_leap" onclick="selCal('b','leap')">윤달</button>
         </div>
       </div>
       <div class="f-field">
@@ -413,7 +415,7 @@ function rebuildDays(p) {
   var ds = document.getElementById(p + '_d');
   var cur = parseInt(ds.value) || 1;
   ds.innerHTML = '';
-  var days = new Date(y, m, 0).getDate();
+  var days = ((p === 'a') ? _aCal : _bCal) === 'solar' ? new Date(y, m, 0).getDate() : 30;
   for (var d = 1; d <= days; d++) {
     var o = document.createElement('option');
     o.value = d; o.textContent = d + '일';
@@ -450,11 +452,14 @@ function selCal(p, v) {
     _aCal = v;
     document.getElementById('a_cal_solar').className = 'g-btn' + (v === 'solar' ? ' on' : '');
     document.getElementById('a_cal_lunar').className = 'g-btn' + (v === 'lunar' ? ' on' : '');
+    document.getElementById('a_cal_leap').className = 'g-btn' + (v === 'leap' ? ' on' : '');
   } else {
     _bCal = v;
     document.getElementById('b_cal_solar').className = 'g-btn' + (v === 'solar' ? ' on' : '');
     document.getElementById('b_cal_lunar').className = 'g-btn' + (v === 'lunar' ? ' on' : '');
+    document.getElementById('b_cal_leap').className = 'g-btn' + (v === 'leap' ? ' on' : '');
   }
+  rebuildDays(p); // 음력은 2월도 30일까지
 }
 function selGender(p, v) {
   if (p === 'a') {
@@ -552,8 +557,9 @@ async function fetchSaju(p) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ birth: p.birth, gender: p.gender === 'M' ? 'male' : 'female', calendar: p.cal, midnightType: 0 })
   });
-  if (!res.ok) throw new Error('사주 API 오류 (' + res.status + ')');
-  return res.json();
+  var data = await res.json().catch(function() { return {}; });
+  if (!res.ok || data.error) throw new Error(data.error || '사주 API 오류 (' + res.status + ')');
+  return data;
 }
 
 async function fetchAstro(p) {

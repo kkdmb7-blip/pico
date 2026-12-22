@@ -233,6 +233,7 @@
     <div style="display:flex;gap:8px">
       <button class="g-btn on" id="cal_solar" onclick="selCal('solar')">양력</button>
       <button class="g-btn"    id="cal_lunar" onclick="selCal('lunar')">음력</button>
+      <button class="g-btn"    id="cal_leap" onclick="selCal('leap')">윤달</button>
     </div>
   </div>
 
@@ -510,7 +511,7 @@ var SAJU_I18N = {
     form_sub: '생일과 태어난 시간으로 타고난 성향과 흐름을 봐요',
     label_name: '이름 (선택)', label_cal: '양력 / 음력',
     label_birth: '생년월일', label_time: '태어난 시간', label_gender: '성별',
-    cal_solar: '양력', cal_lunar: '음력',
+    cal_solar: '양력', cal_lunar: '음력', cal_leap: '윤달',
     gender_m: '남성', gender_f: '여성',
     submit_btn: '사주 분석하기',
     loading: '사주를 분석하는 중...',
@@ -530,7 +531,7 @@ var SAJU_I18N = {
     form_sub: '生年月日時を入力すると四柱の8文字をすぐ分析します',
     label_name: '名前（任意）', label_cal: '新暦 / 旧暦',
     label_birth: '生年月日', label_time: '生まれた時間', label_gender: '性別',
-    cal_solar: '新暦', cal_lunar: '旧暦',
+    cal_solar: '新暦', cal_lunar: '旧暦', cal_leap: '閏月',
     gender_m: '男性 ♂', gender_f: '女性 ♀',
     submit_btn: '四柱を分析する',
     loading: '四柱を分析中...',
@@ -576,6 +577,7 @@ function sT(key) { return (SAJU_I18N[SAJU_LANG] || SAJU_I18N.ko)[key] || ''; }
   set('saju_share_pro_desc', d.share_pro_desc);
   var calS = document.getElementById('cal_solar'); if (calS) calS.textContent = d.cal_solar;
   var calL = document.getElementById('cal_lunar'); if (calL) calL.textContent = d.cal_lunar;
+  var calP = document.getElementById('cal_leap'); if (calP) calP.textContent = d.cal_leap;
   var gM = document.getElementById('g_M'); if (gM) gM.textContent = d.gender_m;
   var gF = document.getElementById('g_F'); if (gF) gF.textContent = d.gender_f;
   var sb = document.getElementById('f_submit'); if (sb) sb.textContent = d.submit_btn;
@@ -698,6 +700,8 @@ function selCal(c) {
   _cal = c;
   document.getElementById('cal_solar').className='g-btn'+(c==='solar'?' on':'');
   document.getElementById('cal_lunar').className='g-btn'+(c==='lunar'?' on':'');
+  document.getElementById('cal_leap').className='g-btn'+(c==='leap'?' on':'');
+  document.getElementById('f_m').dispatchEvent(new Event('change')); // 음력은 2월도 30일까지
 }
 
 try { localStorage.setItem('pico_saju_viewed', '1'); } catch(e) {}
@@ -714,7 +718,7 @@ try { localStorage.setItem('pico_saju_viewed', '1'); } catch(e) {}
   for(let m=1;m<=12;m++){const o=new Option(m+'월',m);mE.add(o);}
   function updDays(){
     const yv=parseInt(yE.value)||2000, mv=parseInt(mE.value)||1;
-    const max=new Date(yv,mv,0).getDate(), cur=parseInt(dE.value)||0;
+    const max=_cal==='solar'?new Date(yv,mv,0).getDate():30, cur=parseInt(dE.value)||0;
     dE.innerHTML='<option value="">일</option>';
     for(let d=1;d<=max;d++){const o=new Option(d+'일',d);if(d===cur)o.selected=true;dE.add(o);}
   }
@@ -874,7 +878,7 @@ function renderProfile(data) {
   const ageKor = cy - byear + 1;
   const ageMan = cy - byear;
   const hourNum = parseInt(pHour);
-  const isYajasi = hourNum === 23;
+  const isYajasi = hourNum === 23 && pMidnight === 1;
   const gTxt = pGender==='male'?'남':'여';
   const hTxt = `${pHour}시 ${pMinute || 0}분`;
   const note = data._note || '';
@@ -887,7 +891,7 @@ function renderProfile(data) {
     <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px">
       <div>
         ${namePart}
-        <div style="margin-top:4px;font-size:12px;color:rgba(74,58,42,0.65)">양력 ${pBirth} · ${hTxt} · ${gTxt}성</div>
+        <div style="margin-top:4px;font-size:12px;color:rgba(74,58,42,0.65)">${pCalendar==='leap'?'음력 윤달':pCalendar==='lunar'?'음력':'양력'} ${pBirth} · ${hTxt} · ${gTxt}성</div>
       </div>
       <div style="text-align:right">
         <div style="font-size:24px;font-weight:700;line-height:1">${ageKor}<span style="font-size:12px;font-weight:400;color:rgba(74,58,42,0.65)">${sT('profile_age')}</span></div>
