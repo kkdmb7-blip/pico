@@ -4014,7 +4014,7 @@ function shareGunghapKakao() {
     }
   } catch(e) {}
 
-  var shortText = '❤ FORTUNA 궁합 결과\n' + myName + ' ❤ ' + pName + '\n' + score.total + '점 · ' + score.comment;
+  var shortText = 'FORTUNA 궁합 결과\n' + myName + ' ♥ ' + pName + '\n' + score.total + '점 · ' + score.comment;
   var linkHint = savedId
     ? '\n\n링크를 누르면 전체 분석을 바로 볼 수 있어요\n' + pageUrl
     : '\n\n나도 확인해봐\n' + pageUrl;
@@ -4048,7 +4048,7 @@ function shareGunghapKakao() {
           Kakao.Share.sendDefault({
             objectType: 'feed',
             content: {
-              title: '❤ FORTUNA 궁합 · ' + myName + ' ❤ ' + pName,
+              title: 'FORTUNA 궁합 · ' + myName + ' ♥ ' + pName,
               description: score2.total + '점 · ' + score2.comment + (savedId ? '\n링크를 누르면 AI 분석 전체를 볼 수 있어요!' : '\n두 사람의 인연을 확인해보세요!'),
               imageUrl: 'https://picolab.kr/img/goddess/goddess-app.png',
               link: { mobileWebUrl: pageUrl, webUrl: pageUrl }

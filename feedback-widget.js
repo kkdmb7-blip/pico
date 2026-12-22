@@ -197,7 +197,7 @@
         if (!res.ok) throw new Error(data.error || 'submit failed');
         container.innerHTML = '';
         const done = h('div', { className:'fw-root' }, [
-          h('div', { className:'fw-done' }, ['피드백이 전달됐어요. 더 나은 답변으로 보답할게요 ✨'])
+          h('div', { className:'fw-done' }, ['피드백이 전달됐어요. 더 나은 답변으로 보답할게요'])
         ]);
         container.appendChild(done);
       } catch(e) {
