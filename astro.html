@@ -154,8 +154,8 @@
   /* PLANET TABLE */
   .planet-table { width: 100%; border-collapse: collapse; }
   .planet-table th {
-    font-size: 10px; color: var(--muted); font-weight: 700;
-    letter-spacing: 0.5px; text-transform: uppercase;
+    font-size: 11px; color: var(--muted); font-weight: 700;
+    white-space: nowrap;
     text-align: left; padding: 8px 12px;
     border-bottom: 1px solid var(--border);
   }
@@ -276,9 +276,13 @@
     .big3-grid { grid-template-columns: repeat(3,1fr); gap: 8px; }
     .big3-sign { font-size: 12px; }
     .big3-sym { font-size: 22px; }
-    .planet-table td, .planet-table th { padding: 8px 8px; font-size: 12px; }
+    .planet-table td, .planet-table th { padding: 8px 6px; font-size: 12px; }
+    .planet-table td:nth-child(n+3), .planet-table th:nth-child(n+3) { text-align: right; }
     .interp-tabs { gap: 0; }
     .interp-tab { padding: 6px 10px; font-size: 12px; }
+  }
+  @media (max-width: 400px) {
+    .planet-table td:nth-child(3), .planet-table th:nth-child(3) { display: none; }   /* 12-22: 좁은 폰은 도수 칸 숨김(넘침) */
   }
 </style>
 <script src="analytics.js" defer></script>
@@ -478,7 +482,7 @@ const _adesc = t => ASTRO_LANG === 'ja' ? (ASPECT_DESC_JA[t] || '') : (ASPECT_DE
 const _sunI  = () => ASTRO_LANG === 'ja' ? SUN_INTERP_JA  : SUN_INTERP;
 const _moonI = () => ASTRO_LANG === 'ja' ? MOON_INTERP_JA : MOON_INTERP;
 const _ascI  = () => ASTRO_LANG === 'ja' ? ASC_INTERP_JA  : ASC_INTERP;
-const _houseL = n => ASTRO_LANG === 'ja' ? (n + 'ハウス') : (n + '하우스');
+const _houseL = n => ASTRO_LANG === 'ja' ? (n + 'ハウス') : String(n);   // 12-22: 머리줄이 '하우스'라 칸에는 숫자만(좁은 폰 넘침)
 function applyAstroI18n() {
   if (ASTRO_LANG !== 'ja') return;
   document.documentElement.lang = 'ja';
@@ -714,7 +718,7 @@ function renderPlanets(planets) {
     tr.innerHTML =
       '<td><span class="planet-name" title="' + _prole(name) + '">' + (PLANET_ICON[name] || '') + ' ' + _pn(name) + (p.isRetro === 'true' ? ' <span class="retro-badge">Rx</span>' : '') + '</span></td>' +
       '<td><span class="sign-chip ' + ec + '">' + (SIGN_SYM[p.sign]||'') + ' ' + _sn(p.sign) + '</span></td>' +
-      '<td>' + p.normDegree.toFixed(2) + '°</td>' +
+      '<td>' + p.normDegree.toFixed(1) + '°</td>' +
       '<td>' + (p.house != null ? _houseL(p.house) : '—') + '</td>';
     tbody.appendChild(tr);
   });
