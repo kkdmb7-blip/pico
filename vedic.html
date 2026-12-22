@@ -263,6 +263,7 @@
   .vt{border-bottom:1px dashed var(--gold);cursor:help;position:relative;display:inline;}
   .vt-bubble{display:none;position:fixed;z-index:8000;max-width:240px;background:rgba(26,18,10,0.95);color:#f5ede0;font-size:12px;line-height:1.6;padding:9px 13px;border-radius:10px;border:1px solid rgba(154,122,38,0.45);box-shadow:0 4px 20px rgba(0,0,0,0.35);pointer-events:none;word-break:keep-all;}
   .vt-bubble::before{content:'';position:absolute;top:-5px;left:14px;width:9px;height:9px;background:rgba(26,18,10,0.95);border-left:1px solid rgba(154,122,38,0.45);border-top:1px solid rgba(154,122,38,0.45);transform:rotate(45deg);}
+  .interp-tab{white-space:nowrap;} .planet-table td:first-child{white-space:nowrap;}   /* 12-22: '달 라시'·'☉ 태양'이 두 줄로 꺾이던 것 */
   /* 12-22: 좁은 폰에서 '쌍둥이자\n리'처럼 단어 중간 끊김 막기 */
   body{word-break:keep-all;overflow-wrap:anywhere;}
 </style>
@@ -282,7 +283,7 @@
 
 <nav>
   <a href="/" class="logo"><img src="img/goddess/goddess-logo.webp" alt="FORTUNA"><span class="logo-text">FORTUNA</span></a>
-  <a href="https://kkdmb7-blip.github.io/memox/?mode=vedic" target="_blank" class="nav-btn">AI 베딕 상담</a>
+  <a href="/" class="nav-btn">상담사와 통화</a>
 </nav>
 
 <div id="profile-bar-root"></div>
@@ -601,7 +602,8 @@ function applyVedicI18n() {
   const h1 = _qs('.page-title');
   if (h1) h1.innerHTML = 'ヴェーダ <em>占星術</em>';
   const navBtn = _qs('nav .nav-btn');
-  if (navBtn) navBtn.textContent = 'AIヴェーダ相談';
+  // 12-22: 한국어는 피코랩 안 AI 상담사 통화로, 일본어는 통화가 없어 예전처럼 메목스
+  if (navBtn) { navBtn.textContent = 'AIヴェーダ相談'; navBtn.href = 'https://kkdmb7-blip.github.io/memox/?mode=vedic'; navBtn.target = '_blank'; }
   const labels = _qsa('.section-label');
   const jaLabels = [
     'ラーシ・チャート（Rasi Chakra）', '核心3要素', '惑星配置（サイドリアル）',

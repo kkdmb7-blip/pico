@@ -300,7 +300,7 @@
 
 <nav>
   <a href="/" class="logo"><img src="img/goddess/goddess-logo.webp" alt="FORTUNA"><span class="logo-text">FORTUNA</span></a>
-  <a href="https://kkdmb7-blip.github.io/memox/?mode=astro" target="_blank" class="nav-btn">AI 점성 상담</a>
+  <a href="/" class="nav-btn">상담사와 통화</a>
 </nav>
 
 <div id="profile-bar-root"></div>
@@ -516,7 +516,8 @@ function applyAstroI18n() {
     else t.innerHTML = '<i class="pi pi-bolt"></i> ' + tabTexts[i];
   });
   const navBtn = _qs('nav .nav-btn');
-  if (navBtn) navBtn.textContent = 'AI占星相談';
+  // 12-22: 한국어는 피코랩 안 AI 상담사 통화로, 일본어는 통화가 없어 예전처럼 메목스
+  if (navBtn) { navBtn.textContent = 'AI占星相談'; navBtn.href = 'https://kkdmb7-blip.github.io/memox/?mode=astro'; navBtn.target = '_blank'; }
   const hookTitle = _qs('#astroReportHook div');
   if (hookTitle) hookTitle.innerHTML = '<i class="pi pi-star"></i> 星が語る私の運命 →';
   const hookSub = _qs('#astroReportHook a > div:last-child');
