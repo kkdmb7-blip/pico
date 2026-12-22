@@ -1393,7 +1393,7 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
 </section>
 <!-- 지금 이 시간 기문 — 로그인·결제 없이 바로 (2026-12-22) -->
 <div id="qimenNowHome" style="display:none;padding:0 16px 16px;max-width:640px;margin:0 auto;"></div>
-<script src="qimen-now.js?v=1"></script>
+<script src="qimen-now.js?v=2"></script>
 <script>QimenNow.home(document.getElementById('qimenNowHome'));</script>
 <!-- 오늘 — 오늘의 결 · 이번 주 기문 · 오늘의 메시지를 옆으로 넘겨 본다 (2026-12-08) -->
 <div class="home-sec-h"><b>오늘</b><span id="todaySwipeHint">옆으로 넘겨 보세요 ›</span></div>
@@ -1420,16 +1420,10 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
 <!-- QIMEN WEEKLY -->
 <section style="display:none;padding:16px 16px;max-width:640px;margin:0 auto;position:relative;z-index:1;" id="qimenWeeklyWrap">
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;">
-    <div style="padding:18px 18px 14px;display:flex;align-items:flex-start;justify-content:space-between;">
-      <div>
-        <div style="font-size:9.5px;letter-spacing:0.18em;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">기문둔갑으로 본 날짜별 흐름</div>
-        <h2 style="font-size:19px;font-weight:700;margin:0;color:var(--text);">이번 주 <span style="color:var(--gold);">좋은 날</span></h2>
-      </div>
-      <div id="qimenTodayChip" style="flex-shrink:0;"></div>
+    <div style="padding:16px 18px;">
+      <h2 style="font-size:17px;font-weight:700;margin:0 0 14px;color:var(--text);">이번 주 <span style="color:var(--gold);">좋은 날</span></h2>
+      <div id="qimenWeek"></div>
     </div>
-    <div id="qimenChartRow" style="padding:0 14px 14px;"></div>
-    <div id="qimenWeeklyDetail" style="margin:0 14px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;display:none;"></div>
-    <div style="padding:0 0 13px;text-align:center;font-size:10px;color:rgba(107,107,133,0.38);">날짜를 누르면 자세히 볼 수 있어요</div>
   </div>
 </section>
 <!-- 오늘의 명언 카드 -->
@@ -6094,233 +6088,12 @@ function urlBase64ToUint8Array(base64String) {
 })();
 </script>
 <script>
-// ── 기문둔갑 주간 일운 ──
+// ── 이번 주 좋은 날 (일가기문, qimen-now.js) ──
 (function(){
-  var WORKER = 'https://fortuna.kkdmb7.workers.dev/qimen';
-  var DOOR_KW = {'生':'계약·서명·창업','開':'활동·투자·확장','休':'안정·화해·양생','景':'문서·공부·창작','傷':'이동·충돌 주의','杜':'막힘·정체 조심','驚':'긴장·놀람 주의','死':'중요결정 보류'};
-  var DOOR_ICON = {'生':'<i class="pi pi-clover"></i>','開':'<i class="pi pi-rocket"></i>','休':'<i class="pi pi-utensils"></i>','景':'<i class="pi pi-book"></i>','傷':'<i class="pi pi-bolt"></i>','杜':'<i class="pi pi-lock"></i>','驚':'<i class="pi pi-sparkle"></i>','死':'<i class="pi pi-warning"></i>'};
-  var DOOR_SCORE = {'生':2,'開':2,'休':1,'景':1,'傷':-1,'杜':-1,'驚':-1,'死':-2};
-  var DOOR_EL = {'生':'토','傷':'목','杜':'목','景':'화','死':'토','開':'금','驚':'금','休':'수'};
-  var SAENG = {목:'화',화:'토',토:'금',금:'수',수:'목'};
-  var GEUK = {목:'토',토:'수',수:'화',화:'금',금:'목'};
-  var EL_HAN = {목:'木',화:'Fire',토:'土',금:'金',수:'水'};
-  var STEM_EL = {'甲':'목','乙':'목','丙':'화','丁':'화','戊':'토','己':'토','庚':'금','辛':'금','壬':'수','癸':'수'};
-  var STEM_EL_KOR = {갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'};
-  var GRADE_COLOR = {'대길':'#2e7d32','길':'#0369a1','평':'#5a4a7a','흉':'#b45309','대흉':'#b91c1c'};
-  var doorNameMap = {'生':'생','開':'개','休':'휴','景':'경','傷':'상','杜':'두','驚':'경','死':'사'};
-  var DAYS = ['일','월','화','수','목','금','토'];
-  var PERSONAL_KW = {
-    '목':{'生':'성장 에너지 폭발, 새 시작','開':'추진력 상승, 도전 유리','休':'깊은 휴식으로 재충전','景':'영감 넘침, 학습 몰입','傷':'과한 행동 자제','杜':'전략 재정비 시간','驚':'차분히 대응','死':'내일을 기다려'},
-    '화':{'生':'열정이 결실로','開':'자신감 UP, 리더십 적기','休':'과열 주의, 여유롭게','景':'표현력 빛남, 소통 최적','傷':'감정 충돌 주의','杜':'참을수록 이득','驚':'급한 판단 금물','死':'충전에 집중'},
-    '토':{'生':'안정 속 성장, 투자 유리','開':'신뢰 기반 활동, 계약 좋음','休':'평화로운 하루, 관계 회복','景':'지식 흡수력 최고','傷':'변화에 중심 잡기','杜':'유연하게 대처','驚':'여유 확보','死':'정리정돈의 날'},
-    '금':{'生':'실질적 성과, 재물운 상승','開':'결단력 최고, 중요 결정 적기','休':'내면 단련, 명상 추천','景':'분석력 상승, 전략 수립','傷':'날카로운 말 조심','杜':'곧 풀릴 막힘','驚':'과민반응 주의','死':'비움이 채움'},
-    '수':{'生':'아이디어 폭발, 기획 유리','開':'유연한 대처로 기회 포착','休':'최고의 휴식일','景':'직관력 상승, 영감 따라가기','傷':'감정 기복 주의','杜':'우회로 찾기','驚':'불안감 주의, 안정 추구','死':'내면 성찰의 시간'}
-  };
-
-  function elScore(a,b){if(!a||!b||a===b)return 0;if(SAENG[a]===b)return 1;if(GEUK[a]===b)return -1;return 0;}
-  function calcYM(p){return QimenNow.gua(p.year,p.gender,p.month,p.day);}
-
-  function getGrade(door,data,userDayEl,ymGong){
-    var base=DOOR_SCORE[door]||0;
-    var ymS=0;
-    if(data.palaces&&data.palaces[String(ymGong)]){ymS=DOOR_SCORE[data.palaces[String(ymGong)].팔문]||0;}
-    var ilS=DOOR_EL[door]?elScore(DOOR_EL[door],userDayEl):0;
-    var siS=0;
-    if(data.직부궁&&data.palaces&&data.palaces[String(data.직부궁)]){var st=(data.palaces[String(data.직부궁)].지반||'').trim();if(st&&STEM_EL[st[0]])siS=elScore(STEM_EL[st[0]],userDayEl);}
-    var t=base+ymS+ilS+siS;
-    if(t>=4)return '대길';if(t>=2)return '길';if(t>=-1)return '평';if(t>=-3)return '흉';return '대흉';
-  }
-
   async function loadWeeklyQimen(){
-    var userDayEl=null, ymGong=0;
-    try{
-      var profile=JSON.parse(localStorage.getItem('pico_profile'));
-      if(profile&&profile.year){
-        ymGong=calcYM(profile);
-        // pico_daystem: loadMiniScore()가 saju API 결과에서 추출해 저장한 일간 오행
-        var cached = localStorage.getItem('pico_daystem');
-        if(cached) userDayEl = cached;
-      }
-    }catch(e){}
-
-    var now=new Date(Date.now()+9*3600000);
-    // 오늘 기준 -3일 ~ +3일 (오늘이 항상 가운데)
-    var dates=[];
-    for(var i=-3;i<=3;i++){
-      var dt=new Date(now);
-      dt.setUTCDate(now.getUTCDate()+i);
-      dates.push({y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate(),day:DAYS[dt.getUTCDay()],isToday:i===0});
-    }
-
-    var results=[];
-    try{
-      var fetches=dates.map(function(dt){return fetch(WORKER+'?year='+dt.y+'&month='+dt.m+'&day='+dt.d+'&hour=12&minute=0&type=ilga').then(function(r){return r.json()}).catch(function(){return null});});
-      results=await Promise.all(fetches);
-    }catch(e){return;}
-
-    var detail=document.getElementById('qimenWeeklyDetail');
-    if(!detail)return;
-    var weekData=[];
-
-    for(var i=0;i<7;i++){
-      var dt=dates[i], data=results[i];
-      if(!data||!data.직사문){weekData.push(null);continue;}
-      var door=data.직사문;
-      var grade, kw;
-      if(userDayEl&&ymGong){
-        grade=getGrade(door,data,userDayEl,ymGong);
-        kw=(PERSONAL_KW[userDayEl]&&PERSONAL_KW[userDayEl][door])||DOOR_KW[door];
-      } else {
-        var DG={'生':'대길','開':'대길','休':'길','景':'길','傷':'흉','杜':'흉','驚':'흉','死':'대흉'};
-        grade=DG[door]||'평';
-        kw=DOOR_KW[door]||'';
-      }
-      weekData.push({door:door,grade:grade,kw:kw,icon:DOOR_ICON[door]||'<i class="pi pi-crystal"></i>',dt:dt,data:data});
-    }
-
-    // ── 색상 ──
-    var GRADE_SCORE = {'대길':5,'길':4,'평':3,'흉':2,'대흉':1};
-    var GRADE_VIVID = {'대길':'#34d399','길':'#60a5fa','평':'#a78bfa','흉':'#fb923c','대흉':'#f87171'};
-    var GRADE_BG    = {'대길':'rgba(52,211,153,0.12)','길':'rgba(96,165,250,0.12)','평':'rgba(167,139,250,0.12)','흉':'rgba(251,146,60,0.12)','대흉':'rgba(248,113,113,0.12)'};
-
-    // ── 오늘 칩 ──
-    var todayData = weekData[3];
-    var chipEl = document.getElementById('qimenTodayChip');
-    if(chipEl && todayData){
-      var tc=GRADE_VIVID[todayData.grade]||'#a78bfa';
-      chipEl.innerHTML='<div style="text-align:right;">'+
-        '<div style="font-size:9px;color:var(--muted);letter-spacing:0.1em;margin-bottom:4px;">오늘</div>'+
-        '<div style="display:inline-flex;align-items:center;gap:5px;background:'+tc+'18;border:1px solid '+tc+'45;border-radius:20px;padding:4px 10px;">'+
-          '<span style="font-size:13px;color:'+tc+';">'+todayData.icon+'</span>'+
-          '<span style="font-size:11px;font-weight:700;color:'+tc+';">'+doorNameMap[todayData.door]+'門</span>'+
-          '<span style="font-size:10px;font-weight:700;color:'+tc+';">'+todayData.grade+'</span>'+
-        '</div>'+
-      '</div>';
-    }
-
-    // ── 바 차트 + 컬럼 렌더링 ──
-    var chartEl = document.getElementById('qimenChartRow');
-    if(!chartEl) return;
-
-    // 선택 상태 관리
-    var selectedIdx = -1;
-    var colEls = [];
-
-    function selectCol(idx){
-      colEls.forEach(function(col, i){
-        var bar = col.bar, label = col.label;
-        if(!bar||!label) return;
-        if(i===idx){
-          var d=weekData[i]; if(!d)return;
-          var gc=GRADE_VIVID[d.grade]||'#a78bfa';
-          bar.style.opacity='1';
-          bar.style.boxShadow='0 0 16px '+gc+'55';
-          label.style.background=GRADE_BG[d.grade]||'rgba(167,139,250,0.1)';
-          label.style.borderRadius='0 0 10px 10px';
-        } else {
-          bar.style.opacity=weekData[i]?'0.6':'0.15';
-          bar.style.boxShadow='';
-          label.style.background='';
-          label.style.borderRadius='';
-        }
-      });
-      selectedIdx=idx;
-      var it=weekData[idx];
-      if(!it){detail.style.display='none';return;}
-      var sg=GRADE_VIVID[it.grade]||'#a78bfa';
-      detail.style.display='block';
-      detail.innerHTML=
-        '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">'+
-          '<div style="width:44px;height:44px;border-radius:12px;background:'+sg+'18;border:1px solid '+sg+'35;display:flex;align-items:center;justify-content:center;font-size:22px;color:'+sg+';flex-shrink:0;">'+it.icon+'</div>'+
-          '<div>'+
-            '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">'+
-              '<span style="font-size:13px;font-weight:700;color:var(--text);">'+doorNameMap[it.door]+'門 ('+it.door+')</span>'+
-              '<span style="padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;color:'+sg+';background:'+sg+'1f;border:1px solid '+sg+'40;">'+it.grade+'</span>'+
-            '</div>'+
-            '<div style="font-size:10px;color:var(--muted);">'+it.dt.m+'월 '+it.dt.d+'일 ('+it.dt.day+') · 일가 포국</div>'+
-          '</div>'+
-        '</div>'+
-        '<div style="font-size:14px;color:#1a120a;line-height:1.75;letter-spacing:-0.01em;padding:10px 12px;background:rgba(0,0,0,0.025);border-radius:10px;margin-bottom:10px;">'+it.kw+'</div>'+
-        '<div style="text-align:right;"><a href="#" onclick="event.preventDefault();goQimenDetail()" style="font-size:10px;color:'+sg+';text-decoration:none;font-weight:600;">전체 포국 보기 →</a></div>';
-    }
-
-    // 차트 컨테이너
-    var chartWrap = document.createElement('div');
-    chartWrap.style.cssText = 'background:rgba(0,0,0,0.028);border-radius:16px;padding:12px 8px 0;overflow:hidden;';
-
-    var barsRow = document.createElement('div');
-    barsRow.style.cssText = 'display:flex;align-items:flex-end;gap:5px;height:76px;';
-
-    var labelsRow = document.createElement('div');
-    labelsRow.style.cssText = 'display:flex;gap:5px;margin-top:0;';
-
-    weekData.forEach(function(item, idx){
-      var dt = dates[idx];
-      var isToday = dt.isToday;
-      var score = item?(GRADE_SCORE[item.grade]||3):0;
-      var color = item?(GRADE_VIVID[item.grade]||'#a78bfa'):'rgba(120,100,150,0.2)';
-      var barH = item ? (14 + Math.round(((score-1)/4)*54)) : 6;
-      var dayColor = dt.day==='토'?'#d97706':dt.day==='일'?'#dc2626':(isToday?'#1a120a':'rgba(90,74,90,0.5)');
-
-      // 바 컬럼
-      var barCol = document.createElement('div');
-      barCol.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:'+(item?'pointer':'default')+';';
-
-      if(isToday){
-        var todayTag = document.createElement('div');
-        todayTag.style.cssText = 'font-size:8px;font-weight:800;color:'+color+';letter-spacing:0.08em;margin-bottom:4px;opacity:0.9;';
-        todayTag.textContent = 'TODAY';
-        barCol.appendChild(todayTag);
-      }
-
-      var bar = document.createElement('div');
-      bar.className = 'qw-bar';
-      bar.style.cssText = 'width:100%;height:'+barH+'px;background:'+color+';border-radius:4px 4px 0 0;opacity:'+(item?(isToday?'1':'0.6'):'0.15')+';transition:opacity 0.2s,box-shadow 0.2s;'+(isToday?'box-shadow:0 0 16px '+color+'50;':'');
-      barCol.appendChild(bar);
-      barsRow.appendChild(barCol);
-
-      // 라벨 컬럼
-      var labelCol = document.createElement('div');
-      labelCol.className = 'qw-label';
-      labelCol.style.cssText = 'flex:1;text-align:center;padding:7px 2px 8px;cursor:'+(item?'pointer':'default')+';transition:background 0.2s;';
-      labelCol.innerHTML =
-        '<div style="font-size:11.5px;font-weight:'+(isToday?'800':'500')+';color:'+dayColor+';line-height:1.2;">'+dt.day+'</div>'+
-        '<div style="font-size:9px;color:var(--muted);margin-top:1px;">'+dt.m+'/'+dt.d+'</div>'+
-        (item?'<div style="margin-top:4px;display:inline-block;padding:1px 5px;background:'+color+'20;border:1px solid '+color+'45;border-radius:5px;font-size:8.5px;font-weight:700;color:'+color+';">'+item.grade+'</div>':'<div style="margin-top:4px;font-size:8px;color:var(--muted);">—</div>');
-
-      labelsRow.appendChild(labelCol);
-
-      // 컬럼 참조 저장 및 이벤트
-      var colRef = { bar: bar, label: labelCol };
-      colEls.push(colRef);
-
-      if(item){
-        var clickFn = (function(i){ return function(){ selectCol(i); }; })(idx);
-        barCol.addEventListener('click', clickFn);
-        labelCol.addEventListener('click', clickFn);
-      }
-    });
-
-    chartWrap.appendChild(barsRow);
-    chartWrap.appendChild(labelsRow);
-    chartEl.innerHTML = '';
-    chartEl.appendChild(chartWrap);
-
-    // 오늘 자동 선택
-    var todayIdx=dates.findIndex(function(d){return d.isToday;});
-    if(todayIdx>=0&&weekData[todayIdx]){
-      selectCol(todayIdx);
-    }
-
-    document.getElementById('qimenWeeklyWrap').style.display='block';
+    var ok = await QimenNow.week(document.getElementById('qimenWeek'));
+    document.getElementById('qimenWeeklyWrap').style.display = ok ? 'block' : 'none';
   }
-
-  window.goQimenDetail = function() {
-    var now = new Date(Date.now()+9*3600000);
-    var y=now.getUTCFullYear(), m=now.getUTCMonth()+1, d=now.getUTCDate(), h=now.getUTCHours(), mi=now.getUTCMinutes();
-    window.location.href = 'qimen.html?year='+y+'&month='+m+'&day='+d+'&hour='+h+'&minute='+mi+'&type=ilga';
-  };
-
   window.loadWeeklyQimen = loadWeeklyQimen;
   loadWeeklyQimen();
 })();

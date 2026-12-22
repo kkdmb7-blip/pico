@@ -719,7 +719,7 @@
 
 <script src="qimen_geokguk.js?v=2"></script>
 <script src="birth-gate.js?v=1"></script>
-<script src="qimen-now.js?v=1"></script>
+<script src="qimen-now.js?v=2"></script>
 <script>
 // ── 일본어 국제화 (5단계-4) ──
 var QIMEN_LANG = localStorage.getItem('pico_lang') || 'ko';
@@ -1040,6 +1040,8 @@ var _currentPojuData = null;
 var _personalCache = null; // { userDayEl, ymGong }
 
 function renderResult(data) {
+  if (data.meta.방식 === '일가') { renderIlga(data); return; }
+  document.querySelector('#grid-wrap .grid-title').textContent = QIMEN_LANG === 'ja' ? '九宮布局' : '9궁 포국';
   const meta = data.meta;
 
   _currentPojuData = data;
@@ -1119,6 +1121,33 @@ function renderResult(data) {
 
   // 공유 카드용 데이터 저장
   _qimenData = data;
+}
+
+// 일가기문은 천간·팔신이 없는 다른 판이라 문·별·황도만 보여준다
+function renderIlga(data) {
+  const ja = QIMEN_LANG === 'ja', m = data.meta;
+  _currentPojuData = _qimenData = data;
+  document.getElementById('m-duntype').textContent = m.음양둔;
+  document.getElementById('m-jieqi').textContent = m.절기;
+  document.getElementById('m-won').textContent = data.중궁별;
+  document.getElementById('m-guk').textContent = data.휴문궁 + (ja ? '宮 休門' : '궁 휴문');
+  document.getElementById('m-ilju').textContent = m.일주;
+  document.getElementById('m-ganzhi-label').textContent = ja ? '黄道' : '황도';
+  document.getElementById('m-ganzhi').textContent = data.황도이름 + (data.황도 ? (ja ? ' 吉' : ' 길') : (ja ? ' 凶' : ' 흉'));
+  document.getElementById('m-ganzhi-wrap').style.display = '';
+  setVisible('meta-bar', true);
+  const grid = document.getElementById('qm-grid');
+  grid.innerHTML = '';
+  LAKSHO.forEach(row => row.forEach(n => {
+    const p = data.palaces[String(n)], c = document.createElement('div');
+    c.className = 'palace';
+    c.innerHTML = '<div class="palace-num">' + n + (ja ? '宮' : '궁') + '</div><div class="palace-dir">' + _qGD(n) + '</div>'
+      + '<div class="palace-star">' + charBoxes(p.구성, '') + '</div><div class="palace-door">' + (p.팔문 ? charBoxes(p.팔문 + '門', DOOR_EL[p.팔문]) : '') + '</div>';
+    grid.appendChild(c);
+  }));
+  document.querySelector('#grid-wrap .grid-title').textContent = ja ? '日家奇門 · 八門と太乙九星' : '일가기문 · 팔문과 태을구성';
+  setVisible('grid-wrap', true);
+  hasResult = true;
 }
 
 function buildCell(n, p, isZhifu) {
@@ -1355,6 +1384,7 @@ function renderPersonalQimen(data) {
   var wrap = document.getElementById('qm-personal-wrap');
   var grid = document.getElementById('qm-personal-grid');
   if (!wrap || !grid) return;
+  if (data.meta.방식 === '일가') { wrap.style.display = 'none'; return; }
 
   var cache = (typeof _personalCache !== 'undefined') ? _personalCache : null;
   if (!cache || !cache.userDayEl) {
@@ -2291,6 +2321,7 @@ function _drawQimenCard(cb) {
 }
 
 function shareQimenKakao() {
+  if (_qimenData && _qimenData.meta.방식 === '일가') { setType('siga'); return; }
   if (!_qimenData) return;
   var pageUrl = 'https://picolab.kr?utm_source=share&utm_medium=kakao';
 

@@ -105,6 +105,9 @@
       + '.qn-list{border:1px solid rgba(201,164,92,.22);border-radius:16px;background:#1a1e2b;padding:2px 16px;position:relative;z-index:1}'
       + '.qn-li{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid rgba(201,164,92,.12);font-size:13.5px}.qn-li:first-child,.qn-li.first{border-top:0}.qn-li time{flex:1;color:#c9bfa9;white-space:nowrap}.qn-li.now time{color:#e9d9b0;font-weight:700}.qn-li.past{opacity:.5}.qn-li .qn-g{font-size:12px;padding:3px 10px}'
       + '.qn-home{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;text-decoration:none;box-sizing:border-box;padding:16px 18px}.qn-home .qn-head{font-size:18px;margin:10px 0 8px}.qn-line{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;font-size:13px;line-height:1.7;color:#c9bfa9}.qn-go{color:#e2b979;font-weight:700;white-space:nowrap}'
+      + '.qn-week{display:flex;gap:5px;margin-bottom:16px}.qn-day{flex:1;min-width:0;background:none;border:1px solid transparent;border-radius:10px;padding:6px 0;font:inherit;color:#a59d8c;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}.qn-day.on{border-color:rgba(201,164,92,.5);color:#e9d9b0}.qn-day b{font-size:12px;font-weight:600;white-space:nowrap}.qn-day span{font-size:12px}'
+      + '.qn-day i{width:8px;border-radius:4px;height:46px;background:linear-gradient(to top,#c9a45c var(--h),rgba(201,164,92,.14) var(--h))}.qn-day.h0{--h:12%}.qn-day.h1{--h:30%}.qn-day.h2{--h:52%}.qn-day.h3{--h:76%}.qn-day.h4{--h:100%}.qn-day.h0 i,.qn-day.h1 i{background:linear-gradient(to top,#b8705f var(--h),rgba(201,164,92,.14) var(--h))}'
+      + '.qn-wd{font-size:16px;font-weight:700;color:#e9d9b0;margin:8px 0 6px;word-break:keep-all}'
       + '.qn-msg{text-align:center;color:#a59d8c;font-size:14px;padding:28px 0}.qn-msg button{margin-left:8px;background:none;border:1px solid rgba(201,164,92,.5);border-radius:10px;color:#e9d9b0;padding:6px 12px;font:inherit;cursor:pointer}';
     document.head.appendChild(s);
   }
@@ -162,5 +165,74 @@
       box.style.display = '';
     } catch (e) { console.error('[qimen-now home]', e); box.style.display = 'none'; }
   }
-  window.QimenNow = { render: render, home: home, gua: gua, shiIdx: shiIdx, read: read, person: person, addBirth: function () { location.href = '/'; return false; } };
+  // ── 날 단위 (일가기문: 팔문 + 태을구성 + 황도) ──
+  var STAR = { '太乙': 1, '青龍': 1, '太陰': 1, '天乙': 1, '軒轅': 0, '招搖': 0, '攝提': -1, '天符': -1, '咸池': -1 };
+  var BR = '자축인묘진사오미신유술해';
+  async function days(date, n) {
+    var r = await fetch(API + '/qimen?' + new URLSearchParams({ year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate(), type: 'ilga', days: n }));
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var d = await r.json(); if (!Array.isArray(d.list) || d.list.length !== n) throw new Error('list');
+    return d.list;
+  }
+  // 내 생일이 있으면 내 자리(본명궁)의 문·별, 없으면 그날 가운데 든 별. 여기에 황도일이면 더하고, 내 일지와 부딪히는 날이면 뺀다
+  function dayRead(d, me) {
+    var clash = !!me && (BR.indexOf(me.dayPillar[1]) + 6) % 12 === BR.indexOf(d.meta.일주[1]);
+    var p = me ? d.palaces[String(me.gong)] : null, t = d.황도 ? 1 : -1;
+    t += me ? SCORE[p.팔문] + STAR[p.구성] - (clash ? 2 : 0) : STAR[d.중궁별] * 2;
+    var dirs = RING.map(function (g) { var x = d.palaces[String(g)]; return { g: g, s: SCORE[x.팔문] * 2 + STAR[x.구성] }; }).sort(function (a, b) { return b.s - a.s; });
+    return { t: t, grade: t >= 4 ? 4 : t >= 2 ? 3 : t >= 0 ? 2 : t >= -2 ? 1 : 0, door: p && p.팔문, clash: clash, good: [dirs[0].g, dirs[1].g], bad: dirs[7].g };
+  }
+  function parseDay(s) { var a = s.split('-'); return new Date(+a[0], a[1] - 1, +a[2]); }
+  var DOW = JA ? '日月火水木金土' : '일월화수목금토';
+  function dayName(s) { var d = parseDay(s); return JA ? (d.getMonth() + 1) + '月' + d.getDate() + '日(' + DOW[d.getDay()] + ')' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + DOW[d.getDay()] + ')'; }
+
+  // 그날의 좋은 시간: 황도시이면서 내 시간 기문이 '좋음' 이상인 낮 시간(07:30~21:30)
+  function goodHours(ilga, sigaList, me) {
+    return [4, 5, 6, 7, 8, 9, 10].filter(function (i) { return ilga.황도시.indexOf(i) >= 0 && read(sigaList[i], me).grade >= 3; });
+  }
+  /* 14일 택일. 날짜는 여기서 정하고 글(AI)은 설명만 한다. → { list, picks:{biz,move,meet,avoid} } 각 pick: { date, name, dir, hours } */
+  async function plan(date, n, me) {
+    var nowIdx = shiIdx(date), list = await days(date, n), all = list.map(function (d) { return { d: d, r: dayRead(d, me) }; });
+    function top(doors, k) {
+      return all.filter(function (x) { return x.r.grade >= 3 && !x.r.clash && (!me || SCORE[x.r.door] > 0); })
+        .map(function (x) { return { x: x, s: x.r.t + (doors.indexOf(x.r.door) >= 0 ? 2 : 0) }; })
+        .sort(function (a, b) { return b.s - a.s; }).slice(0, k).map(function (y) { return y.x; });
+    }
+    var raw = { biz: top(['生', '開'], 3), move: top(['開', '休'], 3), meet: top(['景', '開', '休'], 2) };
+    var bad = all.filter(function (x) { return x.r.grade <= 1; }).sort(function (a, b) { return a.r.t - b.r.t; }).slice(0, 2);
+    var need = {}; ['biz', 'move', 'meet'].forEach(function (k) { raw[k].forEach(function (x) { need[x.d.날짜] = 1; }); });
+    await Promise.all(Object.keys(need).map(async function (k) { need[k] = await day(parseDay(k)); }));
+    function out(x) {
+      var h = need[x.d.날짜] ? goodHours(x.d, need[x.d.날짜], me).filter(function (i) { return x.d.날짜 !== list[0].날짜 || i > nowIdx; }).slice(0, 2) : [];
+      return { date: x.d.날짜, name: dayName(x.d.날짜), grade: G[x.r.grade], door: x.r.door, dir: DIR[x.r.good[0]] + T.side, bad: DIR[x.r.bad] + T.side, clash: x.r.clash, hwangdo: x.d.황도, hours: h.map(range), pillar: x.d.meta.일주 };
+    }
+    var picks = { avoid: bad.map(out) };
+    ['biz', 'move', 'meet'].forEach(function (k) { picks[k] = raw[k].map(out).sort(function (a, b) { return a.date < b.date ? -1 : 1; }); });
+    return { list: all.map(out), picks: picks };
+  }
+  // 오늘 열두 시간대 정리 (유료 '오늘의 기문'용)
+  async function hours(at, me) {
+    var list = await day(shiDay(at)), cur = shiIdx(at);
+    var all = list.map(function (d, i) { var r = read(d, me); return { i: i, time: range(i), grade: G[r.grade], g: r.grade, dir: DIR[r.good[0]] + T.side, dir2: DIR[r.good[1]] + T.side, bad: DIR[r.bad] + T.side, act: ACT[r.door], warn: WARN[r.door] || '', past: i < cur }; });
+    var by = all.slice(1).filter(function (x) { return !x.past; }).sort(function (a, b) { return b.g - a.g || a.i - b.i; });
+    return { all: all, now: all[cur], best: by.filter(function (x) { return x.g >= 3; }).slice(0, 3).sort(function (a, b) { return a.i - b.i; }), worst: by.filter(function (x) { return x.g <= 1; }).slice(-2).sort(function (a, b) { return a.i - b.i; }) };
+  }
+
+  // 홈 '이번 주 좋은 날' — 오늘부터 7일
+  async function week(box) {
+    css();
+    try {
+      var got = await Promise.all([days(shiDay(new Date()), 7), person(myProfile())]), me = got[1];
+      var all = got[0].map(function (d) { return { d: d, r: dayRead(d, me) }; });
+      function draw(n) {
+        var x = all[n], h = '<div class="qn-week">';
+        all.forEach(function (y, i) { var dt = parseDay(y.d.날짜); h += '<button type="button" class="qn-day h' + y.r.grade + (i === n ? ' on' : '') + '" data-i="' + i + '" aria-label="' + dayName(y.d.날짜) + ' ' + G[y.r.grade] + '"><i></i><b>' + (i ? DOW[dt.getDay()] : (JA ? '今日' : '오늘')) + '</b><span>' + dt.getDate() + '</span></button>'; });
+        box.innerHTML = h + '</div><div class="qn-top"><span>' + dayName(x.d.날짜) + '</span><span class="qn-g qn-g' + x.r.grade + '">' + G[x.r.grade] + '</span></div><div class="qn-wd">' + HEAD[x.r.grade] + '</div>'
+          + '<div class="qn-line"><span>' + T.dir + ' ' + DIR[x.r.good[0]] + T.side + (x.r.door ? '<br>' + T.act + ' ' + ACT[x.r.door] : '') + '</span></div>';
+        box.querySelectorAll('.qn-day').forEach(function (b) { b.onclick = function () { draw(+b.dataset.i); }; });
+      }
+      draw(0); return true;
+    } catch (e) { console.error('[qimen-now week]', e); return false; }
+  }
+  window.QimenNow = { week: week, days: days, dayRead: dayRead, plan: plan, hours: hours, myProfile: myProfile, DIR: DIR, render: render, home: home, gua: gua, shiIdx: shiIdx, read: read, person: person, addBirth: function () { location.href = '/'; return false; } };
 })();

@@ -15,6 +15,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" integrity="sha384-TiCUE00h649CAMonG018J2ujOgDKW/kVWlChEuu4jK2vxfAAD0eZxzCKakxg55G4" crossorigin="anonymous"></script>
 <script src="saju-formula.js"></script>
+<script src="/qimen-now.js?v=2"></script>
 <style>
 :root {
   --bg: #f4ede0;
@@ -9247,6 +9248,7 @@ async function fetchQimenWonmyong() {
 }
 
 function buildQimenBlock(qm) {
+  // 기문 판은 두 시간마다 바뀐다. 시를 모르면 정오로 세운 판임을 글에서도 밝히게 한다
   if (!qm) return '【기문 본명국】 데이터 없음';
   const meta = qm.meta || {};
   const palaces = qm.palaces || {};
@@ -9266,9 +9268,10 @@ function buildQimenBlock(qm) {
   const zfDoor = qm['직사문']||'';
   const zfPal = palaces[String(qm['직부궁'])] || {};
   const zfShen = zfPal.팔신 || '';
-  return `【기문 본명국 — 출생 시점 9궁 포국 (확정 사실)】
+  const noHour = qm === window._qimenWonmyongData && (_profile?.hour === 'unknown' || _profile?.hour == null);
+  return `【기문 본명국 — 출생 시점 9궁 포국 (확정 사실)】${noHour ? '\n※ 태어난 시를 몰라 낮 12시로 세운 판이다. 첫 문단에서 이 점과, 시를 알면 결과가 달라질 수 있음을 반드시 알릴 것.' : ''}
 음양둔: ${meta.음양둔||'-'} / 원: ${meta.원||'-'} / 국수: ${meta.국수||'-'}국 / 절기: ${meta.절기||'-'}
-일주: ${meta.일주||'-'}
+${meta.월주 ? '월주: ' + meta.월주 : meta.년주 ? '년주: ' + meta.년주 : '일주: ' + (meta.일주||'-') + (meta.시주 ? ' / 시주: ' + meta.시주 : '')}
 직부궁: ${qm['직부궁']||'-'}궁(${GONG_DIR[qm['직부궁']]||'-'})
 직부성: ${zfStar} ${star_kr[zfStar]?('— '+star_kr[zfStar]):''}
 직사문: ${zfDoor}門 ${door_kr[zfDoor]?('— '+door_kr[zfDoor]):''}
@@ -9285,17 +9288,9 @@ ${palaceLines.join('\n')}
 
 // ── 기문 본명국 분석 ──
 async function generateQimenWonmyongReport() {
-  if (!await setupSectionsAndDeductOrb()) return;
   const qm = await fetchQimenWonmyong();
-  if (!qm) {
-    for (let i = 0; i < 5; i++) {
-      const el = document.getElementById(`sbody-${i}`);
-      const ld = document.getElementById(`sloading-${i}`);
-      if (ld) ld.style.display = 'none';
-      if (el) { el.style.display = 'block'; el.innerHTML = '<span style="color:#a85a2e;">기문 본명국 데이터를 불러오지 못했습니다. 프로필 출생 정보를 확인해 주세요.</span>'; }
-    }
-    return;
-  }
+  if (!qm || !qm.palaces) { _qmFail(new Error('wonmyong')); return; }
+  if (!await setupSectionsAndDeductOrb()) return;
   const sb2 = buildSajuBlock();
   const qb = buildQimenBlock(qm);
   const ysFinal = _finalYongsin();
@@ -9373,35 +9368,55 @@ async function fetchQimenByType(type) {
   } catch(e) { console.warn('[qimen] fetch fail', e); return null; }
 }
 
+// 날짜·시간·방향은 코드가 정하고 AI는 설명만 한다 (2026-12-22: 예전엔 하루치 판만 주고 14일을 고르게 해 날짜가 지어낸 값이었다)
+function _qmFact(secIdx, html) {
+  const el = document.getElementById('sbody-' + secIdx);
+  if (!el || !html) return;
+  (window._qmFacts = window._qmFacts || {})[secIdx] = html;
+  if (!el.innerText.trim()) return;   // 글이 실패한 칸은 비워 둬야 실패로 세어 환불된다
+  const box = document.createElement('div');
+  box.style.cssText = 'margin:0 0 14px;padding:12px 14px;border:1px solid rgba(201,164,92,0.45);border-radius:12px;font-weight:700;line-height:1.8;';
+  box.innerHTML = html;
+  el.insertBefore(box, el.firstChild);
+}
+function _qmDayLine(p) { return p.name + (p.hours.length ? ' · ' + p.hours.join(', ') : '') + ' · ' + p.dir; }
+// 계산을 못 하면 Orb 를 차감하기 전에 멈춘다
+function _qmFail(e) {
+  console.error('[qimen report]', e);
+  showState('report');
+  document.getElementById('reportTitle').textContent = _config.title;
+  document.getElementById('reportMeta').textContent = '';
+  document.getElementById('sectionsWrap').innerHTML = '<div style="text-align:center;padding:40px 20px;line-height:1.8;">기문 계산을 불러오지 못했습니다.<br>잠시 뒤 다시 눌러 주세요. Orb는 차감되지 않았습니다.</div>';
+}
+
 // ── 오늘의 기문 정밀 운세 ──
 async function generateQimenTodayReport() {
+  let qm, hrs;
+  try {
+    [qm, hrs] = await Promise.all([fetchQimenByType('siga'), QimenNow.person(_profile).then(me => QimenNow.hours(new Date(), me))]);
+    if (!qm) throw new Error('siga');
+  } catch (e) { _qmFail(e); return; }
   if (!await setupSectionsAndDeductOrb()) return;
-  const qm = await fetchQimenByType('siga');
-  if (!qm) {
-    for (let i = 0; i < 5; i++) {
-      const el = document.getElementById(`sbody-${i}`);
-      const ld = document.getElementById(`sloading-${i}`);
-      if (ld) ld.style.display = 'none';
-      if (el) { el.style.display = 'block'; el.innerHTML = '<span style="color:#a85a2e;">기문 데이터를 불러오지 못했습니다.</span>'; }
-    }
-    return;
-  }
   const sb2 = buildSajuBlock();
-  const qb = buildQimenBlock(qm);
+  const qb = buildQimenBlock(qm).replace('【기문 본명국 — 출생 시점 9궁 포국 (확정 사실)】', '【지금 이 시간의 시가기문 — 9궁 포국 (확정 사실)】').replace(/3[.] 본명국은.*/, '');
   const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 성별: ${_profile?.gender==='F'?'여성':'남성'} / 일주: ${_ilju||'미확인'}`;
   const today = new Date(Date.now() + 9*3600000).toISOString().slice(0,10);
+  const hrBlock = '【오늘 열두 시간대 — 이 사람 기준으로 계산이 끝난 값 (확정 사실)】\n'
+    + hrs.all.map(h => `${h.time}: ${h.grade} / 좋은 방향 ${h.dir}, ${h.dir2} / 피할 방향 ${h.bad} / 하기 좋은 일 ${h.act}${h.warn ? ' / 조심 ' + h.warn : ''}`).join('\n')
+    + `\n좋은 시간: ${hrs.best.map(h => h.time).join(', ') || '없음'}\n조심할 시간: ${hrs.worst.map(h => h.time).join(', ') || '없음'}`;
   const customSys = `당신은 기문둔갑 전문가지만 일반 독자에게 친구처럼 쉬운 한국어로 풀어 설명한다.
 어려운 명리 전문용어 사용 금지, 일상 언어로 풀어 설명.
 섹션 제목 쓰지 말 것 (카드 헤더에 이미 표시됨). 본문 안 소항목은 가)·나)·다) 형식.
 
 ★ 환각 방지 절대 규칙 (위반 시 사실 오류로 간주):
-1. 【기문 본명국】 블록의 9궁 데이터(천반·지반·구성·팔문·팔신·궁번호·방위)만 인용. 데이터 외 천간·구성·팔문·팔신 절대 만들지 말 것.
+1. 【지금 이 시간의 시가기문】 블록의 9궁 데이터(천반·지반·구성·팔문·팔신·궁번호·방위)만 인용. 데이터 외 천간·구성·팔문·팔신 절대 만들지 말 것.
 2. 직부성·직사문은 위 데이터 그대로만. 다른 것 만들기 금지.
 3. 사주 인용은 【사주 원국】 블록의 8글자만. 사주에 없는 천간·지지를 "이 사주에 있다"고 쓰지 말 것.
 4. 한자는 반드시 한글 병기 (예: 천보(天輔), 두문(杜門)). 한자만 단독 사용 금지.
 5. 오늘(${today})의 흐름만 다룰 것. 가짜 연도·이름 만들기 금지.
-6. #헤더·표·이모지·별표 강조 금지.`;
+6. #헤더·표·이모지·별표 강조 금지.
+7. 좋은 시간·조심할 시간·방향은 【오늘 열두 시간대】 블록에 적힌 것만 쓴다. 새로 고르거나 바꾸지 말 것. 9궁 판은 지금 이 시간의 판이다.`;
 
   const promptA = `${profileStr}
 
@@ -9409,14 +9424,16 @@ async function generateQimenTodayReport() {
 
 ${sb2}
 
+${hrBlock}
+
 ${qb}
 
 ${buildAccuracyLayerBlock()}
 
 섹션 구성 (오늘 24시간 기준 정밀 분석):
 1. 오늘의 기운 핵심 한줄 — 직부성·직사문이 가리키는 오늘의 흐름을 1~2문장으로 압축. 일상 언어.
-2. 시간대별 길흉 흐름 (12시진) — 12지지 시간대(자시·축시…해시) 중 좋은 시간 3개와 나쁜 시간 2개를 한국 표준시로 변환해 명시. 각 시간대의 특성.
-3. 오늘 좋은 방향 · 좋은 시간 — 9궁의 생문/개문/육합 위치를 동·서·남·북 한국어로. 약속·이동에 적용.
+2. 시간대별 길흉 흐름 (12시진) — 12지지 시간대(자시·축시…해시) 중 블록의 '좋은 시간'과 '조심할 시간'(지금부터 남은 시간 기준)을 그대로 쓰고, 각 시간대에 무엇을 하면 좋은지 설명. 개수가 적거나 없으면 있는 만큼만.
+3. 오늘 좋은 방향 · 좋은 시간 — 좋은 시간마다 블록에 적힌 좋은 방향을 짝지어 약속·이동에 적용. 방향은 두 시간마다 바뀐다는 점도 알려줄 것.
 
 총 1100자. 섹션 번호(1. 2. 3.) 붙여 작성. 한자(한글) 표기.`;
   await streamToSections(promptA, [0,1,2], '기문 오늘 운세', ysFinal, '', false, customSys);
@@ -9426,6 +9443,8 @@ ${buildAccuracyLayerBlock()}
 오늘 날짜: ${today}
 
 ${sb2}
+
+${hrBlock}
 
 ${qb}
 
@@ -9437,6 +9456,8 @@ ${buildAccuracyLayerBlock()}
 
 총 650자. 섹션 번호(4. 5.) 붙여 작성.`;
   await streamToSections(promptB, [3,4], '기문 오늘 운세', ysFinal, '', true, customSys);
+  _qmFact(1, '남은 시간 중 좋은 시간: ' + (hrs.best.map(h => h.time).join(', ') || '뚜렷이 좋은 시간이 없습니다') + (hrs.worst.length ? '<br>조심할 시간: ' + hrs.worst.map(h => h.time).join(', ') : ''));
+  _qmFact(2, hrs.best.map(h => h.time + ' → ' + h.dir).join('<br>'));
 
   const allTexts=Array.from({length:5},(_,i)=>document.getElementById(`sbody-${i}`)?.innerText||'');
   await safeInsertReport(allTexts, getProfileKey());
@@ -9449,33 +9470,40 @@ ${buildAccuracyLayerBlock()}
 
 // ── 기문 택일 가이드 (14일) ──
 async function generateQimenTaegilReport() {
+  let plan, wolga;
+  try {
+    const me = await QimenNow.person(_profile);
+    [plan, wolga] = await Promise.all([QimenNow.plan(new Date(), 14, me), fetchQimenByType('wolga')]);
+    if (!wolga) throw new Error('wolga');
+  } catch (e) { _qmFail(e); return; }
   if (!await setupSectionsAndDeductOrb()) return;
-  const ilga = await fetchQimenByType('ilga');
-  const wolga = await fetchQimenByType('wolga');
-  if (!ilga || !wolga) {
-    for (let i = 0; i < 5; i++) {
-      const el = document.getElementById(`sbody-${i}`);
-      const ld = document.getElementById(`sloading-${i}`);
-      if (ld) ld.style.display = 'none';
-      if (el) { el.style.display = 'block'; el.innerHTML = '<span style="color:#a85a2e;">기문 데이터를 불러오지 못했습니다.</span>'; }
-    }
-    return;
-  }
   const sb2 = buildSajuBlock();
-  const ilgaBlock = buildQimenBlock(ilga).replace('【기문 본명국 — 출생 시점 9궁 포국 (확정 사실)】', '【오늘의 일가기문 — 일 단위 9궁 포국 (확정 사실)】');
+  const pk = plan.picks, dl = a => a.map(_qmDayLine).join('\n') || '(없음)';
+  const ilgaBlock = `【14일 일가기문 — 이 사람 기준으로 계산이 끝난 값 (확정 사실)】
+${plan.list.map(p => `${p.name} ${p.pillar}일: ${p.grade} / 좋은 방향 ${p.dir} / ${p.hwangdo ? '황도일(길)' : '흑도일'}${p.clash ? ' / 내 일지와 부딪히는 날' : ''}`).join('\n')}
+
+【추천 날짜 — 날짜·시간·방향을 절대 바꾸지 말 것】
+사업·계약·서명:
+${dl(pk.biz)}
+이사·여행·이동:
+${dl(pk.move)}
+만남·면접·발표:
+${dl(pk.meet)}
+피할 날:
+${pk.avoid.map(p => p.name + (p.clash ? ' (내 일지와 부딪힘)' : '')).join('\n') || '(없음)'}`;
   const wolgaBlock = buildQimenBlock(wolga).replace('【기문 본명국 — 출생 시점 9궁 포국 (확정 사실)】', '【이번달 월가기문 — 월 단위 9궁 포국 (확정 사실)】');
   const ysFinal = _finalYongsin();
   const profileStr = `이름: ${_profile?.name||'사용자'} / 일주: ${_ilju||'미확인'}`;
   const today = new Date(Date.now() + 9*3600000);
   const todayStr = today.toISOString().slice(0,10);
-  const endDate = new Date(today.getTime() + 14*86400000);
+  const endDate = new Date(today.getTime() + 13*86400000);
   const endStr = endDate.toISOString().slice(0,10);
   const customSys = `당신은 기문둔갑 택일 전문가지만 일반 독자에게 친구처럼 쉬운 한국어로 풀어 설명한다.
 어려운 명리 용어 금지, 일상 언어로.
 섹션 제목 쓰지 말 것 (카드 헤더에 이미 표시됨). 본문 안 소항목은 가)·나)·다) 형식.
 
 ★ 환각 방지 절대 규칙 (위반 시 사실 오류로 간주):
-1. 【오늘의 일가기문】, 【이번달 월가기문】 블록의 9궁 데이터만 인용. 데이터 외 천간·구성·팔문 만들기 금지.
+1. 날짜·시간·방향은 【추천 날짜】에 적힌 것만 쓴다. 다른 날을 새로 추천하거나 빼지 말 것. '(없음)'이면 이번 14일에는 마땅한 날이 없다고 솔직히 쓴다. 9궁 데이터는 【이번달 월가기문】만 인용.
 2. 14일 범위(${todayStr} ~ ${endStr}) 안의 실제 날짜만 추천. 그 너머 미래 또는 가짜 날짜 절대 금지.
 3. 추천 날짜는 정확한 형식(YYYY-MM-DD 또는 'M월 D일')으로 표기. 모호한 표현("다음 주 어느 날") 금지.
 4. 사주 인용은 【사주 원국】 블록의 8글자만. 사주에 없는 천간·지지 사용 금지.
@@ -9496,9 +9524,9 @@ ${wolgaBlock}
 ${buildAccuracyLayerBlock()}
 
 섹션 구성:
-1. 14일 흐름 전체 개관 — 월가기문이 가리키는 이번 달 큰 흐름과, 일가기문 직부성·직사문이 알려주는 14일의 톤. 어떤 활동이 전반적으로 유리·불리한지.
-2. 사업·계약·서명에 좋은 날 — 14일 안에서 추천 2~3일. 어떤 날이 왜 좋은지 일가 직사문(생문/개문 위주)과 사주 일간 매칭으로. 한 줄씩.
-3. 이사·여행·이동에 좋은 날 — 14일 안에서 추천 2~3일. 육합·역마와 길방 위치 활용. 한 줄씩.
+1. 14일 흐름 전체 개관 — 월가기문이 가리키는 이번 달 큰 흐름과, 14일 일가기문 등급이 어떻게 이어지는지. 어떤 활동이 전반적으로 유리·불리한지.
+2. 사업·계약·서명에 좋은 날 — 【추천 날짜】의 '사업·계약·서명' 날짜마다 왜 좋은지, 그날 어떻게 쓰면 좋은지 한두 줄씩.
+3. 이사·여행·이동에 좋은 날 — 【추천 날짜】의 '이사·여행·이동' 날짜마다 좋은 방향과 함께 한두 줄씩.
 
 총 1100자. 섹션 번호(1. 2. 3.) 붙여 작성.`;
   await streamToSections(promptA, [0,1,2], '기문 택일', ysFinal, '', false, customSys);
@@ -9516,11 +9544,14 @@ ${wolgaBlock}
 ${buildAccuracyLayerBlock()}
 
 섹션 구성:
-4. 만남·면접·발표에 좋은 날 — 14일 안에서 추천 2일. 경문(밝은 기운)과 사주 식상 매칭으로. 시간대까지.
-5. 피해야 할 날과 그 이유 — 14일 안에서 보류 권장 2일. 사문/상문/경문(흉문) 위치와 사주 충형 연결. 무엇을 피해야 하는지 명시.
+4. 만남·면접·발표에 좋은 날 — 【추천 날짜】의 '만남·면접·발표' 날짜마다 적힌 시간대와 함께.
+5. 피해야 할 날과 그 이유 — 【추천 날짜】의 '피할 날'만. 무엇을 미루면 좋은지, 꼭 해야 한다면 어떻게 하면 좋은지.
 
 총 800자. 섹션 번호(4. 5.) 붙여 작성.`;
   await streamToSections(promptB, [3,4], '기문 택일', ysFinal, '', true, customSys);
+  const none = '이번 14일에는 뚜렷이 좋은 날이 없습니다';
+  [[1, pk.biz], [2, pk.move], [3, pk.meet]].forEach(([i, a]) => _qmFact(i, a.map(_qmDayLine).join('<br>') || none));
+  _qmFact(4, pk.avoid.map(p => p.name).join('<br>') || '특별히 피할 날은 없습니다');
 
   const allTexts=Array.from({length:5},(_,i)=>document.getElementById(`sbody-${i}`)?.innerText||'');
   await safeInsertReport(allTexts, getProfileKey());
@@ -11584,7 +11615,8 @@ async function runSingleSection(secIdx, secName, secChars, sectionPrompt, sysPro
 window.__retrySingleSection = function(secIdx) {
   const p = (window.__retryPool || {})[secIdx];
   if (!p) return;
-  runSingleSection(secIdx, p.secName, p.secChars, p.sectionPrompt, p.sysPrompt, 0, p.mode, p.skipHalluc);
+  runSingleSection(secIdx, p.secName, p.secChars, p.sectionPrompt, p.sysPrompt, 0, p.mode, p.skipHalluc)
+    .then(() => { if (window._qmFacts) _qmFact(secIdx, window._qmFacts[secIdx]); });
 };
 
 // ── 환각 검증: 사주 원국에 없는 천간·지지를 "이 사주에 있다"는 식으로 인용했는지 검출 ──
