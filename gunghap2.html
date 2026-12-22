@@ -83,12 +83,12 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
 .type-summary{font-size:15px;line-height:1.7;color:var(--text2);max-width:340px;margin:0 auto;word-break:keep-all;}
 .type-reason{font-size:12.5px;line-height:1.6;color:var(--gold-deep,#9a7a26);max-width:320px;margin:8px auto 0;word-break:keep-all;background:rgba(154,122,38,0.08);border-radius:10px;padding:8px 12px;}
 /* type colors */
-.type-destiny .type-name{color:#8a6a15;}
-.type-flame .type-name{color:#7a2418;}
-.type-growth .type-name{color:#2a6a20;}
-.type-karma .type-name{color:#5a3a8a;}
-.type-clash .type-name{color:#8a5a10;}
-.type-trial .type-name{color:#1a4a8a;}
+.type-destiny .type-name{color:#e2c07a;}
+.type-flame .type-name{color:#e8826f;}
+.type-growth .type-name{color:#8fcf86;}
+.type-karma .type-name{color:#b9a0e8;}
+.type-clash .type-name{color:#e3a85e;}
+.type-trial .type-name{color:#8fb8e8;}
 
 /* ENGINE BARS */
 .engine-bars{margin:4px 12px 0;background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius);padding:16px;}
@@ -108,7 +108,7 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
 .prem-list{list-style:none;margin-bottom:16px;}
 .prem-list li{font-size:13px;color:var(--text2);padding:3px 0;display:flex;align-items:center;gap:7px;}
 .prem-list li::before{content:'✦';font-size:9px;color:var(--gold);flex-shrink:0;}
-.prem-btn{width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:700;background:rgba(138,106,21,0.13);color:#6a4f0c;border:1px solid rgba(106,79,12,0.4);cursor:pointer;font-family:inherit;letter-spacing:0.04em;}
+.prem-btn{width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:700;background:rgba(201,164,92,0.16);color:#e9d9b0;border:1px solid rgba(201,164,92,0.55);cursor:pointer;font-family:inherit;letter-spacing:0.04em;}
 .prem-btn:disabled{opacity:.4;cursor:not-allowed;}
 .orb-cost{font-size:12px;font-weight:400;opacity:.85;margin-left:6px;}
 
@@ -797,19 +797,19 @@ function renderPremium(d) {
 
   if (_radarChart) _radarChart.destroy();
   var ctx = document.getElementById('radarChart').getContext('2d');
+  // 12-22: 밤 화면용 색. 예전엔 글씨가 진갈색(#4a3a2a)이라 안 보였고, 두 사람 칸이 같은 점수로 두 번 그려졌다 → 하나로
   _radarChart = new Chart(ctx, {
     type: 'radar',
     data: {
-      labels: ['사주', '서양점성', '베딕'],
+      labels: ['사주', '서양 점성술', '베딕'],
       datasets: [
-        { label: r.nameA, data: [r.saju_score, r.astro_score, r.vedic_score], backgroundColor: 'rgba(122,36,24,0.18)', borderColor: 'rgba(122,36,24,0.9)', pointBackgroundColor: '#7a2418', borderWidth: 2.5, pointRadius: 5 },
-        { label: r.nameB, data: [r.saju_score, r.astro_score, r.vedic_score], backgroundColor: 'rgba(95,140,181,0.18)', borderColor: 'rgba(95,140,181,0.9)', pointBackgroundColor: '#5f8cb5', borderWidth: 2.5, pointRadius: 5 }
+        { label: r.nameA + ' · ' + r.nameB, data: [r.saju_score, r.astro_score, r.vedic_score], backgroundColor: 'rgba(201,164,92,0.22)', borderColor: 'rgba(201,164,92,0.95)', pointBackgroundColor: '#e8c987', borderWidth: 2.5, pointRadius: 5 }
       ]
     },
     options: {
       responsive: false,
-      scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 10 } }, grid: { color: 'rgba(154,138,96,0.2)' }, pointLabels: { font: { size: 14, family: "'Pretendard Variable',sans-serif" }, color: '#4a3a2a' } } },
-      plugins: { legend: { labels: { font: { size: 13 }, color: '#4a3a2a', padding: 12 } } }
+      scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 11 }, color: '#8f8676', backdropColor: 'rgba(0,0,0,0)' }, grid: { color: 'rgba(201,164,92,0.18)' }, angleLines: { color: 'rgba(201,164,92,0.18)' }, pointLabels: { font: { size: 14, family: "'Pretendard Variable',sans-serif" }, color: '#e9dcc0' } } },
+      plugins: { legend: { display: false } }
     }
   });
 
