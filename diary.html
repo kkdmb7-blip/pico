@@ -257,14 +257,11 @@ nav{ position:sticky; top:0; z-index:100; background:rgba(244,237,224,0.92); bac
     <div class="card-title">기분 분포</div>
     <div id="moodChart" style="margin-top:8px;"></div>
   </div>
-  <div class="card">
-    <div class="card-title">일진 적중률</div>
-    <div class="card-sub">예측한 기운과 실제 하루가 얼마나 맞았나</div>
-    <div class="accuracy-card">
-      <div class="accuracy-pct" id="accuracyPct">—%</div>
-      <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="accuracyDesc"></div>
-    </div>
-    <div id="accuracyGrade" style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;"></div>
+  <div class="card" id="checkCard">
+    <div class="card-title">점수와 내 하루, 정말 맞을까?</div>
+    <div class="card-sub" style="line-height:1.6;word-break:keep-all;">점수를 먼저 보면 하루가 그렇게 느껴지기 쉬워요. 점수를 가린 채 일기를 쓰고, 나중에 둘을 맞춰 봐요.</div>
+    <button class="btn-primary" id="blindBtn" style="margin-top:12px;" onclick="toggleBlind()"></button>
+    <div id="checkBody" style="margin-top:14px;font-size:13px;line-height:1.65;color:var(--muted);word-break:keep-all;"></div>
   </div>
 </div>
 
@@ -276,6 +273,7 @@ nav{ position:sticky; top:0; z-index:100; background:rgba(244,237,224,0.92); bac
   </div>
 </div>
 
+<script src="score.js?v=4"></script>
 <script>
 var SB_URL = 'https://ymghmfkqctckxxysxkvy.supabase.co';
 var SB_KEY = 'sb_publishable_3-9zobXqx6Nv36LzmNMBpA_fohZqA5x';
@@ -416,7 +414,7 @@ function setView(v, init) {
 }
 
 // ── 같은 일간 오늘의 기분 ─────────────────────────────────────
-async function loadSameIlganMoods() {
+async function loadSameIlganMoods() { if (BlindTest.hidden()) return;
   if (!_birthIlgan) return;
   var t = getTodayKST();
   var ds = dateStr(t.y, t.m, t.d);
@@ -454,8 +452,9 @@ async function loadTodayDiary() {
     var r = await fetch(DIARY_API+'?user_id='+encodeURIComponent(_user.id)+'&date='+ds);
     var data = await r.json();
     var rows = (data && data.rows) || [];
-    if (Array.isArray(rows) && rows.length > 0) { showCompletedState(rows[0]); return; }
+    if (Array.isArray(rows) && rows.length > 0) { try { localStorage.setItem('pico_diary_'+ds, rows[0].mood); } catch(e2) {} applyBlind(); showCompletedState(rows[0]); return; }
   } catch(e) {}
+  applyBlind();
   document.getElementById('completedState').style.display = 'none';
   document.getElementById('writeSteps').style.display = '';
   showStep(1);
@@ -469,7 +468,7 @@ function showCompletedState(row) {
   document.getElementById('completedDateLabel').textContent = t.m+'월 '+t.d+'일 기록 완료';
   document.getElementById('completedMoodEmoji').innerHTML = MOOD_EMOJI[row.mood] || '—';
   var tags = document.getElementById('completedEventTags');
-  tags.innerHTML = (row.events||[]).map(function(ev){ return '<span class="ev-tag">'+ev+'</span>'; }).join('');
+  tags.innerHTML = realEvents(row.events).map(function(ev){ return '<span class="ev-tag">'+ev+'</span>'; }).join('');
   var memoEl = document.getElementById('completedMemo');
   memoEl.textContent = row.memo ? '"'+row.memo+'"' : '';
   memoEl.style.display = row.memo ? '' : 'none';
@@ -507,6 +506,8 @@ async function submitDiary(skipMemo) {
   var pt = calcDayPillar(t.y, t.m, t.d+1); // 내일
   var memo = skipMemo ? '' : ((document.getElementById('memoInput').value||'').trim());
 
+  var blindDay = BlindTest.hidden() && !BlindTest.seen(); // 오늘 점수를 안 보고 쓴 일기인가
+
   showStep(4);
 
   // 저장 (서버가 하루 1건 upsert로 delete+insert 처리)
@@ -514,7 +515,7 @@ async function submitDiary(skipMemo) {
     var insRes = await fetch(DIARY_API, {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ user_id:_user.id, date:ds, mood:_currentMood, events:_selectedEvents, memo:memo||null, ilgan:p.stem })
+      body:JSON.stringify({ user_id:_user.id, date:ds, mood:_currentMood, events:blindDay ? _selectedEvents.concat('_b') : _selectedEvents, memo:memo||null, ilgan:p.stem })
     });
     var insBody = await insRes.json();
     console.log('[diary] SAVE status:', insRes.status, insBody);
@@ -522,6 +523,7 @@ async function submitDiary(skipMemo) {
 
   // localStorage 캐시 (홈 CTA용)
   try { localStorage.setItem('pico_diary_'+ds, _currentMood); } catch(e) {}
+  applyBlind();
 
   // 용신 펫 EXP 연동 (일기 저장 시 +20)
   try {
@@ -643,7 +645,7 @@ async function showDetail(ds) {
       '<div style="font-size:11px;color:var(--muted);margin-bottom:4px;">'+m2+'월 '+d2+'일 · '+p.stem+p.branch+'일 '+EL_EMOJI[p.el]+'</div>'
       +'<div style="font-size:36px;margin:8px 0;">'+MOOD_EMOJI[row.mood]+'</div>'
       +'<div style="font-size:15px;font-weight:600;margin-bottom:10px;">'+MOOD_LABEL[row.mood]+'</div>'
-      +'<div class="ev-tags" style="margin-bottom:10px;">'+(row.events||[]).map(function(ev){return '<span class="ev-tag">'+ev+'</span>';}).join('')+'</div>'
+      +'<div class="ev-tags" style="margin-bottom:10px;">'+realEvents(row.events).map(function(ev){return '<span class="ev-tag">'+ev+'</span>';}).join('')+'</div>'
       +(row.memo?'<div style="font-size:13px;color:var(--muted);margin-bottom:12px;font-style:italic;">"'+esc(row.memo)+'"</div>':'')
       +'<div style="font-size:13px;color:var(--gold-deep);margin-bottom:6px;">우주의 코멘트</div>'
       +'<div class="feedback-box" style="font-size:13px;">'+esc(row.ai_feedback||'기록 없음')+'</div>';
@@ -653,7 +655,70 @@ async function showDetail(ds) {
 function closeDetail(e){ if(e.target.id==='detailOverlay') document.getElementById('detailOverlay').style.display='none'; }
 
 // ── 월별 통계 ────────────────────────────────────────────────
+// ── 점수 가리고 맞춰보기 ─────────────────────────────────────
+// 가린 채 쓴 날은 events 에 '_b' 표시를 남긴다. 화면에는 보이지 않는다.
+function realEvents(ev) { return (ev || []).filter(function(e){ return e !== '_b'; }); }
+function applyBlind() {
+  var hide = BlindTest.hidden();
+  document.getElementById('ilganCard').style.display = hide ? 'none' : '';
+  if (hide) document.getElementById('sameIlganCard').style.display = 'none';
+  var b = document.getElementById('blindBtn');
+  if (b) b.textContent = BlindTest.on() ? '점수 가리기 끄기' : '오늘부터 점수 가리고 써 보기';
+}
+function toggleBlind() {
+  if (!_user) { location.href = 'index.html'; return; }
+  BlindTest.set(!BlindTest.on()); applyBlind(); loadCheck();
+}
+function _corr(a, b) {
+  var n = a.length, ma = 0, mb = 0, i; for (i = 0; i < n; i++) { ma += a[i] / n; mb += b[i] / n; }
+  var x = 0, y = 0, z = 0; for (i = 0; i < n; i++) { x += (a[i]-ma)*(b[i]-mb); y += (a[i]-ma)*(a[i]-ma); z += (b[i]-mb)*(b[i]-mb); }
+  return y && z ? x / Math.sqrt(y * z) : 0;
+}
+// 기분을 마구 섞어도 이만큼 맞을 확률 (작을수록 우연이 아님)
+function _chance(score, mood) {
+  var r = Math.abs(_corr(score, mood)), m = mood.slice(), hit = 0, N = 2000;
+  for (var k = 0; k < N; k++) { for (var i = m.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = m[i]; m[i] = m[j]; m[j] = t; } if (Math.abs(_corr(score, m)) >= r) hit++; }
+  return (hit + 1) / (N + 1);
+}
+var CHECK_MIN = 20;
+async function loadCheck() {
+  var el = document.getElementById('checkBody'); if (!el || !_user) return;
+  try {
+    var t = getTodayKST();
+    var data = await (await fetch(DIARY_API + '?user_id=' + encodeURIComponent(_user.id) + '&from=2026-12-22&to=' + dateStr(t.y, t.m, t.d) + '&fields=date,mood,events')).json();
+    var G = { energetic: 4, good: 3, normal: 2, tired: 1, bad: 0 };
+    var rows = ((data && data.rows) || []).filter(function(r){ return (r.events || []).indexOf('_b') >= 0 && G[r.mood] !== undefined; });
+    if (rows.length < CHECK_MIN) {
+      el.innerHTML = '점수를 가리고 쓴 날 <b style="color:var(--gold-deep)">' + rows.length + '일</b>. ' + CHECK_MIN + '일이 모이면 결과를 보여 드려요. 제대로 알려면 200일쯤 필요해요.';
+      return;
+    }
+    var prof = JSON.parse(localStorage.getItem('pico_profile') || 'null');
+    if (!prof || !prof.year) { el.textContent = '생일을 먼저 등록해 주세요.'; return; }
+    el.textContent = '맞춰 보는 중…';
+    var by = {};
+    for (var i = 0; i < rows.length; i += 31) {
+      var res = await (await fetch(dayScoreUrl(prof, rows.slice(i, i + 31).map(function(r){ return r.date; })))).json();
+      if (!res.days) throw new Error(res.error);
+      res.days.forEach(function(d){ by[d.date] = d; });
+    }
+    rows = rows.filter(function(r){ return by[r.date]; });
+    var mood = rows.map(function(r){ return G[r.mood]; });
+    var NAME = { all: '다섯 가지 종합', saju: '사주', qimen: '기문둔갑', vedic: '베딕(인도)', ziwei: '자미두수', astro: '서양 점성술' };
+    var html = '<div style="margin-bottom:8px;">가리고 쓴 <b>' + rows.length + '일</b>을 맞춰 봤어요.</div>';
+    Object.keys(NAME).forEach(function(k) {
+      if (k !== 'all' && !by[rows[0].date].systems[k]) return;
+      var sc = rows.map(function(r){ var d = by[r.date]; return k === 'all' ? d.overall : d.systems[k].score; });
+      var r = _corr(sc, mood), p = _chance(sc, mood);
+      // 여섯 가지를 한꺼번에 보므로 기준을 0.05/6 으로 좁힌다
+      var v = p < 0.0083 ? (r > 0 ? '점수가 좋은 날 기분도 좋은 편' : '점수와 반대로 가는 편') : '우연과 구분되지 않음';
+      html += '<div style="display:flex;gap:10px;justify-content:space-between;padding:9px 0;border-top:1px solid var(--border-soft);"><b style="flex-shrink:0;">' + NAME[k] + '</b><span style="text-align:right;">' + v + '</span></div>';
+    });
+    el.innerHTML = html + '<div style="margin-top:8px;font-size:12px;">날이 적을 때는 진짜 관련이 있어도 드러나지 않을 수 있어요. 200일쯤이면 믿을 만해져요.</div>';
+  } catch (e) { console.warn('[check]', e); el.textContent = '지금은 결과를 불러오지 못했어요.'; }
+}
+
 async function loadMonthlyStats() {
+  applyBlind(); loadCheck();
   if (!_user) { return; }
   document.getElementById('statsMonthTitle').textContent = _calY+'년 '+_calM+'월 통계';
   var lastDay = new Date(_calY,_calM,0).getDate();
@@ -665,8 +730,6 @@ async function loadMonthlyStats() {
     if (!Array.isArray(rows)||rows.length===0) {
       document.getElementById('statsTotalDays').textContent='이번 달 기록 없음';
       document.getElementById('moodChart').innerHTML='<div class="empty-state"><div class="ei"><i class="pi pi-book"></i></div><p>아직 기록이 없어.<br>오늘부터 써봐!</p></div>';
-      document.getElementById('accuracyPct').textContent='—%';
-      document.getElementById('accuracyDesc').textContent='';
       return;
     }
     document.getElementById('statsTotalDays').textContent='총 '+rows.length+'일 기록';
@@ -680,55 +743,11 @@ async function loadMonthlyStats() {
       chartHtml+='<div class="stat-row"><div class="stat-label">'+MOOD_EMOJI[k]+' '+MOOD_LABEL[k]+'</div><div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:'+pct+'%"></div></div><div class="stat-count">'+mc[k]+'일</div></div>';
     });
     document.getElementById('moodChart').innerHTML=chartHtml;
-    // 일진 적중률 — 5단계 점수제 (부분 점수 포함)
-    var _STEL={'갑':'목','을':'목','병':'화','정':'화','무':'토','기':'토','경':'금','신':'금','임':'수','계':'수'};
-    var _生={'목':'화','화':'토','토':'금','금':'수','수':'목'};
-    var _克={'목':'토','화':'금','토':'수','금':'목','수':'화'};
-    // 일진 등급 0~4: 흉(0) 약흉(1) 소길(2) 길(3) 최길(4)
-    function _dayGrade(stemEl, ys) {
-      if (!ys || !stemEl) return 2;
-      if (stemEl===ys)           return 4; // 동일: 최길
-      if (_生[stemEl]===ys)      return 3; // 일간이 용신 生: 길
-      if (_生[ys]===stemEl)      return 2; // 용신이 일간 生: 소길
-      if (_克[ys]===stemEl)      return 1; // 용신이 일간 克: 약흉
-      if (_克[stemEl]===ys)      return 0; // 일간이 용신 克: 흉
-      return 2;
-    }
-    var _MOOD_G={energetic:4,good:3,normal:2,tired:1,bad:0};
-    var _GRADE_LABEL=['흉','약흉','소길','길','최길'];
-    var _GRADE_COLOR=['#ef5350','#ff8a65','#9575cd','#66bb6a','#ffd54f'];
-    var totalScore=0, perfectHit=0, nearHit=0, missHit=0;
-    var gradeDist=[0,0,0,0,0]; // 일진 등급별 일수
-    rows.forEach(function(row){
-      var pts=row.date.split('-'),y2=parseInt(pts[0]),m2=parseInt(pts[1]),d2=parseInt(pts[2]);
-      var p=calcDayPillar(y2,m2,d2);
-      var stemEl=_STEL[p.stem]||'';
-      var dg=_dayGrade(stemEl,_userYongshin);
-      var mg=(_MOOD_G[row.mood]!==undefined)?_MOOD_G[row.mood]:2;
-      gradeDist[dg]++;
-      var diff=Math.abs(dg-mg);
-      if(diff===0){ totalScore+=2; perfectHit++; }
-      else if(diff===1){ totalScore+=1; nearHit++; }
-      else { missHit++; }
-    });
-    var maxScore=rows.length*2;
-    var pct=maxScore>0?Math.round(totalScore/maxScore*100):0;
-    document.getElementById('accuracyPct').textContent= _userYongshin ? pct+'%' : '—%';
-    document.getElementById('accuracyDesc').textContent= _userYongshin
-      ? '완전 적중 '+perfectHit+'일 · 근접 '+nearHit+'일 · 빗나감 '+missHit+'일'
-      : '사주 분석 후 이용 가능';
-    // 등급 분포 뱃지
-    var gradeHtml='';
-    if (_userYongshin) {
-      [4,3,2,1,0].forEach(function(g){
-        if(gradeDist[g]>0) gradeHtml+='<span style="font-size:11px;padding:3px 8px;border-radius:20px;background:'+_GRADE_COLOR[g]+'22;color:'+_GRADE_COLOR[g]+';border:1px solid '+_GRADE_COLOR[g]+'44;">'+_GRADE_LABEL[g]+' '+gradeDist[g]+'일</span>';
-      });
-    }
-    document.getElementById('accuracyGrade').innerHTML=gradeHtml;
   } catch(e) { document.getElementById('statsTotalDays').textContent='통계를 불러오지 못했어'; }
 }
 
 // ── 유틸 ─────────────────────────────────────────────────────
+window.addEventListener('load', function(){ if (_user && new URLSearchParams(location.search).get('view') === 'check') setView('monthly'); });
 function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
 function showLoginPrompt(containerId) {
   document.getElementById(containerId).innerHTML =

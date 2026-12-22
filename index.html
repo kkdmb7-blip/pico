@@ -5358,6 +5358,15 @@ async function loadMiniScore() {
 
   // 프로필 있음 → 계산
   if (_scoreWrap) _scoreWrap.style.display = '';
+  // 점수 가리고 맞춰보기: 오늘 일기를 쓰기 전에는 점수를 보여주지 않는다
+  if (BlindTest.hidden()) {
+    document.getElementById('scoreLoadingRow').style.display = 'none';
+    document.getElementById('scoreMiniResult').style.display = 'none';
+    var _bp = document.getElementById('scoreLoginPrompt');
+    _bp.style.display = '';
+    _bp.innerHTML = '<p style="margin:0 0 10px;line-height:1.6;word-break:keep-all;">오늘 점수는 가려 두었어요. 일기를 쓰면 열려요.</p><a href="diary.html" style="font-weight:700;color:var(--gold);text-decoration:underline;text-underline-offset:3px;">오늘 일기 쓰기</a>';
+    return;
+  }
   document.getElementById('scoreLoginPrompt').style.display = 'none';
   document.getElementById('scoreLoadingRow').style.display  = 'flex';
   document.getElementById('scoreMiniResult').style.display  = 'none';
@@ -5508,7 +5517,7 @@ async function loadMiniScore() {
 
 }
 </script>
-<script src="score.js?v=3" onload="checkAuth()"></script>
+<script src="score.js?v=4" onload="checkAuth()"></script>
 <script>
 function goScoreQuick() {
   var y = (document.getElementById('quickYear')  || {}).value;

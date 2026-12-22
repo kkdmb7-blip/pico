@@ -167,6 +167,20 @@ nav {
 }
 
 /* BREAKDOWN */
+.five-wrap { margin:0 0 28px; padding:18px 16px; border:1px solid var(--border); border-radius:16px; background:var(--surface); }
+.five-title { font-size:17px; font-weight:700; margin:0 0 4px; color:var(--text); }
+.five-sub, .five-note { font-size:12.5px; line-height:1.6; color:var(--muted); margin:0; word-break:keep-all; }
+.five-row { padding:13px 0; border-bottom:1px solid var(--border); }
+.five-top { display:flex; align-items:baseline; gap:8px; }
+.five-name { font-size:14px; font-weight:700; color:var(--text); flex:1; }
+.five-num { font-size:19px; font-weight:700; }
+.five-tag { font-size:12px; color:var(--muted); min-width:48px; text-align:right; }
+.five-bar { position:relative; height:6px; border-radius:6px; background:rgba(150,140,120,.22); margin:7px 0 8px; }
+.five-bar i { position:absolute; left:0; top:0; height:6px; border-radius:6px; }
+.five-bar b { position:absolute; left:50%; top:-3px; width:1px; height:12px; background:var(--muted); opacity:.7; }
+.five-why { font-size:13px; line-height:1.55; color:var(--text); opacity:.88; word-break:keep-all; }
+.five-note { margin-top:13px; }
+.five-link { display:inline-block; margin-top:12px; font-size:13.5px; font-weight:600; color:var(--gold); text-decoration:underline; text-underline-offset:3px; }
 .breakdown-section { margin-bottom:32px; }
 .breakdown-title {
   font-size:12px; font-weight:700; letter-spacing:1.5px;
@@ -383,10 +397,15 @@ nav {
       <p class="overall-summary" id="overallSummary"></p>
     </div>
 
-    <p style="margin:0 auto 18px;text-align:center;max-width:340px;">
-      <span style="display:block;font-size:13px;font-weight:600;color:var(--gold-deep);line-height:1.6;">⏱ 기문둔갑 · 베딕점성술은 실시간 반영됩니다</span>
-      <span style="display:block;font-size:12px;font-weight:400;color:var(--muted);line-height:1.7;margin-top:4px;">기문은 2시간마다 시(時)가 바뀌고, 베딕은 행성 위치에 따라 점수가 달라질 수 있습니다.</span>
-    </p>
+    <!-- 다섯 가지 나란히 -->
+    <section class="five-wrap">
+      <h2 class="five-title">다섯 가지가 보는 나의 오늘</h2>
+      <p class="five-sub">나의 다른 날들과 견주어 오늘이 얼마나 좋은지예요. 50이 보통이고, 높을수록 좋아요.</p>
+      <div id="fiveList"></div>
+      <p class="five-note">다섯 가지는 서로 다른 나라에서 따로 생긴 방법이라 답이 자주 엇갈려요. 여럿이 같다고 해서 더 정확하다는 뜻은 아니니, 비교하는 재미로 봐 주세요.</p>
+      <a class="five-link" href="diary.html?view=check">점수가 내 하루와 정말 맞는지 확인해 보기</a>
+    </section>
+
 
     <!-- 가중치 칩 -->
     <div class="weight-row">
@@ -402,7 +421,7 @@ nav {
 
     <!-- 분야별 세부 분석 -->
     <div class="breakdown-section">
-      <div class="breakdown-title">엔진별 세부 점수</div>
+      <div class="breakdown-title">분야별로 나눠 보기</div>
       <div class="breakdown-grid" id="breakdownGrid"></div>
     </div>
 
@@ -442,7 +461,7 @@ nav {
   </div>
 </div>
 
-<script src="score.js?v=2"></script>
+<script src="score.js?v=4"></script>
 <script>
 const WORKER_BASE_S = 'https://fortuna.kkdmb7.workers.dev';
 
@@ -479,11 +498,11 @@ function getColor(score) {
   return 'var(--red)';
 }
 function getTag(score) {
-  if (score >= 80) return '매우 좋음';
-  if (score >= 65) return '좋음';
-  if (score >= 50) return '보통';
-  if (score >= 35) return '주의';
-  return '어려움';
+  if (score >= 80) return '아주 좋음';
+  if (score >= 60) return '좋음';
+  if (score >= 40) return '보통';
+  if (score >= 20) return '조심';
+  return '많이 조심';
 }
 
 // 종합 링 애니메이션
@@ -548,6 +567,18 @@ function renderDomainCards(final) {
       animateGauge(document.getElementById('gauge_' + d), score, color, 50);
     }, i * 100);
   });
+}
+
+// 다섯 가지 나란히
+function renderFive(systems) {
+  const NAME = { saju: '사주', qimen: '기문둔갑', vedic: '베딕(인도)', ziwei: '자미두수', astro: '서양 점성술' };
+  document.getElementById('fiveList').innerHTML = Object.keys(NAME).map(k => {
+    const x = systems[k];
+    if (!x) return `<div class="five-row"><div class="five-top"><span class="five-name">${NAME[k]}</span></div><div class="five-why">태어난 시간을 알아야 볼 수 있어요.</div></div>`;
+    const c = getColor(x.score);
+    return `<div class="five-row"><div class="five-top"><span class="five-name">${NAME[k]}</span><span class="five-num" style="color:${c}">${x.score}</span><span class="five-tag">${getTag(x.score)}</span></div>
+      <div class="five-bar"><i style="width:${x.score}%;background:${c}"></i><b></b></div><div class="five-why">${escapeHtml(x.label)} · ${escapeHtml(x.why)}</div></div>`;
+  }).join('');
 }
 
 // 세부 분석 렌더링
@@ -628,7 +659,7 @@ async function sendFeedback(fb) {
         score: _scoreResult ? _scoreResult.overall : 0,
         domain_scores: _scoreResult ? _scoreResult.final : {},
         feedback: fb,
-        engines_used: ['saju','qimen','astro','vedic','ziwei']
+        engines_used: ['saju','qimen','astro','vedic','ziwei','day_v1']
       })
     });
   } catch(e) {}
@@ -663,13 +694,13 @@ function openScoreShareCard() {
   var name = (profile && profile.name) ? profile.name + '님' : '';
 
   var DOMAIN_INFO = {
-    wealth:  { emoji:'<i class="pi pi-coin"></i>', label:'재물' },
-    relation:{ emoji:'<i class="pi pi-heart"></i>️', label:'관계' },
+    money:   { emoji:'<i class="pi pi-coin"></i>', label:'재물' },
+    love:    { emoji:'<i class="pi pi-heart"></i>️', label:'관계' },
     health:  { emoji:'<i class="pi pi-muscle"></i>', label:'건강' },
-    study:   { emoji:'<i class="pi pi-book"></i>', label:'학업' },
+    wisdom:  { emoji:'<i class="pi pi-book"></i>', label:'학업' },
     travel:  { emoji:'<i class="pi pi-rocket"></i>️', label:'이동' },
   };
-  var domains = ['wealth','relation','health','study','travel'];
+  var domains = ['money','love','health','wisdom','travel'];
 
   // 카드 DOM 생성 (오프스크린)
   var card = document.createElement('div');
@@ -859,6 +890,13 @@ async function run() {
     return;
   }
 
+  // 점수 가리고 맞춰보기: 오늘 일기를 쓰기 전에는 보여주지 않는다
+  if (BlindTest.hidden()) {
+    const w = document.getElementById('noProfileWrap'); w.style.display = 'block';
+    w.innerHTML = '<h2>오늘 점수는 가려 두었어요</h2><p>점수를 먼저 보면 하루가 그렇게 느껴지기 쉬워요.<br>오늘 일기를 쓰면 바로 열려요.</p><a href="diary.html" class="btn-go">오늘 일기 쓰기</a>';
+    return;
+  }
+
   document.getElementById('loadingWrap').style.display = 'flex';
 
   let result;
@@ -896,6 +934,7 @@ async function run() {
 
   // 도메인 카드
   renderDomainCards(final);
+  renderFive(result.systems);
 
   // 세부 분석
   renderBreakdown(scores);
