@@ -487,6 +487,10 @@
   }
 
   /* ── 사용자 친화적 요약 카드 ── */
+  .qm-when { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; margin-bottom:12px; }
+  .qm-when-title { font-size:16px; font-weight:800; color:var(--ink); white-space:nowrap; }
+  .qm-when-sub { font-size:12px; color:var(--muted); white-space:nowrap; }
+  .qm-form-title { font-size:13px; font-weight:700; color:var(--ink); margin:24px 0 10px; position:relative; z-index:1; }
   .qm-summary-card {
     display: none;
     flex-direction: column;
@@ -497,7 +501,7 @@
   }
   .qm-summary-card.visible { display: flex; }
   .qm-headline {
-    background: linear-gradient(160deg, #fcf7ea 0%, #f4ecd8 100%);
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 28px 24px;
@@ -706,40 +710,7 @@
 
 <main class="main">
   <h1 class="page-title">기문둔갑 <em>포국반</em></h1>
-  <p class="page-sub">날짜와 시각을 입력하면 시가·일가 기문둔갑 포국을 즉시 확인합니다.</p>
-
-  <div class="form-card">
-    <div class="form-row">
-      <div class="form-group">
-        <label>연도</label>
-        <input type="number" id="inp-year" placeholder="2024">
-      </div>
-      <div class="form-group">
-        <label>월</label>
-        <input type="number" id="inp-month" placeholder="1" min="1" max="12" class="w-sm">
-      </div>
-      <div class="form-group">
-        <label>일</label>
-        <input type="number" id="inp-day" placeholder="1" min="1" max="31" class="w-sm">
-      </div>
-      <div class="form-group">
-        <label>시</label>
-        <input type="number" id="inp-hour" placeholder="0" min="0" max="23" class="w-sm" value="0">
-      </div>
-      <div class="form-group">
-        <label>분</label>
-        <input type="number" id="inp-minute" placeholder="0" min="0" max="59" class="w-sm" value="0">
-      </div>
-      <button class="btn-fetch" id="btn-fetch" onclick="doFetch()">포국 보기</button>
-    </div>
-    <div class="type-toggle">
-      <button class="type-btn"        id="btn-wonmyong" onclick="setType('wonmyong')">원명국</button>
-      <button class="type-btn active" id="btn-siga"     onclick="setType('siga')">시가기문</button>
-      <button class="type-btn"        id="btn-ilga"     onclick="setType('ilga')">일가기문</button>
-      <button class="type-btn"        id="btn-wolga"    onclick="setType('wolga')">월가기문</button>
-      <button class="type-btn"        id="btn-nyeonga"  onclick="setType('nyeonga')">연가기문</button>
-    </div>
-  </div>
+  <p class="page-sub">지금 이 시간, 나에게 맞는 때와 방향을 봅니다.</p>
 
   <div class="status-msg" id="status"></div>
 
@@ -750,6 +721,7 @@
 
   <!-- ── 사용자 친화적 요약 카드 ── -->
   <div class="qm-summary-card" id="qm-summary-card">
+    <div class="qm-when"><span class="qm-when-title" id="qm-when-title"></span><span class="qm-when-sub" id="qm-when-sub"></span></div>
     <div class="qm-headline" id="qm-headline">
       <div id="qm-headline-badge" class="qm-headline-badge"></div>
       <div id="qm-headline-text" class="qm-headline-text"></div>
@@ -864,6 +836,41 @@
 
   </div><!-- /qm-detail-wrap -->
 
+  <div class="qm-form-title" id="qm-form-title">다른 날짜·시각으로 보기</div>
+  <div class="form-card">
+    <div class="form-row">
+      <div class="form-group">
+        <label>연도</label>
+        <input type="number" id="inp-year" placeholder="2024">
+      </div>
+      <div class="form-group">
+        <label>월</label>
+        <input type="number" id="inp-month" placeholder="1" min="1" max="12" class="w-sm">
+      </div>
+      <div class="form-group">
+        <label>일</label>
+        <input type="number" id="inp-day" placeholder="1" min="1" max="31" class="w-sm">
+      </div>
+      <div class="form-group">
+        <label>시</label>
+        <input type="number" id="inp-hour" placeholder="0" min="0" max="23" class="w-sm" value="0">
+      </div>
+      <div class="form-group">
+        <label>분</label>
+        <input type="number" id="inp-minute" placeholder="0" min="0" max="59" class="w-sm" value="0">
+      </div>
+      <button class="btn-fetch" id="btn-fetch" onclick="doFetch(true)">포국 보기</button>
+    </div>
+    <div class="type-toggle">
+      <button class="type-btn"        id="btn-wonmyong" onclick="setType('wonmyong')">원명국</button>
+      <button class="type-btn active" id="btn-siga"     onclick="setType('siga')">시가기문</button>
+      <button class="type-btn"        id="btn-ilga"     onclick="setType('ilga')">일가기문</button>
+      <button class="type-btn"        id="btn-wolga"    onclick="setType('wolga')">월가기문</button>
+      <button class="type-btn"        id="btn-nyeonga"  onclick="setType('nyeonga')">연가기문</button>
+    </div>
+  </div>
+
+
   <!-- 기문 정밀 리포트 추천 -->
   <div id="qimenReportSuggestWrap" style="display:none;padding:24px 20px 16px;max-width:520px;margin:0 auto;">
     <div style="font-family:'PicoSerif','Noto Serif KR',serif;font-size:16px;font-weight:800;color:#8a2a1c;margin-bottom:4px;">이 포국으로 정밀 리포트 받기</div>
@@ -943,9 +950,10 @@ function applyQimenI18n() {
   var _st = function(sel,txt){var el=_qs(sel);if(el)el.textContent=txt;};
   var _sh = function(sel,html){var el=_qs(sel);if(el)el.innerHTML=html;};
   _sh('.page-title','奇門遁甲 <em>布局盤</em>');
-  _st('.page-sub','日付と時刻を入力すると時家·日家の奇門遁甲布局をすぐに確認できます。');
+  _st('.page-sub','今この時間、自分に合うタイミングと方位を見ます。');
   var fLabels=_qsa('.form-group label'),fTexts=['年','月','日','時','分'];
   fLabels.forEach(function(el,i){if(fTexts[i])el.textContent=fTexts[i];});
+  _st('#qm-form-title','別の日付·時刻で見る');
   var fb=document.getElementById('btn-fetch');if(fb)fb.textContent='布局を見る';
   var typeMap={wonmyong:'本命局',siga:'時家奇門',ilga:'日家奇門',wolga:'月家奇門',nyeonga:'年家奇門'};
   Object.keys(typeMap).forEach(function(k){var el=document.getElementById('btn-'+k);if(el)el.textContent=typeMap[k];});
@@ -1185,7 +1193,27 @@ async function fetchSaju(year, month, day, hour, minute) {
   } catch(e) { console.error('사주 로드 오류', e); }
 }
 
-async function doFetch() {
+// 서버(/qimen)와 같은 시간대 계산: 한국시각 - 30분
+function qmShiIdx(h, m) { return Math.floor((Math.floor(((h * 60 + m - 30 + 1440) % 1440) / 60) + 1) / 2) % 12; }
+var _qmShowingNow = false; // 지금 시간대의 시가기문을 보고 있는지
+function updateQmWhen(y, mo, d, h, mi) {
+  var ja = QIMEN_LANG === 'ja', n = new Date();
+  var isToday = y === n.getFullYear() && mo === n.getMonth() + 1 && d === n.getDate();
+  _qmShowingNow = currentType === 'siga' && isToday && qmShiIdx(h, mi) === qmShiIdx(n.getHours(), n.getMinutes());
+  var hasMe = !!window._memoxBirthParams;
+  try { var p = JSON.parse(localStorage.getItem('pico_profile')); hasMe = hasMe || !!(p && p.year); } catch(e) {}
+  var names = ja ? {wonmyong:'本命局',siga:'時家奇門',ilga:'日家奇門',wolga:'月家奇門',nyeonga:'年家奇門'}
+                 : {wonmyong:'원명국',siga:'시가기문',ilga:'일가기문',wolga:'월가기문',nyeonga:'연가기문'};
+  var title = names[currentType];
+  if (_qmShowingNow) title = ja ? (hasMe ? '今この時間、私の奇門' : '今この時間の奇門') : (hasMe ? '지금 이 시간, 나의 기문' : '지금 이 시간의 기문');
+  else if (currentType === 'ilga' && isToday) title = ja ? '今日の奇門' : (hasMe ? '나의 오늘 기문' : '오늘의 기문');
+  var sub = y + '.' + mo + '.' + d;
+  if (currentType === 'siga' || currentType === 'wonmyong') sub += ' ' + String(h).padStart(2,'0') + ':' + String(mi).padStart(2,'0');
+  document.getElementById('qm-when-title').textContent = title;
+  document.getElementById('qm-when-sub').textContent = sub;
+}
+
+async function doFetch(scrollUp) {
   const year   = parseInt(document.getElementById('inp-year').value);
   const month  = parseInt(document.getElementById('inp-month').value);
   const day    = parseInt(document.getElementById('inp-day').value);
@@ -1204,7 +1232,10 @@ async function doFetch() {
 
   // URL: wonmyong 유지 / API: wonmyong → siga
   const apiType = currentType === 'wonmyong' ? 'siga' : currentType;
-  history.replaceState(null, '', '?' + new URLSearchParams({year, month, day, hour, minute, type: currentType}).toString());
+  const urlSp = new URLSearchParams({year, month, day, hour, minute, type: currentType});
+  // 다른 사람 생년월일을 보는 중이면 새로고침해도 성별이 남게
+  if (window._qimenUrlGender && _birthDateParams && year < 2010 && parseInt(_birthDateParams.year) === year) urlSp.set('gender', window._qimenUrlGender);
+  history.replaceState(null, '', '?' + urlSp.toString());
   const apiSp = new URLSearchParams({year, month, day, hour, minute, type: apiType});
 
   try {
@@ -1215,7 +1246,9 @@ async function doFetch() {
     }
     const data = await res.json();
     hideStatus();
+    updateQmWhen(year, month, day, hour, minute);
     renderResult(data);
+    if (scrollUp) document.getElementById('qm-summary-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (e) {
     showStatus((QIMEN_LANG === 'ja' ? '布局計算エラー: ' : '포국 계산 오류: ') + e.message, true);
     console.error(e);
@@ -2504,39 +2537,25 @@ applyQimenI18n();
 // bfcache 복원 시 강제 새로고침 (이전 명국이 그대로 보이는 문제 방지)
 window.addEventListener('pageshow', function(e) { if (e.persisted) location.reload(); });
 
-// 시가기문: 시주 변경 감지 → 자동 재조회
+// 시간대가 바뀌면 자동으로 다시 조회 (한국시각 그대로 보낸다 — 보정은 서버가 한다)
 (function() {
-  function _getTSTSiju() {
-    var now = new Date();
-    var kstH = now.getHours(), kstM = now.getMinutes();
-    var doy = Math.floor((now - new Date(now.getFullYear(),0,0))/86400000);
-    var B = 2*Math.PI*(doy-81)/365;
-    var eot = 9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
-    var tstMin = kstH*60+kstM-32+eot;
-    if(tstMin<0)tstMin+=1440;
-    var h=Math.floor(tstMin/60)%24;
-    return h%2===1?h:(h===0?23:h-1);
-  }
-  var _lastSiju = _getTSTSiju();
-  setInterval(function() {
-    if(currentType !== 'siga') return;
-    var cur = _getTSTSiju();
-    if(cur !== _lastSiju) {
-      _lastSiju = cur;
+  function curShi() { var n = new Date(); return qmShiIdx(n.getHours(), n.getMinutes()); }
+  var _lastShi = curShi();
+  setInterval(async function() {
+    var cur = curShi();
+    if (cur === _lastShi) return;
+    _lastShi = cur;
+    // 다른 날짜·시각을 보고 있으면 그 화면은 그대로 둔다
+    if (currentType === 'siga' && _qmShowingNow) {
       var now = new Date();
-      var kstH = now.getHours(), kstM = now.getMinutes();
-      var doy = Math.floor((now-new Date(now.getFullYear(),0,0))/86400000);
-      var B = 2*Math.PI*(doy-81)/365;
-      var eot = 9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
-      var tstMin = kstH*60+kstM-32+eot;
-      if(tstMin<0)tstMin+=1440;
-      document.getElementById('inp-hour').value = Math.floor(tstMin/60)%24;
-      document.getElementById('inp-minute').value = Math.round(tstMin%60);
       document.getElementById('inp-year').value = now.getFullYear();
-      document.getElementById('inp-month').value = now.getMonth()+1;
+      document.getElementById('inp-month').value = now.getMonth() + 1;
       document.getElementById('inp-day').value = now.getDate();
-      doFetch();
+      document.getElementById('inp-hour').value = now.getHours();
+      document.getElementById('inp-minute').value = now.getMinutes();
+      await doFetch();
     }
+    if (window._loadHourlyYun) window._loadHourlyYun();
   }, 60000);
 })();
 
@@ -3024,6 +3043,9 @@ function shareQimenKakao() {
     var userDayEl = null, userDayStem = '', ymGong = 0;
     var profile = null;
     var _urlGender = window._qimenUrlGender || null;
+    if (!_urlGender) { // 주소에 성별이 없으면 저장된 프로필 성별을 쓴다
+      try { var _gp = JSON.parse(localStorage.getItem('pico_profile')); if (_gp && /^(f|여)/i.test(_gp.gender || '')) _urlGender = 'female'; } catch(e) {}
+    }
 
     // 메목스에서 넘어온 생년월일 (initFromUrl에서 미리 저장)
     if (window._memoxBirthParams) {
@@ -3161,6 +3183,7 @@ function shareQimenKakao() {
     // 현재 시간대 하이라이트만 (스크롤은 하지 않음)
   }
 
+  window._loadHourlyYun = loadHourlyYun;
   loadHourlyYun();
 })();
 </script>
