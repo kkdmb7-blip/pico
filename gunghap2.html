@@ -555,7 +555,7 @@ async function startAnalysis() {
     document.getElementById('loadSection').style.display = 'none';
     document.getElementById('formSection').style.display = 'block';
     document.getElementById('analyzeBtn').disabled = false;
-    showErr('errBox', '오류: ' + (e.message || '분석 중 문제가 발생했습니다.'));
+    showErr('errBox', /AI|500|502|503|fetch|파싱/i.test(e.message||'') ? '지금 AI 풀이가 잠시 멈췄어요. 잠시 뒤 다시 눌러 주세요.' : '계산하다 문제가 생겼어요. 생일을 확인하고 다시 눌러 주세요.');  // 12-22: 개발자 말 대신
   }
 }
 
@@ -718,7 +718,9 @@ async function unlockPremium() {
     document.getElementById('loadText').textContent = '상세 리포트를 생성 중…';
     setStep(4);
 
-    var detail = await fetchPremiumDetail();
+    var detail;
+    try { detail = await fetchPremiumDetail(); }
+    catch (genErr) { genErr._refunded = await refundOrb(ok); throw genErr; }
     document.getElementById('loadSection').style.display = 'none';
     renderPremium(detail);
     document.getElementById('premSection').style.display = 'block';
@@ -727,7 +729,7 @@ async function unlockPremium() {
     document.getElementById('loadSection').style.display = 'none';
     document.getElementById('freeSection').style.display = 'block';
     btn.disabled = false; btn.innerHTML = '상세 분석 보기 <span class="orb-cost">300 Orb</span>';
-    showErr('errBox2', '오류: ' + (e.message || '상세 분석 실패'));
+    showErr('errBox2', e && e._refunded ? '자세한 풀이를 만들지 못해 300 Orb 를 돌려드렸어요. 잠시 뒤 다시 눌러 주세요.' : '자세한 풀이를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.');
   }
 }
 
@@ -745,11 +747,24 @@ async function deductOrb(cost) {
       return false;
     }
     if (!resp.ok || !data.ok) throw new Error('Orb 차감 실패: ' + (data.error || resp.status));
-    return true;
+    return data.orb_ticket || true;
   } catch(e) {
     showErr('errBox2', 'Orb 차감 실패: ' + (e.message || e));
     return false;
   }
+}
+
+// 풀이가 실패하면 차감 때 받은 사용권으로 돌려받는다 (worker /me/orb-refund)
+async function refundOrb(ticket) {
+  if (typeof ticket !== 'string') return false;
+  try {
+    var rf = await fetch('https://fortuna.kkdmb7.workers.dev/me/orb-refund', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user_id: _user.id, orb_ticket: ticket, reason: '궁합 상세 풀이 실패 자동 환불' })
+    });
+    var d = await rf.json().catch(function(){ return {}; });
+    return !!d.ok;
+  } catch (_) { return false; }
 }
 
 async function fetchPremiumDetail() {

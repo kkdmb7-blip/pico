@@ -2522,8 +2522,8 @@ function onAiAnalysisClick() {
       btn.disabled = false;
       return;
     }
-    deductOrb(user.id, 300).then(function() {
-      runAiAnalysis();
+    deductOrb(user.id, 300).then(function(d) {
+      runAiAnalysis(d && d.orb_ticket);
     }).catch(function(e) {
       showToast(e.message || '차감 중 오류가 발생했습니다', true);
       btn.disabled = false;
@@ -2534,7 +2534,7 @@ function onAiAnalysisClick() {
   });
 }
 
-function runAiAnalysis() {
+function runAiAnalysis(orbTicket) {
   var btn = document.getElementById('btnAiAnalysis');
   var resultEl = document.getElementById('aiAnalysisResult');
   btn.textContent = '분석 중...';
@@ -2595,6 +2595,7 @@ function runAiAnalysis() {
   })
   .then(function(d){
     var text = (d && (d.reply || d.content || d.text)) || '';
+    if (text.trim().length < 50) throw new Error('빈 응답');
     var esc = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     var html = esc.replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--gold);">$1</strong>');
     resultEl.innerHTML = html;
@@ -2604,9 +2605,18 @@ function runAiAnalysis() {
   })
   .catch(function(err) {
     console.error('AI 심층분석 오류:', err);
-    showToast('분석 오류: ' + (err && err.message ? err.message : '네트워크 확인') , true);
+    resultEl.style.display = 'none';
     btn.textContent = 'AI 심층분석 · 300 Orb';
     btn.disabled = false;
+    // 풀이가 실패하면 차감 때 받은 사용권으로 300 Orb 를 돌려받는다
+    var u = null; try { u = JSON.parse(localStorage.getItem('pico_user')); } catch(e) {}
+    if (!orbTicket || !u) { showToast('지금 AI 풀이가 잠시 멈췄어요. 잠시 뒤 다시 눌러 주세요.', true); return; }
+    fetch('https://fortuna.kkdmb7.workers.dev/me/orb-refund', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user_id: u.id, orb_ticket: orbTicket, reason: '이름 AI 심층분석 실패 자동 환불' })
+    }).then(function(r){ return r.json(); }).catch(function(){ return {}; }).then(function(rd) {
+      showToast(rd && rd.ok ? 'AI 풀이를 만들지 못해 300 Orb 를 돌려드렸어요. 잠시 뒤 다시 눌러 주세요.' : '지금 AI 풀이가 잠시 멈췄어요. 잠시 뒤 다시 눌러 주세요.', true);
+    });
   });
 }
 
