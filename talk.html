@@ -118,7 +118,7 @@
     <div class="two">
       <div><label for="sName">이름 (안 넣어도 돼요)</label><input id="sName" placeholder="뭐라고 부를까요"></div>
       <div><label for="sGender">성별</label>
-        <select id="sGender"><option value="F">여자</option><option value="M">남자</option></select></div>
+        <select id="sGender"><option value="">골라 주세요</option><option value="F">여자</option><option value="M">남자</option></select></div>
     </div>
 
     <label for="sDate">생일 (양력)</label>
@@ -172,6 +172,7 @@
         $('sTime').value = String(p.hour).padStart(2, '0') + ':' + String(p.minute || 0).padStart(2, '0');
       }
       if (p.gender === 'M' || p.gender === 'male') $('sGender').value = 'M';
+      else if (p.gender === 'F' || p.gender === 'female') $('sGender').value = 'F';
       $('cta').textContent = '바로 걸기';
     }
   } catch (e) {}
@@ -202,6 +203,7 @@
     var age = ageOf(y, m, d);
     if (age < 0 || y < 1900) { fail('생일을 다시 봐 주세요.'); return; }
     if (age < 15) { fail('만 15세부터 쓸 수 있어요. 조금만 더 기다려 주세요.'); return; }
+    if (!$('sGender').value) { fail('성별을 골라 주세요.'); return; }   // 12-23 처음부터 '여자'로 골라져 있던 것
 
     var t = $('sTime').value;            // '' 이면 시 모름
     var hh = t ? Number(t.split(':')[0]) : '';

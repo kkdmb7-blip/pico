@@ -147,7 +147,7 @@
 <div class="wrap">
   <div class="top"><a href="index.html" style="font-family:'PicoSerif','Noto Serif KR',serif;font-weight:700;font-size:15px;letter-spacing:2px;color:#e9d9b0;text-decoration:none;display:inline-flex;align-items:center"><img src="img/goddess/goddess-logo.webp" alt="" style="height:30px;width:auto;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(60,30,10,.35)) brightness(.78);vertical-align:middle;margin-right:8px">FORTUNA</a><a class="back" href="index.html">처음으로</a></div>
   <h1>AI 상담사와 통화</h1>
-  <div class="sub">전화는 사람이 아니라 AI가 받아요.<br><b>첫 3분 무료</b> · 이어서 하면 30초에 25 Orb</div>
+  <div class="sub">전화는 사람이 아니라 AI가 받아요.<br><b>첫 3분 무료</b> · 이어서 하면 <span style="white-space:nowrap">30초에 25 Orb</span> <span style="white-space:nowrap">(1분 500원쯤)</span></div>
   <div class="sub testonly">시험용 화면 — 손님에게는 아직 보이지 않아요.</div>
 
   <div class="card" id="form">
@@ -164,7 +164,7 @@
     </select>
     <div class="row">
       <div><label>이름(선택)</label><input id="fName" placeholder="예: 찬희"></div>
-      <div><label>성별</label><select id="fGender"><option value="male">남</option><option value="female">여</option></select></div>
+      <div><label>성별</label><select id="fGender"><option value="">골라 주세요</option><option value="male">남</option><option value="female">여</option></select></div>
     </div>
     <div class="row">
       <div><label>생년월일(양력)</label><input id="fDate" type="date"></div>
@@ -316,7 +316,7 @@
     if (!d[0] || !d[2]) return;
     try {
       localStorage.setItem('pico_profile', JSON.stringify({ name: $('fName').value.trim(), year: d[0], month: d[1], day: d[2],
-        hour: t ? Number(t.split(':')[0]) : '', minute: t ? Number(t.split(':')[1]) : '', gender: $('fGender').value === 'female' ? 'F' : 'M' }));
+        hour: t ? Number(t.split(':')[0]) : '', minute: t ? Number(t.split(':')[1]) : '', gender: $('fGender').value === 'female' ? 'F' : $('fGender').value === 'male' ? 'M' : ((JSON.parse(localStorage.getItem('pico_profile') || 'null') || {}).gender || '') }));
     } catch (e) {}
   }
   function paintStart() {
@@ -346,6 +346,7 @@
       $('fDate').value = p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0');
       if (p.hour != null && p.hour !== '') $('fTime').value = String(p.hour).padStart(2, '0') + ':' + String(p.minute || 0).padStart(2, '0');
       if (p.gender === 'F' || p.gender === 'female') $('fGender').value = 'female';
+      else if (p.gender === 'M' || p.gender === 'male') $('fGender').value = 'male';
     }
   } catch (e) {}
 
@@ -864,6 +865,7 @@
   // 통화 시작 = 요금 먼저 연다. 무료 3분도 카카오 로그인이 있어야 한다(12-21).
   $('bStart').onclick = function () {
     if (!$('fDate').value) { alert('생년월일을 넣어 주세요.'); return; }
+    if (!$('fGender').value) { alert('성별을 골라 주세요.'); $('fGender').focus(); return; }   // 12-23 처음부터 '남'이 골라져 있어 여성 손님 풀이가 틀어질 수 있던 것
     var bd = $('fDate').value.split('-').map(Number), nw = new Date();
     var age = nw.getFullYear() - bd[0] - ((nw.getMonth() + 1) * 100 + nw.getDate() < bd[1] * 100 + bd[2] ? 1 : 0);
     if (age < 15) { alert('만 15세부터 쓸 수 있어요.'); return; }
