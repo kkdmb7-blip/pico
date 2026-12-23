@@ -60,7 +60,7 @@
     /* 세로로 쌓는 카드: 왼쪽 사람 그림, 오른쪽 이름·한마디·단추 (12-22 사장님: 얼굴만 있는 줄은 너무 간략) */
     '.cast-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:12px}' +
     '.cast-row{display:flex;overflow:hidden;background:#1a1e2b;border:1px solid rgba(201,164,92,.24);border-radius:16px;min-height:188px}' +
-    '.cast-pic{flex:0 0 36%;width:36%;max-width:188px;height:auto;min-height:100%;object-fit:cover;object-position:50% 20%;display:block;border-right:1px solid rgba(201,164,92,.14)}' +
+    '.cast-pic{flex:0 0 36%;width:36%;max-width:188px;height:auto;min-height:100%;object-fit:cover;object-position:50% 20%;display:block;border-right:1px solid rgba(201,164,92,.14);filter:saturate(.72) brightness(.9) contrast(1.03)}' +
     '.cast-tx{flex:1;min-width:0;padding:16px;display:flex;flex-direction:column}' +
     '.cast-open{display:block;width:100%;padding:0;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}' +
     '.cast-open em{display:block;font-style:normal;font-size:12.5px;line-height:1.4;color:#d9b876}.cast-open b{display:block;font-family:"PicoSerif","Noto Serif KR",serif;font-size:19px;line-height:1.4;letter-spacing:-.03em;color:#ece4d2;white-space:nowrap}' +

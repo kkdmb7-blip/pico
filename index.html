@@ -29,7 +29,7 @@
 <!-- 12-22: 글꼴 목록 550KB 가 화면 그리기를 막던 것 — 제목은 마루부리·본문은 Pretendard 라 Noto 는 예비로만, 늦게 받는다. 일본어일 때만 JP -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<script>try{if(localStorage.getItem('pico_lang')==='ja'||new URLSearchParams(location.search).get('lang')==='ja'){document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">');}}catch(e){}</script>
+<script>/* 12-23 일본어 모드 숨김(사장님): 예전에 일본어로 바꿔 둔 사람도 한국어로 */try{if(localStorage.getItem('pico_lang')==='ja')localStorage.setItem('pico_lang','ko');}catch(e){}</script>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" integrity="sha384-TiCUE00h649CAMonG018J2ujOgDKW/kVWlChEuu4jK2vxfAAD0eZxzCKakxg55G4" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1201,7 +1201,7 @@
   <div data-ask="all"></div>
 </section>
 <script src="/aicall-config.js?v=3"></script>
-<script src="/ask-counselors.js?v=15"></script>
+<script src="/ask-counselors.js?v=16"></script>
 </div><!-- /tabAsk -->
 
 <!-- TAB: 운세 = 혼자 보는 것 전부. 예전 홈 자리라 이름이 tabHome 이다 -->
