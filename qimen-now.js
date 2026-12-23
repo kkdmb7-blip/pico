@@ -132,6 +132,16 @@
       var got = await Promise.all([day(d0), person(who)]);
       if (turn !== box._turn) return null;   // 그 사이 다른 날짜를 눌렀으면 버린다
       var list = got[0], me = got[1], d = list[cur], r = read(d, me), nx = nextGood(list, me, cur);
+      // 12-23: 밤에는 '이날은 더 없어요'만 나오던 것 → 다음 날 첫 좋은 시간
+      var nxTxt = nx < 0 ? T.none : range(nx);
+      if (nx < 0 && isNow) {
+        try {
+          var d1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1), l1 = await day(d1);
+          if (turn !== box._turn) return null;
+          nxTxt = JA ? '明日までありません' : '내일까지는 없어요';
+          for (var j = 0; j < 12; j++) if (read(l1[j], me).grade >= 3) { nxTxt = (j === 0 ? (JA ? '今夜 ' : '오늘 밤 ') : (JA ? '明日 ' : '내일 ')) + range(j); break; }
+        } catch (e2) {}
+      }
       var md = JA ? (d0.getMonth() + 1) + '月' + d0.getDate() + '日' : (d0.getMonth() + 1) + '월 ' + d0.getDate() + '일';
       var h = '<div class="qn-card"><div class="qn-top"><span>' + (isNow ? '' : md + ' ') + range(cur) + '</span><span class="qn-g qn-g' + r.grade + '">' + G[r.grade] + '</span></div>'
         + '<div class="qn-head">' + HEAD[r.grade] + '</div>'
@@ -141,7 +151,7 @@
         + '<div class="qn-row"><dt>' + T.bad + '</dt><dd>' + DIR[r.bad] + T.side + '</dd></div>'
         + '<div class="qn-row"><dt>' + T.act + '</dt><dd>' + ACT[r.door] + '</dd></div>'
         + (WARN[r.door] ? '<div class="qn-row"><dt>' + T.warn + '</dt><dd>' + WARN[r.door] + '</dd></div>' : '')
-        + '<div class="qn-row"><dt>' + T.next + '</dt><dd>' + (nx < 0 ? T.none : range(nx)) + '</dd></div></dl></div>'
+        + '<div class="qn-row"><dt>' + T.next + '</dt><dd>' + nxTxt + '</dd></div></dl></div>'
         + '<div class="qn-sec"><span>' + (isNow ? T.list : T.day) + '</span>' + (isNow && cur > 0 ? '<button type="button">' + T.past + '</button>' : '') + '</div><div class="qn-list">';
       list.forEach(function (x, i) {
         var past = isNow && i < cur, q = read(x, me);
