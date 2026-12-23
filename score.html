@@ -697,7 +697,8 @@ function escapeHtml(s) {
 function openScoreShareCard() {
   if (!_scoreResult) return;
   _ssmCanvas = null;
-  var { final, overall, today } = _scoreResult;
+  var { final, overall, today, summary } = _scoreResult;
+  var _sumTxt = String(summary || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();   // 12-23: 빈 가운데에 오늘 한 줄
   var profile = getProfileFromUrl() || getStoredProfile();
   var name = (profile && profile.name) ? profile.name + '님' : '';
 
@@ -736,7 +737,6 @@ function openScoreShareCard() {
     var info = DOMAIN_INFO[d]; var v = final[d]||50;
     var c = v>=80?'#7a5e1c':v>=60?'#2f7a55':v>=40?'#355f9a':'#a33838';
     return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">' +
-      '<span style="font-size:16px;width:22px;text-align:center;color:#7a5e1c;">'+info.emoji+'</span>' +
       '<span style="font-size:12px;color:#4a3a2a;width:32px;">'+info.label+'</span>' +
       '<div style="flex:1;background:rgba(80,55,30,0.10);border-radius:100px;height:8px;overflow:hidden;">' +
         '<div style="width:'+v+'%;height:8px;border-radius:100px;background:'+c+';"></div>' +
@@ -752,9 +752,10 @@ function openScoreShareCard() {
     '</div>' +
     '<div style="position:relative;z-index:1;text-align:center;margin-bottom:36px;">' +
       (name ? '<div style="font-size:13px;color:#5a4830;margin-bottom:6px;">'+escapeHtml(name)+'</div>' : '') +
-      '<div style="font-size:11px;letter-spacing:0.2em;color:#6a4f0c;margin-bottom:14px;">'+today+' 운세 점수</div>' +
+      '<div style="font-size:11px;letter-spacing:0.2em;color:#5a4830;margin-bottom:14px;">'+today+' 운세 점수</div>' +
       '<div style="font-family:\'PicoSerif\',\'Playfair Display\',\'Noto Serif KR\',serif;font-size:88px;font-weight:700;color:'+overallColor+';line-height:1;">'+overall+'</div>' +
       '<div style="font-size:13px;color:#5a4830;margin-top:6px;">/ 100점</div>' +
+      (_sumTxt ? '<div style="font-size:15px;color:#4a3a2a;line-height:1.65;margin:22px auto 0;max-width:400px;word-break:keep-all;">'+escapeHtml(_sumTxt)+'</div>' : '') +
     '</div>' +
     '<div style="position:relative;z-index:1;width:100%;padding:0 8px;box-sizing:border-box;flex:1;">' + barsHtml + '</div>' +
     '<div style="position:relative;z-index:1;text-align:center;margin-top:24px;">' +
