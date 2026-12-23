@@ -787,12 +787,12 @@ function renderZiweiPatternBadges(d) {
     html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:' + (sihuaCross.length ? '12px' : '0') + ';">';
     patterns.forEach(function(p) {
       var name = p.name || '';
-      var note = p.desc || '';
+      var note = [p.desc || p.description, p.doc].filter(Boolean).join('\n\n');   // 12-23 서버는 description·doc 로 보냄
       var isAuspicious = (p.type === 'auspicious');
       var bg = isAuspicious ? 'rgba(123,94,167,0.13)' : (p.type === 'inauspicious' ? 'rgba(169,74,58,0.10)' : 'rgba(110,110,140,0.10)');
       var bd = isAuspicious ? 'rgba(123,94,167,0.35)' : (p.type === 'inauspicious' ? 'rgba(169,74,58,0.30)' : 'rgba(110,110,140,0.30)');
       var fg = isAuspicious ? '#4a3173' : (p.type === 'inauspicious' ? '#8a3a2a' : '#4a4a5a');
-      html += '<span title="' + escAttr(note) + '" style="display:inline-flex;align-items:center;gap:4px;padding:5px 11px;background:' + bg + ';border:1px solid ' + bd + ';border-radius:14px;font-size:11.5px;font-weight:700;color:' + fg + ';cursor:default;">'
+      html += '<span class="zw-gk" role="button" tabindex="0" title="' + escAttr(note) + '" data-note="' + escAttr(name + ' — ' + note) + '" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:5px 11px;background:' + bg + ';border:1px solid ' + bd + ';border-radius:14px;font-size:11.5px;font-weight:700;color:' + fg + ';cursor:default;">'
         + name + '</span>';
     });
     html += '</div>';
@@ -802,20 +802,28 @@ function renderZiweiPatternBadges(d) {
     html += '<div style="display:flex;flex-wrap:wrap;gap:6px;">';
     sihuaCross.forEach(function(c) {
       var name = c.name || '';
-      var note = c.desc || '';
+      var note = [c.desc || c.description, c.doc].filter(Boolean).join('\n\n');   // 12-23 서버는 description·doc 로 보냄
       var isAuspicious = (c.type === 'auspicious');
       var bg = isAuspicious ? 'rgba(154,122,38,0.10)' : 'rgba(169,74,58,0.10)';
       var bd = isAuspicious ? 'rgba(154,122,38,0.32)' : 'rgba(169,74,58,0.30)';
       var fg = isAuspicious ? '#7a5e1c' : '#8a3a2a';
-      html += '<span title="' + escAttr(note) + '" style="display:inline-flex;align-items:center;gap:4px;padding:5px 11px;background:' + bg + ';border:1px solid ' + bd + ';border-radius:14px;font-size:11.5px;font-weight:700;color:' + fg + ';cursor:default;">'
+      html += '<span class="zw-gk" role="button" tabindex="0" title="' + escAttr(note) + '" data-note="' + escAttr(name + ' — ' + note) + '" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:5px 11px;background:' + bg + ';border:1px solid ' + bd + ';border-radius:14px;font-size:11.5px;font-weight:700;color:' + fg + ';cursor:default;">'
         + '<i class="pi pi-bolt" style="font-size:9px;"></i> ' + name + '</span>';
     });
     html += '</div>';
   }
 
-  html += '<div style="margin-top:10px;font-size:10.5px;color:rgba(74,49,115,0.55);line-height:1.5;">' + (ZIWEI_LANG === 'ja' ? '吉格は紫/金 · 凶格は赤 · ホバーで原文 · 詳細は <a href="report.html?type=ziwei_full" style="color:#7a5e1c;font-weight:700;">紫微斗数 深層レポート</a> で' : '길격은 보라/금 · 흉격은 적색 · 호버하면 자미두수전서 본문 · 자세한 풀이는 <a href="report.html?type=ziwei_full" style="color:#7a5e1c;font-weight:700;">자미두수 심층 리포트</a> 에서') + '</div>';
+  html += '<div style="margin-top:10px;font-size:10.5px;color:rgba(74,49,115,0.55);line-height:1.5;">' + (ZIWEI_LANG === 'ja' ? '吉格は紫/金 · 凶格は赤 · 押すと原文' : '길격은 보라/금 · 흉격은 빨강 · 누르면 자미두수전서 본문') + '</div>';
 
+  html += '<div class="zw-gk-note" hidden style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(123,94,167,0.08);font-size:12.5px;line-height:1.65;color:var(--text);white-space:pre-line;"></div>';
   section.innerHTML = html;
+  // 12-23 폰에선 마우스 올리기가 없어서 눌러야 풀이가 보이게
+  section.addEventListener('click', function (e) {
+    var t = e.target.closest('.zw-gk'); if (!t) return;
+    var box = section.querySelector('.zw-gk-note'); if (!box) return;
+    var same = !box.hidden && box.dataset.cur === t.dataset.note;
+    box.textContent = t.dataset.note; box.dataset.cur = t.dataset.note; box.hidden = same;
+  });
   container.parentNode.insertBefore(section, container.nextSibling);
 }
 
