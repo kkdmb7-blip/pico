@@ -46,10 +46,10 @@
   }
   var css = document.createElement('style');
   css.textContent = '[data-ask],[data-me]{font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif}[data-me] a,[data-ask] a{text-decoration:none!important}[data-ask] p{margin:0}' +
-    '.ask-card{background:#1a1e2b;border:1px solid rgba(201,164,92,.22);border-radius:16px;padding:2px 16px}' +
-    '.ask-row{display:flex;align-items:center;gap:12px;padding:15px 0;border-top:1px solid rgba(201,164,92,.16)}.ask-row:first-child{border-top:0}' +
-    '.ask-tx{flex:1;min-width:0}.ask-tx b{display:block;font-size:16px;line-height:1.4;color:#ece4d2;font-weight:700}.ask-tx small{display:block;font-size:13px;line-height:1.5;color:#a59d8c;margin-top:2px}' +
-    '.ask-btn{flex:none;white-space:nowrap;font-size:14px;font-weight:700;color:#e9d9b0;padding:8px 13px;border-radius:10px;border:1px solid rgba(201,164,92,.4);background:rgba(201,164,92,.08)}' +
+    '.ask-card{background:#1a1e2b;border:1px solid rgba(201,164,92,.22);border-radius:16px;padding:4px 16px}' +
+    '.ask-row{display:flex;align-items:center;gap:12px;padding:16px 0;border-top:1px solid rgba(201,164,92,.16)}.ask-row:first-child{border-top:0}' +
+    '.ask-tx{flex:1;min-width:0}.ask-tx b{display:block;font-size:16px;line-height:1.4;color:#ece4d2;font-weight:700}.ask-tx small{display:block;font-size:13px;line-height:1.5;color:#a59d8c;margin-top:4px}' +
+    '.ask-btn{flex:none;white-space:nowrap;font-size:14px;font-weight:600;color:#e9d9b0;padding:8px 12px;border-radius:10px;border:1px solid rgba(201,164,92,.4);background:rgba(201,164,92,.08)}' +
     '.ask-on{color:#8fc48a!important}' +
     '.cast-sub{font-size:14px;line-height:1.6;color:#a59d8c;padding:0 4px 16px}' +
     '.cast-faces{display:flex;gap:2px;justify-content:space-between;padding:0 0 16px}.cast-faces a{flex:1 1 0;min-width:0;text-align:center;-webkit-tap-highlight-color:transparent}' +
@@ -59,19 +59,19 @@
     '.cast-mini .cast-faces img{border-color:rgba(201,164,92,.55)}.cast-mini .cast-faces span{color:#cfc6b2}' +
     /* 세로로 쌓는 카드: 왼쪽 사람 그림, 오른쪽 이름·한마디·단추 (12-22 사장님: 얼굴만 있는 줄은 너무 간략) */
     '.cast-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:12px}' +
-    '.cast-row{display:flex;overflow:hidden;background:#1a1e2b;border:1px solid rgba(201,164,92,.24);border-radius:18px;min-height:186px}' +
-    '.cast-pic{flex:0 0 36%;width:36%;max-width:190px;height:auto;min-height:100%;object-fit:cover;object-position:50% 20%;display:block;border-right:1px solid rgba(201,164,92,.14)}' +
-    '.cast-tx{flex:1;min-width:0;padding:15px 14px 14px 16px;display:flex;flex-direction:column}' +
+    '.cast-row{display:flex;overflow:hidden;background:#1a1e2b;border:1px solid rgba(201,164,92,.24);border-radius:16px;min-height:188px}' +
+    '.cast-pic{flex:0 0 36%;width:36%;max-width:188px;height:auto;min-height:100%;object-fit:cover;object-position:50% 20%;display:block;border-right:1px solid rgba(201,164,92,.14)}' +
+    '.cast-tx{flex:1;min-width:0;padding:16px;display:flex;flex-direction:column}' +
     '.cast-open{display:block;width:100%;padding:0;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}' +
     '.cast-open em{display:block;font-style:normal;font-size:12.5px;line-height:1.4;color:#d9b876}.cast-open b{display:block;font-family:"PicoSerif","Noto Serif KR",serif;font-size:19px;line-height:1.4;letter-spacing:-.03em;color:#ece4d2;white-space:nowrap}' +
     '.cast-open b:after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 4px 8px;border:solid #8a8270;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .2s}.cast-open[aria-expanded=true] b:after{transform:rotate(225deg);margin-bottom:0}' +
-    '.cast-line{font-size:14.5px;line-height:1.5;color:#e9d9b0;margin-top:6px!important;word-break:keep-all}' +
-    '.cast-when{font-size:13px;line-height:1.5;color:#a59d8c;margin-top:3px!important;word-break:keep-all;text-wrap:balance}' +
-    '.cast-who{font-size:13.5px;line-height:1.65;color:#c9bfa9;margin-top:9px!important;padding-top:9px;border-top:1px solid rgba(201,164,92,.14);word-break:keep-all}.cast-who[hidden]{display:none}' +
-    '.cast-btns{display:flex;gap:7px;margin-top:auto;padding-top:13px}.cast-btns>*{flex:1 1 auto;box-sizing:border-box;height:42px;padding:0 8px;border-radius:12px;white-space:nowrap;font:700 14px/40px "Pretendard Variable",Pretendard,sans-serif;text-align:center;cursor:pointer}' +
-    '.cast-call{flex-grow:1.5!important;color:#f1e4c0!important;border:1px solid rgba(201,164,92,.7);background:rgba(201,164,92,.18)}' +
-    '.cast-hear{color:#cfc6b2;border:1px solid rgba(201,164,92,.28);background:none;font-weight:600!important}.cast-hear.on{color:#e9d9b0;border-color:rgba(201,164,92,.7);background:rgba(201,164,92,.08)}' +
-    '@media(max-width:345px){.cast-faces span{font-size:11px}.cast-pic{flex-basis:33%;width:33%}.cast-tx{padding:13px 10px 12px 12px}.cast-open b{font-size:17px}.cast-btns>*{font-size:13px;padding:0 5px}}';
+    '.cast-line{font-size:14.5px;line-height:1.5;color:#ece4d2;margin-top:8px!important;word-break:keep-all}' +
+    '.cast-when{font-size:13px;line-height:1.5;color:#a59d8c;margin-top:4px!important;word-break:keep-all;text-wrap:balance}' +
+    '.cast-who{font-size:13.5px;line-height:1.65;color:#b8af9c;margin-top:8px!important;padding-top:8px;border-top:1px solid rgba(201,164,92,.14);word-break:keep-all}.cast-who[hidden]{display:none}' +
+    '.cast-btns{display:flex;gap:8px;margin-top:auto;padding-top:12px}.cast-btns>*{flex:1 1 auto;box-sizing:border-box;height:42px;padding:0 8px;border-radius:10px;white-space:nowrap;font:600 14px/40px "Pretendard Variable",Pretendard,sans-serif;text-align:center;cursor:pointer;transition:background-color .15s,border-color .15s}' +
+    '.cast-call{flex-grow:1.5!important;color:#e9d9b0!important;border:1px solid rgba(201,164,92,.7);background:rgba(201,164,92,.18)}' +
+    '.cast-hear{color:#b8af9c;border:1px solid rgba(201,164,92,.28);background:none;font-weight:500!important}.cast-hear.on{color:#e9d9b0;border-color:rgba(201,164,92,.7);background:rgba(201,164,92,.08)}' +
+    '@media(max-width:345px){.cast-faces span{font-size:11px}.cast-pic{flex-basis:33%;width:33%}.cast-tx{padding:12px}.cast-open b{font-size:17px}.cast-btns>*{font-size:13px;padding:0 5px}}';
   document.head.appendChild(css);
 
   // 목소리 듣기 — 한 번에 한 명만. 다시 누르면 멈춘다
