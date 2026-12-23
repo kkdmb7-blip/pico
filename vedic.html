@@ -277,6 +277,16 @@
 #vedicReportSuggestWrap{display:none!important}  /* 12-22 심층 리포트 판매 그만 */
 #vedicShareBtnWrap a[href*="memox"]{display:none!important}
 </style>
+<script>
+// 2026-12-23: Orb 잔액·거래·리포트 표의 공개 읽기를 닫음 → 워커(서버 열쇠)를 거쳐 본인 것만 읽는다
+(function(){
+  var W='https://fortuna.kkdmb7.workers.dev', U=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  async function get(path, uid){ if(!U.test(uid||'')) return null; try { var r=await fetch(W+path+(path.indexOf('?')>-1?'&':'?')+'user_id='+encodeURIComponent(uid)); return r.ok ? await r.json() : null; } catch(e){ return null; } }
+  window.picoOrbRow = async function(uid){ var d=await get('/me/orb-balance', uid); return d && d.found ? d : null; };
+  window.picoMyTx = async function(uid){ var d=await get('/me/orb-transactions', uid); return (d && d.transactions) || []; };
+  window.picoMyReports = async function(uid, type){ var d=await get('/me/reports'+(type?'?report_type='+encodeURIComponent(type):''), uid); return (d && d.reports) || []; };
+})();
+</script>
 </head>
 <body>
 <div id="starCanvas"></div>
@@ -1552,7 +1562,7 @@ async function requestVedicAI() {
   // Orb 잔액 확인
   try {
     var sb = getVedicSb();
-    var orbRes = await sb.from('orb_balance').select('balance').eq('user_id', user.id).maybeSingle();
+    var orbRes = { data: await window.picoOrbRow(user.id) };
     var bal = (orbRes.data && orbRes.data.balance != null) ? orbRes.data.balance : 0;
     if (bal < VEDIC_ORB) {
       errEl.textContent = 'Orb가 부족해요. 현재 잔액: ' + bal.toLocaleString() + ' Orb (필요: ' + VEDIC_ORB + ')';

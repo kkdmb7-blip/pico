@@ -167,6 +167,16 @@ nav {
 <link rel="stylesheet" href="/pico-calm.css?v=1">
 <link rel="stylesheet" href="/pico-night.css?v=2">
 <script src="/pico-night-canvas.js?v=1"></script>
+<script>
+// 2026-12-23: Orb 잔액·거래·리포트 표의 공개 읽기를 닫음 → 워커(서버 열쇠)를 거쳐 본인 것만 읽는다
+(function(){
+  var W='https://fortuna.kkdmb7.workers.dev', U=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  async function get(path, uid){ if(!U.test(uid||'')) return null; try { var r=await fetch(W+path+(path.indexOf('?')>-1?'&':'?')+'user_id='+encodeURIComponent(uid)); return r.ok ? await r.json() : null; } catch(e){ return null; } }
+  window.picoOrbRow = async function(uid){ var d=await get('/me/orb-balance', uid); return d && d.found ? d : null; };
+  window.picoMyTx = async function(uid){ var d=await get('/me/orb-transactions', uid); return (d && d.transactions) || []; };
+  window.picoMyReports = async function(uid, type){ var d=await get('/me/reports'+(type?'?report_type='+encodeURIComponent(type):''), uid); return (d && d.reports) || []; };
+})();
+</script>
 </head>
 <body>
 
@@ -370,7 +380,7 @@ async function fetchOrb() {
         if (rd && rd.id) uid = rd.id;
       } catch(e) {}
     }
-    var res = await sb.from('orb_balance').select('balance').eq('user_id', uid).maybeSingle();
+    var res = { data: await window.picoOrbRow(uid) };
     var bal = (res.data && res.data.balance != null) ? res.data.balance : 0;
     document.getElementById('myOrbBalance').textContent = bal.toLocaleString();
   } catch(e) {

@@ -671,6 +671,16 @@ nav {
 <link rel="stylesheet" href="/pico-calm.css?v=1">
 <link rel="stylesheet" href="/pico-night.css?v=2">
 <script src="/pico-night-canvas.js?v=1"></script>
+<script>
+// 2026-12-23: Orb 잔액·거래·리포트 표의 공개 읽기를 닫음 → 워커(서버 열쇠)를 거쳐 본인 것만 읽는다
+(function(){
+  var W='https://fortuna.kkdmb7.workers.dev', U=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  async function get(path, uid){ if(!U.test(uid||'')) return null; try { var r=await fetch(W+path+(path.indexOf('?')>-1?'&':'?')+'user_id='+encodeURIComponent(uid)); return r.ok ? await r.json() : null; } catch(e){ return null; } }
+  window.picoOrbRow = async function(uid){ var d=await get('/me/orb-balance', uid); return d && d.found ? d : null; };
+  window.picoMyTx = async function(uid){ var d=await get('/me/orb-transactions', uid); return (d && d.transactions) || []; };
+  window.picoMyReports = async function(uid, type){ var d=await get('/me/reports'+(type?'?report_type='+encodeURIComponent(type):''), uid); return (d && d.reports) || []; };
+})();
+</script>
 </head>
 <body>
 <script src="feedback-widget.js?v=5"></script>
@@ -4879,16 +4889,13 @@ function injectSharedReportBanner() {
 // ── 공유 링크로 온 리포트 로드 ──
 async function loadSharedReportById(reportId) {
   try {
-    const sb = getSb();
-    if (!sb) return false;
-    const { data } = await sb.from('reports')
-      .select('content, created_at, report_type')
-      .eq('id', reportId)
-      .maybeSingle();
-    if (!data || !Array.isArray(data.content)) return false;
+    // 2026-12-23: 표 공개 읽기를 닫아 워커로 그 1건만 받음(마지막 profileKey 칸은 워커가 빼고 줌)
+    const r = await fetch('https://fortuna.kkdmb7.workers.dev/shared-report?id=' + encodeURIComponent(reportId));
+    if (!r.ok) return false;
+    const data = await r.json();
+    if (!data || !Array.isArray(data.sections)) return false;
     if (data.report_type && _type && data.report_type !== _type) return false;
-    // content 마지막 요소는 profileKey 문자열이므로 섹션 텍스트만 사용
-    const sections = data.content.slice(0, -1);
+    const sections = data.sections;
     renderReport(sections, data.created_at);
     injectSharedReportBanner();
     return true;
@@ -4979,13 +4986,7 @@ function applyReportI18n() {
       _profile = JSON.parse(_rfCached);
       const _rfSb = getSb();
       if (_rfSb) {
-        const { data: _rfData } = await _rfSb.from('reports')
-          .select('content, created_at')
-          .eq('user_id', _user.id)
-          .eq('report_type', _type)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+        const _rfData = (await window.picoMyReports(_user.id, _type))[0] || null;
         if (_rfData && Array.isArray(_rfData.content) && _rfData.content.length > 1) {
           window._cachedReport = _rfData;
         }
@@ -7544,11 +7545,7 @@ function getProfileKey() {
 // ── Orb 잔액 조회 ──
 async function fetchOrbBalance() {
   try {
-    const sb = getSb();
-    const { data } = await sb.from('orb_balance')
-      .select('balance')
-      .eq('user_id', _user.id)
-      .maybeSingle();
+    const data = await window.picoOrbRow(_user.id);
     return (data && data.balance != null) ? data.balance : 0;
   } catch(e) { return 0; }
 }
