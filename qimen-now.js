@@ -26,6 +26,12 @@
   var T = JA ? { me: '私に合わせた結果', all: 'みんな共通の結果', act: 'しやすいこと', warn: '気をつけること', dir: '良い方角', bad: '避けたい方角', next: '次の良い時間', none: 'この日はもうありません', now: '今', list: '今日の時間帯', past: '過ぎた時間も見る', add: '生年月日を入れると自分に合わせて見られます', side: '', free: '無料', fail: '結果を読み込めませんでした。', retry: 'もう一度', title: '今この時間', more: '見る', day: 'その日の時間帯' }
              : { me: '내 생일에 맞춘 결과', all: '누구에게나 같은 결과', act: '하기 좋은 일', warn: '조심할 일', dir: '좋은 방향', bad: '피할 방향', next: '다음 좋은 시간', none: '이날은 더 없어요', now: '지금', list: '오늘 시간대', past: '지난 시간도 보기', add: '생일을 넣으면 나에게 맞춰 보여드려요', side: '쪽', free: '무료', fail: '결과를 불러오지 못했어요.', retry: '다시 불러오기', title: '지금 이 시간', more: '보기', day: '그날 시간대' };
 
+  // 문박(門迫): 문의 오행이 앉은 궁의 오행을 누르는 자리. 좋은 문은 힘을 못 쓰고 나쁜 문은 더 나빠진다
+  var GONG_EL = { 1: '수', 8: '토', 3: '목', 4: '목', 9: '화', 2: '토', 7: '금', 6: '금' };
+  function forced(door, g) { return GEUK[DOOR_EL[door]] === GONG_EL[g]; }
+  function doorScore(door, g) { var s = SCORE[door] || 0; return !forced(door, g) ? s : s > 0 ? -0.5 : s - 1; }
+  // 역마궁: 그 판의 지지(시가는 시지)로 찾는다. 申子辰→寅 巳酉丑→亥 寅午戌→申 亥卯未→巳. 일가 판에는 없다
+  function horse(d) { var m = d.meta, z = m.시주 || m.월주 || m.년주; return z ? [8, 6, 2, 4]['자축인묘진사오미신유술해'.indexOf(z[1]) % 4] : 0; }
   function el(a, b) { return !a || !b || a === b ? 0 : SAENG[a] === b ? 1 : GEUK[a] === b ? -1 : 0; }
   function shiIdx(d) { return Math.floor((Math.floor(((d.getHours() * 60 + d.getMinutes() - 30 + 1440) % 1440) / 60) + 1) / 2) % 12; }
   // 23:30부터는 다음 날 자시다
@@ -76,7 +82,7 @@
     var door = d.palaces[String(me ? me.gong : d.직부궁)].팔문;
     var t = (SCORE[d.직사문] || 0) + (SCORE[door] || 0);
     if (me) { var m = d.meta, st = m.시주 || m.월주 || m.년주 || m.일주 || ''; t += el(DOOR_EL[d.직사문], me.el) + el(STEM_EL[st[0]], me.el); }
-    var dirs = RING.map(function (g) { var p = d.palaces[String(g)]; return { g: g, s: (SCORE[p.팔문] || 0) * 2 + (GOD[p.팔신] || 0) }; });
+    var dirs = RING.map(function (g) { var p = d.palaces[String(g)]; return { g: g, s: doorScore(p.팔문, g) * 2 + (GOD[p.팔신] || 0) }; });
     var up = dirs.slice().sort(function (a, b) { return b.s - a.s; });
     return { grade: t >= 4 ? 4 : t >= 2 ? 3 : t >= -1 ? 2 : t >= -3 ? 1 : 0, door: door, good: [up[0].g, up[1].g], bad: up[7].g };
   }
@@ -197,7 +203,7 @@
     var clash = !!me && (BR.indexOf(me.dayPillar[1]) + 6) % 12 === BR.indexOf(d.meta.일주[1]);
     var p = me ? d.palaces[String(me.gong)] : null, t = d.황도 ? 1 : -1;
     t += me ? SCORE[p.팔문] + STAR[p.구성] - (clash ? 2 : 0) : STAR[d.중궁별] * 2;
-    var dirs = RING.map(function (g) { var x = d.palaces[String(g)]; return { g: g, s: SCORE[x.팔문] * 2 + STAR[x.구성] }; }).sort(function (a, b) { return b.s - a.s; });
+    var dirs = RING.map(function (g) { var x = d.palaces[String(g)]; return { g: g, s: doorScore(x.팔문, g) * 2 + STAR[x.구성] }; }).sort(function (a, b) { return b.s - a.s; });
     return { t: t, grade: t >= 4 ? 4 : t >= 2 ? 3 : t >= 0 ? 2 : t >= -2 ? 1 : 0, door: p && p.팔문, clash: clash, good: [dirs[0].g, dirs[1].g], bad: dirs[7].g };
   }
   function parseDay(s) { var a = s.split('-'); return new Date(+a[0], a[1] - 1, +a[2]); }
@@ -252,5 +258,5 @@
       draw(0); return true;
     } catch (e) { console.error('[qimen-now week]', e); return false; }
   }
-  window.QimenNow = { week: week, days: days, dayRead: dayRead, plan: plan, hours: hours, myProfile: myProfile, DIR: DIR, render: render, home: home, gua: gua, shiIdx: shiIdx, read: read, person: person, addBirth: function () { location.href = '/'; return false; } };
+  window.QimenNow = { forced: forced, horse: horse, week: week, days: days, dayRead: dayRead, plan: plan, hours: hours, myProfile: myProfile, DIR: DIR, render: render, home: home, gua: gua, shiIdx: shiIdx, read: read, person: person, addBirth: function () { location.href = '/'; return false; } };
 })();

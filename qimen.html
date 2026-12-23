@@ -728,7 +728,7 @@
 
 <script src="qimen_geokguk.js?v=2"></script>
 <script src="birth-gate.js?v=2"></script>
-<script src="qimen-now.js?v=5"></script>
+<script src="qimen-now.js?v=6"></script>
 <script>
 // ── 일본어 국제화 (5단계-4) ──
 var QIMEN_LANG = localStorage.getItem('pico_lang') || 'ko';
@@ -1859,7 +1859,7 @@ function renderBestDir(data) {
   // 生門/開門 길방
   ['生', '開'].forEach(door => {
     Object.entries(data.palaces).forEach(([n, p]) => {
-      if (p.팔문 === door) {
+      if (p.팔문 === door && !QimenNow.forced(door, +n)) {   // 문박이면 좋은 방향에서 뺀다
         const chip = document.createElement('div');
         chip.className = 'bestdir-chip';
         chip.innerHTML = '<span class="bestdir-dir">' + _qGD(parseInt(n)) + '</span>'
@@ -1869,13 +1869,14 @@ function renderBestDir(data) {
     });
   });
 
-  // 六合 역마방
+  // 역마방 (육합과 다르다)
+  const horseGong = QimenNow.horse(data);
   Object.entries(data.palaces).forEach(([n, p]) => {
-    if (p.팔신 === '六合') {
+    if (+n === horseGong) {
       const chip = document.createElement('div');
       chip.className = 'bestdir-chip travel';
       chip.innerHTML = '<span class="bestdir-dir">' + _qGD(parseInt(n)) + '</span>'
-        + '<span class="bestdir-info">' + (QIMEN_LANG === 'ja' ? '驛馬 · 六合' : '역마 · 六合') + '</span>';
+        + '<span class="bestdir-info">' + (QIMEN_LANG === 'ja' ? '驛馬 · 移動' : '역마 · 이동') + '</span>';
       rows.appendChild(chip);
     }
   });
@@ -1906,7 +1907,7 @@ function renderInterp(data) {
   const 길방 = [];
   ['生', '開'].forEach(door => {
     Object.entries(data.palaces).forEach(([n, p]) => {
-      if (p.팔문 === door) 길방.push(_qGD(parseInt(n)) + '(' + door + '門)');
+      if (p.팔문 === door && !QimenNow.forced(door, +n)) 길방.push(_qGD(parseInt(n)) + '(' + door + '門)');
     });
   });
 
@@ -2077,17 +2078,17 @@ function _drawQimenCard(cb) {
   var jieqiStr = meta.절기 || '';
   var zhifuGong = data['직부궁'];
 
-  // 최길방향 수집 (生門·開門·六合역마)
+  // 최길방향 수집 (生門·開門·역마, 문박은 뺀다)
   var bestDirs = [];
   ['生','開'].forEach(function(door) {
     Object.entries(palaces).forEach(function(e) {
       var p = e[1];
-      if (p && p.팔문 === door) bestDirs.push({ dir: GONG_DIR_LOCAL[parseInt(e[0])], door: door+'門', color: '#7a5e1c' });
+      if (p && p.팔문 === door && !QimenNow.forced(door, +e[0])) bestDirs.push({ dir: GONG_DIR_LOCAL[parseInt(e[0])], door: door+'門', color: '#7a5e1c' });
     });
   });
   Object.entries(palaces).forEach(function(e) {
     var p = e[1];
-    if (p && p.팔신 === '六合') bestDirs.push({ dir: GONG_DIR_LOCAL[parseInt(e[0])], door: '역마·六合', color: '#7a2418' });
+    if (p && +e[0] === QimenNow.horse(data) && '生開休景'.includes(p.팔문 || '-') && !QimenNow.forced(p.팔문, +e[0])) bestDirs.push({ dir: GONG_DIR_LOCAL[parseInt(e[0])], door: '역마', color: '#7a2418' });
   });
 
   // 오행 색상 (아이보리 테마용 — 톤다운 & 콘트라스트 조정)
