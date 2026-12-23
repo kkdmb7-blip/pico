@@ -176,8 +176,10 @@
     try {
       var at = new Date(), cur = shiIdx(at), got = await Promise.all([day(shiDay(at)), person(myProfile())]);
       var r = read(got[0][cur], got[1]), nx = nextGood(got[0], got[1], cur);
+      var nxTxt = nx < 0 ? '' : range(nx);   // 12-23: 밤에는 다음 날 첫 좋은 시간
+      if (nx < 0) { try { var l1 = await day(new Date(shiDay(at).getFullYear(), shiDay(at).getMonth(), shiDay(at).getDate() + 1)); for (var j = 0; j < 12; j++) if (read(l1[j], got[1]).grade >= 3) { nxTxt = (j === 0 ? (JA ? '今夜 ' : '오늘 밤 ') : (JA ? '明日 ' : '내일 ')) + range(j); break; } } catch (e2) {} }
       box.innerHTML = '<a class="qn-card qn-home" href="qimen.html"><div class="qn-top"><span>' + T.title + ' ' + range(cur) + '</span><span class="qn-g qn-g' + r.grade + '">' + G[r.grade] + '</span></div>'
-        + '<div class="qn-head">' + HEAD[r.grade] + '</div><div class="qn-line"><span>' + T.dir + ' ' + DIR[r.good[0]] + T.side + (nx < 0 ? '' : '<br>' + T.next + ' ' + range(nx)) + '</span><span class="qn-go">' + T.free + ' ' + T.more + ' ›</span></div></a>';
+        + '<div class="qn-head">' + HEAD[r.grade] + '</div><div class="qn-line"><span>' + T.dir + ' ' + DIR[r.good[0]] + T.side + (nxTxt ? '<br>' + T.next + ' ' + nxTxt : '') + '</span><span class="qn-go">' + T.free + ' ' + T.more + ' ›</span></div></a>';
       box.style.display = '';
     } catch (e) { console.error('[qimen-now home]', e); box.style.display = 'none'; }
   }
