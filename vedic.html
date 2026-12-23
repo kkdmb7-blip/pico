@@ -1851,7 +1851,9 @@ function _drawVedicCard(cb) {
 
   // ── 낙샤트라 해석 카드
   if(nakText){
-    var nakInterpH=nakText?300:0;
+    ctx.font='400 25px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif';
+    var _nl=1,_ln='';nakText.split(' ').forEach(function(w){var t=_ln?_ln+' '+w:w;if(ctx.measureText(t).width>W-PAD*2-80&&_ln){_nl++;_ln=w;}else{_ln=t;}});
+    var nakInterpH=88+_nl*38+14;
     ctx.fillStyle='rgba(154,122,38,0.08)';fRR(PAD,y,W-PAD*2,nakInterpH,20);
     ctx.strokeStyle='rgba(154,122,38,0.35)';ctx.lineWidth=1.5;sRR(PAD,y,W-PAD*2,nakInterpH,20);
     ctx.font='600 21px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif';ctx.fillStyle='rgba(122,94,28,0.9)';
@@ -1864,10 +1866,13 @@ function _drawVedicCard(cb) {
   // ── 다샤
   drawLine(y,180,0.3);y+=44;
   ctx.font='700 28px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif';ctx.fillStyle='rgba(74,58,42,0.8)';ctx.fillText('✦ 현재 다샤 (행성 대운)',W/2,y);y+=48;
-  if(d.dasha){
+  var _cd=d.currentDasha||{},_ad=d.antardasha||{};
+  if(d.dasha||_cd.planet){
     var dashaItems=[];
-    if(d.dasha.mahadasha)dashaItems.push({label:'마하다샤',val:d.dasha.mahadasha});
-    if(d.dasha.antardasha)dashaItems.push({label:'안타르다샤',val:d.dasha.antardasha});
+    if(d.dasha&&d.dasha.mahadasha)dashaItems.push({label:'마하다샤',val:d.dasha.mahadasha});
+    else if(_cd.planet)dashaItems.push({label:'마하다샤 (큰 흐름)',val:_cd.planet+(_cd.endDate?' · '+String(_cd.endDate).slice(0,4)+'년까지':'')});
+    if(d.dasha&&d.dasha.antardasha)dashaItems.push({label:'안타르다샤',val:d.dasha.antardasha});
+    else if(_ad.planet)dashaItems.push({label:'안타르다샤 (작은 흐름)',val:_ad.planet+(_ad.end?' · '+String(_ad.end).slice(0,4)+'년까지':'')});
     dashaItems.forEach(function(item){
       ctx.fillStyle='rgba(252,247,234,0.85)';fRR(PAD,y-4,W-PAD*2,50,12);
       ctx.textAlign='left';ctx.font='400 24px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif';ctx.fillStyle='rgba(74,58,42,0.75)';ctx.fillText(item.label,PAD+30,y+26);

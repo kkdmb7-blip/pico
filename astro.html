@@ -855,7 +855,8 @@ function _astroShowToast(msg) {
 function _drawAstroCard(cb) {
   var d = window._astroData;
   if (!d) { cb(null); return; }
-  var planets = d.planets || [];
+  var EN2KO = {Aries:'양자리',Taurus:'황소자리',Gemini:'쌍둥이자리',Cancer:'게자리',Leo:'사자자리',Virgo:'처녀자리',Libra:'천칭자리',Scorpio:'전갈자리',Sagittarius:'사수자리',Capricorn:'염소자리',Aquarius:'물병자리',Pisces:'물고기자리'};
+  var planets = (d.planets || []).map(function(p){ return Object.assign({}, p, { sign: EN2KO[p.sign] || p.sign }); });
 
   var SIGN_SYM = {'양자리':'♈','황소자리':'♉','쌍둥이자리':'♊','게자리':'♋','사자자리':'♌','처녀자리':'♍','천칭자리':'♎','전갈자리':'♏','사수자리':'♐','염소자리':'♑','물병자리':'♒','물고기자리':'♓'};
   var EL_HEX   = {'화':'#FF7B7B','지':'#7BC67A','풍':'#FFE66D','수':'#74B9FF'};
@@ -882,6 +883,7 @@ function _drawAstroCard(cb) {
 
   var W=1080, H=1920;
   var canvas=document.createElement('canvas'); canvas.width=W; canvas.height=H;
+  canvas.dataset.noNight='1'; // 처음부터 어두운 그림이라 밤 색 바꾸기 빼기
   var ctx=canvas.getContext('2d');
 
   function fRR(x,y,w,h,r){ ctx.beginPath(); if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);}else{ctx.rect(x,y,w,h);} ctx.fill(); }
@@ -950,8 +952,8 @@ function _drawAstroCard(cb) {
   ctx.strokeStyle='rgba('+elRgb+',0.07)'; ctx.lineWidth=1; ctx.stroke();
 
   // 초대형 별자리 심볼
-  ctx.font='280px serif'; ctx.fillStyle=elHex; ctx.globalAlpha=0.92;
-  ctx.fillText(sunSym,W/2,y+300);
+  ctx.font='240px "Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Symbols","Apple Symbols",serif'; ctx.fillStyle=elHex; ctx.globalAlpha=0.92;
+  ctx.fillText(sunSym+(sunSym==='★'?'':'\uFE0E'),W/2,y+290);
   ctx.globalAlpha=1;
 
   y+=400;
@@ -964,7 +966,7 @@ function _drawAstroCard(cb) {
   // 영문명 · 원소
   ctx.font='600 36px sans-serif'; ctx.letterSpacing='4px';
   ctx.fillStyle=elHex;
-  ctx.fillText((sunEn).toUpperCase()+'   ·   '+(EL_EN[el]||''),W/2,y);
+  ctx.fillText((sunEn).toUpperCase()+'   ·   '+({'화':'불','지':'흙','풍':'바람','수':'물'}[el]||'')+'의 별자리',W/2,y);
   ctx.letterSpacing='0px';
 
   // ── 구분선
