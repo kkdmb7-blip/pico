@@ -13,6 +13,7 @@
 <meta property="og:image" content="https://picolab.kr/img/goddess/goddess-app.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://picolab.kr/saju.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "태어난 시간을 모르면 어떻게 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "시간 칸을 '시 모름'으로 두면 태어난 시간 기둥(시주)을 빼고 나머지 세 기둥으로 봐요. 타고난 성향과 큰 흐름은 대부분 그대로 볼 수 있어요."}}, {"@type": "Question", "name": "음력 생일로 넣어도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 양력·음력·윤달 중에 골라 넣으면 양력 날짜로 바꿔서 계산해요."}}, {"@type": "Question", "name": "정말 무료인가요?", "acceptedAnswer": {"@type": "Answer", "text": "사주팔자, 오행, 용신 같은 기본 풀이는 무료예요. 더 자세한 리포트를 볼 때만 Orb가 들어요."}}]}</script>
   <meta name="theme-color" content="#12151f">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -294,6 +295,7 @@
 
   <button class="main-btn" id="f_submit" onclick="doSubmit()">사주 분석하기</button>
   <div id="f_err" style="display:none;margin-top:12px;background:rgba(255,23,68,0.12);border:1px solid rgba(255,23,68,0.3);border-radius:10px;padding:10px 14px;font-size:13px;color:#b01a1a"></div>
+  <section id="saju_faq" style="margin-top:28px;word-break:keep-all;"><div style="font-size:12px;opacity:.6;letter-spacing:.05em;margin-bottom:6px;">자주 묻는 것</div><details style="border-top:1px solid rgba(255,255,255,0.1);padding:12px 2px;"><summary style="cursor:pointer;font-size:14px;">태어난 시간을 모르면 어떻게 하나요?</summary><div style="font-size:13px;line-height:1.7;opacity:.8;margin-top:8px;">시간 칸을 '시 모름'으로 두면 태어난 시간 기둥(시주)을 빼고 나머지 세 기둥으로 봐요. 타고난 성향과 큰 흐름은 대부분 그대로 볼 수 있어요.</div></details><details style="border-top:1px solid rgba(255,255,255,0.1);padding:12px 2px;"><summary style="cursor:pointer;font-size:14px;">음력 생일로 넣어도 되나요?</summary><div style="font-size:13px;line-height:1.7;opacity:.8;margin-top:8px;">네. 양력·음력·윤달 중에 골라 넣으면 양력 날짜로 바꿔서 계산해요.</div></details><details style="border-top:1px solid rgba(255,255,255,0.1);padding:12px 2px;"><summary style="cursor:pointer;font-size:14px;">정말 무료인가요?</summary><div style="font-size:13px;line-height:1.7;opacity:.8;margin-top:8px;">사주팔자, 오행, 용신 같은 기본 풀이는 무료예요. 더 자세한 리포트를 볼 때만 Orb가 들어요.</div></details></section>
 </div>
 
 <!-- ═══ 로딩 ═══ -->
@@ -563,6 +565,7 @@ function sT(key) { return (SAJU_I18N[SAJU_LANG] || SAJU_I18N.ko)[key] || ''; }
 
 (function applySajuI18n() {
   if (SAJU_LANG === 'ja') { document.documentElement.lang = 'ja'; document.title = '四柱分析 · FORTUNA'; }
+  if (SAJU_LANG === 'ja') { var _fq = document.getElementById('saju_faq'); if (_fq) _fq.style.display = 'none'; }
   var d = SAJU_I18N[SAJU_LANG] || SAJU_I18N.ko;
   var set = function(id, val) { var el = document.getElementById(id); if (el && val) el.textContent = val; };
   set('saju_form_sub', d.form_sub);
