@@ -2191,7 +2191,7 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
       <div class="saju-form-group">
         <label>성별</label>
         <div class="saju-gender-row">
-          <button class="saju-gender-btn active" id="pm-genderM" onclick="selectPmGender('male')">남성</button>
+          <button class="saju-gender-btn" id="pm-genderM" onclick="selectPmGender('male')">남성</button>
           <button class="saju-gender-btn" id="pm-genderF" onclick="selectPmGender('female')">여성</button>
         </div>
       </div>
@@ -4597,7 +4597,7 @@ function submitSaju() {
 }
 
 // ── PROFILES MANAGEMENT ──────────────────────────────────
-var _pmGender = 'male';
+var _pmGender = '';   // 12-23 성별 기본값 없앰
 var _pmAddInited = false;
 
 function openProfilesModal() {
@@ -4841,6 +4841,7 @@ function saveNewProfile() {
   var month = document.getElementById('pm-month').value;
   var day   = document.getElementById('pm-day').value;
   if (!year || !month || !day) { alert('생년월일을 모두 선택해주세요.'); return; }
+  if (!_pmGender) { alert('성별을 골라 주세요.'); return; }
   var hour   = document.getElementById('pm-hour').value;
   var minute = document.getElementById('pm-minute').value;
   var list = getProfiles();
@@ -4867,6 +4868,7 @@ function saveNewProfile() {
   saveProfiles(list);
   document.getElementById('pm-add-form').style.display = 'none';
   document.getElementById('pm-name').value = '';
+  selectPmGender('');
   renderProfilesModal();
 }
 

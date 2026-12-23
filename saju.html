@@ -287,7 +287,7 @@
   <div style="margin-bottom:24px">
     <label id="saju_label_gender" class="f-label">성별</label>
     <div style="display:flex;gap:8px">
-      <button class="g-btn on" id="g_M" onclick="selGender('M')">남성</button>
+      <button class="g-btn" id="g_M" onclick="selGender('M')">남성</button>
       <button class="g-btn"    id="g_F" onclick="selGender('F')">여성</button>
     </div>
   </div>
@@ -692,7 +692,7 @@ function monthPillar(yearSi, mo) { // mo: 1-12
 // ═══════════════════════════════════════════════════
 // 폼 상태
 // ═══════════════════════════════════════════════════
-let _gender = 'M', _cal = 'solar';
+let _gender = '', _cal = 'solar';   // 12-23 성별 기본값 없앰(모르고 넘어가면 대운이 거꾸로)
 
 const SIP_DESC = {
   '비견':'나와 같은 기운 · 동료·경쟁','겁재':'욕심·라이벌·겁탈','식신':'표현·재능·식복',
@@ -742,6 +742,7 @@ function doSubmit() {
   const m=document.getElementById('f_m').value;
   const d=document.getElementById('f_d').value;
   if(!y||!m||!d){alert(sT('err_date'));return;}
+  if(!_gender){alert(SAJU_LANG==='ja'?'性別を選んでください。':'성별을 골라 주세요.');return;}
   const hv=document.getElementById('f_hh').value;
   const mv=document.getElementById('f_mm').value;
   const hour=hv;

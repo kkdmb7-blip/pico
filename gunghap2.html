@@ -190,7 +190,7 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
       <div class="f-field" style="margin-bottom:0;">
         <label class="f-label">성별</label>
         <div class="g-row">
-          <button class="g-btn on" id="a_M" onclick="selGender('a','M')">남성</button>
+          <button class="g-btn" id="a_M" onclick="selGender('a','M')">남성</button>
           <button class="g-btn" id="a_F" onclick="selGender('a','F')">여성</button>
         </div>
       </div>
@@ -229,7 +229,7 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
         <label class="f-label">성별</label>
         <div class="g-row">
           <button class="g-btn" id="b_M" onclick="selGender('b','M')">남성</button>
-          <button class="g-btn on" id="b_F" onclick="selGender('b','F')">여성</button>
+          <button class="g-btn" id="b_F" onclick="selGender('b','F')">여성</button>
         </div>
       </div>
     </div>
@@ -361,7 +361,7 @@ var TYPE_CLASS = {
 // ── STATE ──────────────────────────────────────────────────────
 var _sb = null;
 var _user = null;
-var _aGender = 'M', _bGender = 'F';
+var _aGender = '', _bGender = '';   // 12-23 성별 기본값 없앰
 var _aCal = 'solar', _bCal = 'solar';
 var _freeResult = null;
 var _radarChart = null;
@@ -512,6 +512,7 @@ async function startAnalysis() {
   hideErr('errBox');
   var a = getPerson('a'), b = getPerson('b');
   if (!a.y || !b.y) { showErr('errBox', '생년월일을 입력해주세요.'); return; }
+  if (!a.gender || !b.gender) { showErr('errBox', '두 사람 성별을 골라 주세요.'); return; }
   document.getElementById('analyzeBtn').disabled = true;
   document.getElementById('formSection').style.display = 'none';
   document.getElementById('loadSection').style.display = 'block';
