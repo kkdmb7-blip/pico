@@ -1414,7 +1414,7 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
 <div class="today-list">
 <!-- 지금 이 시간 기문 — 로그인·결제 없이 바로 (2026-12-22) -->
 <div id="qimenNowHome" style="display:none;padding:0 16px 16px;max-width:640px;margin:0 auto;"></div>
-<script src="qimen-now.js?v=2"></script>
+<script src="qimen-now.js?v=3"></script>
 <script>QimenNow.home(document.getElementById('qimenNowHome'));</script>
 <!-- QIMEN WEEKLY -->
 <section style="display:none;padding:16px 16px;max-width:640px;margin:0 auto;position:relative;z-index:1;" id="qimenWeeklyWrap">
@@ -2802,7 +2802,7 @@ async function submitGunghap() {
   if (aiEl)    { aiEl.innerHTML = ''; aiEl.style.display = 'none'; }
   if (scoreEl) scoreEl.textContent = score.total;
   if (barEl)   { barEl.style.width = '0%'; setTimeout(function(){ barEl.style.width = score.total + '%'; }, 100); }
-  if (commentEl) commentEl.textContent = score.comment;
+  if (commentEl) commentEl.innerHTML = score.comment;   // 아이콘(<i>)이 글자로 보이던 것 — comment 는 코드에 박힌 문구
   if (detailEl) detailEl.innerHTML =
     '<div style="background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.06);border-radius:8px;padding:8px;text-align:center;">'
     +'<div style="font-size:9px;color:rgba(0,0,0,0.45);margin-bottom:2px;">오행 조화</div>'
@@ -3331,8 +3331,8 @@ function _drawGunghapCard(cb) {
       var bi = BRANCHES.indexOf(str[1]);
       return {
         si: si, bi: bi,
-        sEl: saju.stemEl[k]   || STEM_EL[si]   || '수',
-        bEl: saju.branchEl[k] || BRANCH_EL[bi] || '수',
+        sEl: saju.stemEl[k]   || STEM_EL[si]   || '',   // 12-23: 시 모름(?)을 물 기운 파란 칸으로 칠하던 것
+        bEl: saju.branchEl[k] || BRANCH_EL[bi] || '',
         sH:  saju.stemH[k]    || STEM_H[si]    || '?',
         bH:  saju.branchH[k]  || BRANCH_H[bi]  || '?'
       };
@@ -3489,7 +3489,7 @@ function _drawGunghapCard(cb) {
     ctx.fillStyle = '#8b2447';
     ctx.font = 'bold 14px "PicoSerif","Noto Serif KR"';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(score.comment, W/2, y + H_COMMENT/2);
+    ctx.fillText(String(score.comment || '').replace(/<[^>]*>/g, '').trim(), W/2, y + H_COMMENT/2);
     y += H_COMMENT + GAP;
 
     // ── 사주 미니카드 2개 (실제 화면 _sajuMiniCard 구조 그대로)
@@ -3635,7 +3635,7 @@ function shareGunghapKakao() {
     }
   } catch(e) {}
 
-  var shortText = 'FORTUNA 궁합 결과\n' + myName + ' ♥ ' + pName + '\n' + score.total + '점 · ' + score.comment;
+  var shortText = 'FORTUNA 궁합 결과\n' + myName + ' ♥ ' + pName + '\n' + score.total + '점 · ' + String(score.comment || '').replace(/<[^>]*>/g, '').trim();
   var linkHint = savedId
     ? '\n\n링크를 누르면 전체 분석을 바로 볼 수 있어요\n' + pageUrl
     : '\n\n나도 확인해봐\n' + pageUrl;
@@ -3670,7 +3670,7 @@ function shareGunghapKakao() {
             objectType: 'feed',
             content: {
               title: 'FORTUNA 궁합 · ' + myName + ' ♥ ' + pName,
-              description: score2.total + '점 · ' + score2.comment + (savedId ? '\n링크를 누르면 AI 분석 전체를 볼 수 있어요!' : '\n두 사람의 인연을 확인해보세요!'),
+              description: score2.total + '점 · ' + String(score2.comment || '').replace(/<[^>]*>/g, '').trim() + (savedId ? '\n링크를 누르면 AI 분석 전체를 볼 수 있어요!' : '\n두 사람의 인연을 확인해보세요!'),
               imageUrl: 'https://picolab.kr/img/goddess/goddess-app.png',
               link: { mobileWebUrl: pageUrl, webUrl: pageUrl }
             },

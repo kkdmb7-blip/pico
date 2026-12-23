@@ -47,8 +47,14 @@
     try { var p = JSON.parse(localStorage.getItem('pico_profile')); return p && p.year && p.month && p.day ? p : null; } catch (e) { return null; }
   }
   // 생일 → { dayPillar, el, gong }. 일주는 날짜로 정해지므로 한 번 받으면 저장해 둔다
-  async function person(p) {
-    if (!p) return null;
+  var _personP = {};   // 12-23: 같은 생일을 동시에 3번 묻던 것 → 한 번만
+  function person(p) {
+    if (!p) return Promise.resolve(null);
+    var k = [p.year, p.month, p.day, p.hour, p.minute || 0, p.gender].join('_');
+    if (!_personP[k]) _personP[k] = person0(p).catch(function (e) { delete _personP[k]; throw e; });
+    return _personP[k];
+  }
+  async function person0(p) {
     var hour = p.hour == null || p.hour === '' || p.hour === 'unknown' ? 12 : p.hour;
     var key = 'pico_qmday_' + [p.year, p.month, p.day, hour, p.minute || 0].join('_'), dp = localStorage.getItem(key);
     if (!dp) {
