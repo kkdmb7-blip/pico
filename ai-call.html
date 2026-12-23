@@ -139,6 +139,8 @@
   button.stop { border-color:rgba(217,107,95,.6); color:#f0a197; background:rgba(217,107,95,.08); }
   .dot.listen { background:var(--green); } .dot.talk { background:var(--gold); }
   @media (max-width:380px) { /* 12-23 옆으로 밀기 대신 3명씩 두 줄 */ #faces { display:grid; grid-template-columns:repeat(3,1fr); gap:10px 6px; margin:2px 0 18px; } #faces img { max-width:52px; } }
+  /* 12-23 상담사 그림 색감 낮춤(홈 카드와 같은 값) — AI 그림 티 줄이기 */
+  #faces img, #who img, #callPic { filter:saturate(.72) brightness(.9) contrast(1.03); }
   @media (max-width:345px) { #form .row { flex-direction:column; gap:0; } .wrap { padding-left:14px; padding-right:14px; } h1 { font-size:23px; } #callPic { width:170px; } #who b { font-size:19px; } .bar button { height:44px; } }
 </style>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
