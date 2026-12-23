@@ -148,6 +148,12 @@
     .sign-chip{font-size:11px;padding:2px 5px;}
     .interp-tab{padding:6px 9px;font-size:11px;}
   }
+  @media(max-width:400px){  /* 12-23 좁은 폰: 표 오른쪽 잘림·사데 사티 글 세로로 눌림 */
+    .planet-table th:last-child,.planet-table th:last-child *{white-space:normal;word-break:break-all;}
+    .bindu{width:5px;height:5px;} .bindu-bar{gap:1px;}
+    .sade-hero,.manglik-hero{flex-direction:column;align-items:flex-start;gap:10px;}
+  }
+  @media(max-width:340px){ .planet-table td,.planet-table th{padding:6px 2px;} .sign-chip{padding:2px 3px;letter-spacing:-0.3px;} }
 
   /* MANGLIK */
   .manglik-hero{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:12px;border:1.5px solid;margin-bottom:12px;}
