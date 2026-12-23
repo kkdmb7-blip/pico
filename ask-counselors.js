@@ -20,10 +20,10 @@
   }
   function faces() {
     return '<div class="cast-faces">' + CAST.map(function (c) {
-      return '<a href="' + callUrl(c.id) + '" data-event="ask_call_' + c.id + '"><img src="' + IMG + c.id + '_f.webp" width="56" height="56" alt=""><span>' + c.short + '</span></a>'; }).join('') + '</div>';
+      return '<a href="' + callUrl(c.id) + '" data-event="ask_call_' + c.id + '"><img src="' + IMG + c.id + '_f.webp?v=2" width="56" height="56" alt=""><span>' + c.short + '</span></a>'; }).join('') + '</div>';
   }
   function item(c, i) {
-    return '<li class="cast-row" data-cast="' + c.id + '"><img class="cast-pic" src="' + IMG + c.id + '.webp" width="720" height="900" alt="' + c.name + ' 캐릭터 그림"' + (i > 2 ? ' loading="lazy"' : '') + '>' +
+    return '<li class="cast-row" data-cast="' + c.id + '"><img class="cast-pic" src="' + IMG + c.id + '.webp?v=2" width="720" height="900" alt="' + c.name + ' 캐릭터 그림"' + (i > 2 ? ' loading="lazy"' : '') + '>' +
       '<div class="cast-tx"><button type="button" class="cast-open" aria-expanded="false" aria-controls="cast-' + c.id + '"><em>' + c.kind + (c.field ? ' · ' + c.field : '') + '</em><b>' + c.name + '</b></button>' +
       '<p class="cast-line">“' + c.line + '”</p><p class="cast-when">' + c.when + '</p><p class="cast-who" id="cast-' + c.id + '" hidden>' + c.who + '</p>' +
       '<div class="cast-btns"><a class="cast-call" href="' + callUrl(c.id) + '" data-event="ask_call_' + c.id + '" aria-label="' + c.name + ' 전화 걸기">전화 걸기</a><button type="button" class="cast-hear" data-hear="' + c.id + '" data-event="ask_hear_' + c.id + '" aria-label="' + c.name + ' 목소리 들어 보기">들어 보기</button></div></div></li>';
