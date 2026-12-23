@@ -39,7 +39,7 @@ body{background:var(--bg);color:var(--text);font-family:'Pretendard Variable',Pr
 
 /* NAV */
 nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom:1px solid var(--border-soft);background:var(--surface);}
-.nav-back{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text);padding:4px;line-height:1;}
+.nav-back{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text);padding:4px;line-height:1;min-width:44px;min-height:44px;}
 .nav-title{font-size:17px;font-weight:700;color:var(--ink);}
 .nav-sub{font-size:11px;color:var(--muted);margin-left:auto;}
 
@@ -153,7 +153,7 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
 <body>
 <div class="wrap">
   <nav>
-    <button class="nav-back" onclick="location.href='index.html'">←</button>
+    <button class="nav-back" aria-label="뒤로" onclick="location.href='index.html'">←</button>
     <span class="nav-title">궁합</span>
     <span class="nav-sub">세 가지 점술로 함께</span>
   </nav>
@@ -177,15 +177,15 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
       <div class="f-field">
         <label class="f-label">생년월일</label>
         <div class="f-row">
-          <select id="a_y" class="f-select" style="flex:1.4"></select>
-          <select id="a_m" class="f-select"></select>
-          <select id="a_d" class="f-select"></select>
+          <select id="a_y" aria-label="나 태어난 해" class="f-select" style="flex:1.4"></select>
+          <select id="a_m" aria-label="나 태어난 달" class="f-select"></select>
+          <select id="a_d" aria-label="나 태어난 날" class="f-select"></select>
         </div>
       </div>
       <div class="f-field">
         <label class="f-label">태어난 시간</label>
         <div class="f-row">
-          <select id="a_h" class="f-select" style="flex:1.2"></select>
+          <select id="a_h" aria-label="나 태어난 시" class="f-select" style="flex:1.2"></select>
           <select id="a_min" class="f-select"></select>
         </div>
       </div>
@@ -215,15 +215,15 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
       <div class="f-field">
         <label class="f-label">생년월일</label>
         <div class="f-row">
-          <select id="b_y" class="f-select" style="flex:1.4"></select>
-          <select id="b_m" class="f-select"></select>
-          <select id="b_d" class="f-select"></select>
+          <select id="b_y" aria-label="상대 태어난 해" class="f-select" style="flex:1.4"></select>
+          <select id="b_m" aria-label="상대 태어난 달" class="f-select"></select>
+          <select id="b_d" aria-label="상대 태어난 날" class="f-select"></select>
         </div>
       </div>
       <div class="f-field">
         <label class="f-label">태어난 시간</label>
         <div class="f-row">
-          <select id="b_h" class="f-select" style="flex:1.2"></select>
+          <select id="b_h" aria-label="상대 태어난 시" class="f-select" style="flex:1.2"></select>
           <select id="b_min" class="f-select"></select>
         </div>
       </div>
