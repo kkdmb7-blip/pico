@@ -9,7 +9,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="피코랩">
 <meta property="og:title" content="AI 상담사와 통화 · 첫 3분 무료">
 <meta property="og:description" content="사주와 타로를 전화하듯 말로 물어보세요. AI 상담사 여섯 명 중에 골라서 통화해요. 첫 3분 무료, 전화는 사람이 아니라 AI가 받아요.">
-<meta property="og:url" content="https://picolab.kr/ai-call.html"><meta property="og:image" content="https://picolab.kr/img/aicall-og.jpg?v=2">
+<meta property="og:url" content="https://picolab.kr/ai-call.html"><meta property="og:image" content="https://picolab.kr/img/aicall-og.jpg?v=3">
 <script src="/aicall-config.js?v=3"></script>
 <!--
   AI 상담사 음성 통화 시험판 (2026-12-10). 주소에 ?k=<시험 열쇠> 가 있어야 돈다(fortuna-silk AI_CALL_KEY).
@@ -439,15 +439,15 @@
   function castOf(id) { return CAST.filter(function (c) { return c.id === id; })[0] || { id: id, name: persona().name, line: '', who: persona().note }; }
   function drawFaces() {
     var have = Array.prototype.map.call($('fPersona').options, function (o) { return o.value; });
-    $('faces').innerHTML = CAST.filter(function (c) { return have.indexOf(c.id) >= 0; }).map(function (c) { return '<button type="button" data-p="' + c.id + '"><img src="img/cast/' + c.id + '_f.webp?v=2" alt="">' + c.short + '</button>'; }).join('');
+    $('faces').innerHTML = CAST.filter(function (c) { return have.indexOf(c.id) >= 0; }).map(function (c) { return '<button type="button" data-p="' + c.id + '"><img src="img/cast/' + c.id + '_f.webp?v=3" alt="">' + c.short + '</button>'; }).join('');
     $('faces').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; $('fPersona').value = b.dataset.p; applyPersona(); };
   }
   function applyPersona() {
     var p = persona();
     $('fVoice').value = p.voice;
     var c = castOf($('fPersona').value);
-    $('who').innerHTML = '<img src="img/cast/' + c.id + '.webp?v=2" alt=""><div><b>' + c.name + '</b><p class="f">' + (c.field ? c.kind + ' · ' + c.field : '') + '</p><p class="q">“' + c.line + '”</p><p>' + c.who + '</p></div>';
-    $('callPic').src = 'img/cast/' + c.id + '.webp?v=2'; $('callName').textContent = c.name;
+    $('who').innerHTML = '<img src="img/cast/' + c.id + '.webp?v=3" alt=""><div><b>' + c.name + '</b><p class="f">' + (c.field ? c.kind + ' · ' + c.field : '') + '</p><p class="q">“' + c.line + '”</p><p>' + c.who + '</p></div>';
+    $('callPic').src = 'img/cast/' + c.id + '.webp?v=3'; $('callName').textContent = c.name;
     Array.prototype.forEach.call($('faces').children, function (b) { b.setAttribute('aria-pressed', b.dataset.p === c.id ? 'true' : 'false'); });
     $('bCards').classList.toggle('hide', !p.tarot);
   }

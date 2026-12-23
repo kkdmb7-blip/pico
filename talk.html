@@ -8,7 +8,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="피코랩">
 <meta property="og:title" content="AI 상담사와 통화 · 첫 3분 무료">
 <meta property="og:description" content="사주와 타로를 전화하듯 말로 물어보세요. 전화는 사람이 아니라 AI가 받아요.">
-<meta property="og:image" content="https://picolab.kr/img/aicall-og.jpg?v=2">
+<meta property="og:image" content="https://picolab.kr/img/aicall-og.jpg?v=3">
 <!--
   talk.html — 10·20대용 새 첫 화면 (2026-12-11)
   "AI한테 전화로 점 보기" 하나만 판다. 입력은 통화를 누른 뒤 한 번만 받는다(index.html 홈의 6칸 폼이 이탈 지점).
@@ -143,7 +143,7 @@
   // 홈에서 고른 상담사가 있으면 그 상담사가 맞아 준다
   var c = (window.CAST || []).filter(function (x) { return x.id === new URLSearchParams(location.search).get('p'); })[0];
   if (c) {
-    var im = document.getElementById('pic'); im.src = '/img/cast/' + c.id + '.webp?v=2'; im.hidden = false; document.body.classList.add('picked');
+    var im = document.getElementById('pic'); im.src = '/img/cast/' + c.id + '.webp?v=3'; im.hidden = false; document.body.classList.add('picked');
     document.querySelector('h1').textContent = c.name; document.querySelector('.lead').innerHTML = (c.field ? c.kind + ' · ' + c.field + '<br>' : '') + '“' + c.line + '”<br>생년월일만 알려주면 바로 봐 드려요.';
     if (c.id === 'fortuna') { document.querySelector('.step:nth-of-type(2) span').textContent = '화면에서 카드 세 장을 직접 골라요. 뽑은 카드로 바로 풀어 줘요.'; document.querySelector('.why').textContent = '탄생 카드를 펼치려면 태어난 날이 필요해요.'; }
   }

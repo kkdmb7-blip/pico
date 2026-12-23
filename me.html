@@ -237,7 +237,7 @@ details p,details li{font-size:14px;color:var(--sub)}details ul{padding-left:18p
     $('relBox').innerHTML = '';
     if (F >= 0) { var r = D.REL[relOf(st.me, F)]; $('relBox').innerHTML = '<div class="rel">' + svg(F) + '<div><b>친구는 ' + D.TYPES[F].n + ', ' + r[0] + '</b><p>' + r[1] + '</p></div></div>'; }
     $('calls').innerHTML = [['fortuna', '그 사람은 나를 어떻게 생각할까?', '포르투나 여신 · 타로'], ['apprentice', '이직, 시험은 언제가 좋을까?', '별이 · 사주'], ['eunchae', '내년의 나는 어떨까?', 'AI 윤은채 · 사주']].map(function (c) {
-      return '<a class="go" href="' + 'ai-call.html?p=' + c[0] + '" data-event="me_call_' + c[0] + '"><img src="img/cast/' + c[0] + '_f.webp?v=2" alt="" loading="lazy"><span><b>' + c[1] + '</b><small>' + c[2] + '</small></span><i>전화하기</i></a>'; }).join('');
+      return '<a class="go" href="' + 'ai-call.html?p=' + c[0] + '" data-event="me_call_' + c[0] + '"><img src="img/cast/' + c[0] + '_f.webp?v=3" alt="" loading="lazy"><span><b>' + c[1] + '</b><small>' + c[2] + '</small></span><i>전화하기</i></a>'; }).join('');
     var P = st.sd.summary.pillars;
     $('pil').textContent = [P.year + '년', P.month + '월', P.day + '일', P.hour ? P.hour + '시' : '태어난 시 모름'].join(' ');
     $('note').textContent = '양력 ' + (st.sd.solar_date || '').replace(/-/g, '.') + ' 기준이에요.' + (/서머타임|표준시/.test(st.sd._note || '') ? ' 그때 시계가 지금과 달라서 시간을 맞춰 계산했어요.' : '');
