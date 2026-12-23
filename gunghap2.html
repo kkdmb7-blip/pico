@@ -334,7 +334,7 @@ nav{display:flex;align-items:center;padding:14px 16px 10px;gap:8px;border-bottom
   <div class="err-box" id="errBox3" style="margin-bottom:12px;"></div>
 </div>
 
-<canvas id="shareCanvas" data-night="1" class="canvas-hidden" width="900" height="600"></canvas>
+<canvas id="shareCanvas" data-no-night="1" class="canvas-hidden" width="900" height="600"></canvas>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -346,12 +346,12 @@ var CHAT_URL = 'https://fortuna-silk.vercel.app/api/chat';
 var KAKAO_JS_KEY = '2543c896dead8185e2edfa0976396f25';
 
 var CARD_IMAGES = {
-  '운명의 실':    '/img/gunghap/fortuna_card_1_destiny.png',
-  '불꽃 인연':    '/img/gunghap/fortuna_card_2_flame.png',
-  '상생의 파트너':'/img/gunghap/fortuna_card_3_growth.png',
-  '카르마 연결':  '/img/gunghap/fortuna_card_4_karma.png',
-  '대립과 성장':  '/img/gunghap/fortuna_card_5_clash.png',
-  '수련의 인연':  '/img/gunghap/fortuna_card_6_trial.png'
+  '운명의 실':    '/img/gunghap/fortuna_card_1_destiny.webp',
+  '불꽃 인연':    '/img/gunghap/fortuna_card_2_flame.webp',
+  '상생의 파트너':'/img/gunghap/fortuna_card_3_growth.webp',
+  '카르마 연결':  '/img/gunghap/fortuna_card_4_karma.webp',
+  '대립과 성장':  '/img/gunghap/fortuna_card_5_clash.webp',
+  '수련의 인연':  '/img/gunghap/fortuna_card_6_trial.webp'
 };
 var TYPE_CLASS = {
   '운명의 실':'type-destiny','불꽃 인연':'type-flame','상생의 파트너':'type-growth',
@@ -841,7 +841,8 @@ function drawShareCard(cb) {
   var img = new Image();
   img.crossOrigin = 'anonymous';
   img.onload = function() {
-    ctx.drawImage(img, 0, 0, W, H);
+    var sc = Math.max(W / img.width, H / img.height), dw = img.width * sc, dh = img.height * sc;
+    ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
 
     // Dark overlay
     var ov = ctx.createLinearGradient(0, 0, 0, H);
