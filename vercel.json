@@ -1,18 +1,85 @@
 {
   "redirects": [
-    { "source": "/yongsin-pet.html", "destination": "/", "permanent": true },
-    { "source": "/game-luck.html", "destination": "/", "permanent": true },
-    { "source": "/dominant.html", "destination": "/", "permanent": true },
-    { "source": "/vedic-match.html", "destination": "/gunghap2.html", "permanent": true },
-    { "source": "/mbti-saju.html", "destination": "/", "permanent": true },
-    { "source": "/report-saju.html", "destination": "/full-report.html", "permanent": true },
-    { "source": "/diary.html", "destination": "/", "permanent": true },
-    { "source": "/consult.html", "destination": "/", "permanent": true },
-    { "source": "/counselor.html", "destination": "/", "permanent": true },
-    { "source": "/consult-desk.html", "destination": "/", "permanent": true },
-    { "source": "/consult-admin.html", "destination": "/", "permanent": true },
-    { "source": "/tts-test.html", "destination": "/", "permanent": true },
-    { "source": "/preview/:path*", "destination": "/", "permanent": true },
-    { "source": "/voice-test/:path*", "destination": "/", "permanent": true }
+    {
+      "source": "/yongsin-pet.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/game-luck.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/dominant.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/vedic-match.html",
+      "destination": "/gunghap2.html",
+      "permanent": true
+    },
+    {
+      "source": "/mbti-saju.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/report-saju.html",
+      "destination": "/full-report.html",
+      "permanent": true
+    },
+    {
+      "source": "/diary.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/consult.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/counselor.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/consult-desk.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/consult-admin.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/tts-test.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/preview/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/voice-test/:path*",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
   ]
 }
