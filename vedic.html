@@ -973,6 +973,14 @@ function renderDasha(d) {
   }
 }
 
+// 12-23 요가 이름이 영어로만 나오던 것 — 한글 이름 + 작은 영어 (서버가 보내는 10가지)
+var YOGA_KO = { 'Gaja Kesari Yoga':'가자 케사리 요가', 'Budha Aditya Yoga':'부다 아디탸 요가', 'Chandra Mangala Yoga':'찬드라 망갈라 요가',
+  'Ruchaka Yoga':'루차카 요가', 'Bhadra Yoga':'바드라 요가', 'Hamsa Yoga':'함사 요가', 'Malavya Yoga':'말라뱌 요가', 'Shasha Yoga':'샤샤 요가',
+  'Kemadruma Yoga':'케마드루마 요가', 'Parivartana Yoga':'파리바르타나 요가' };
+function _yogaKo(n) {
+  var ko = (typeof VEDIC_LANG !== 'undefined' && VEDIC_LANG === 'ja') ? '' : YOGA_KO[n];
+  return ko ? ko + ' <span style="font-size:11px;font-weight:400;opacity:.6;white-space:nowrap;display:inline-block;">' + n + '</span>' : n;
+}
 function renderYogas(yogas) {
   const list = document.getElementById('yoga-list');
   list.innerHTML = '';
@@ -985,7 +993,7 @@ function renderYogas(yogas) {
     row.className = 'yoga-row';
     row.innerHTML =
       '<span class="yoga-badge yoga-' + (y.effect||'길') + '">' + (y.effect||'길') + '</span>' +
-      '<div><div class="yoga-name">' + y.name + '</div><div class="yoga-desc">' + y.desc + '</div></div>';
+      '<div><div class="yoga-name">' + _yogaKo(y.name) + '</div><div class="yoga-desc">' + y.desc + '</div></div>';
     list.appendChild(row);
   });
 }
