@@ -2454,7 +2454,7 @@ function openGunghapModal() {
       var y, m, d, hour = 12, gender = 'male', name = '';
       if (pp.birth_date) { var pts = pp.birth_date.split('-'); y = parseInt(pts[0]); m = parseInt(pts[1]); d = parseInt(pts[2]); }
       else if (pp.year) { y = parseInt(pp.year); m = parseInt(pp.month); d = parseInt(pp.day); }
-      if (pp.hour !== undefined && pp.hour !== 'unknown') hour = parseInt(pp.hour);
+      if (pp.hour !== undefined && pp.hour !== null && pp.hour !== '' && pp.hour !== 'unknown' && pp.hour !== -1 && !isNaN(parseInt(pp.hour))) hour = parseInt(pp.hour); else hour = 'unknown';   // 12-23: 시 모름을 12시로 계산하던 것
       var rawGender = pp.gender || 'M';
       gender = (rawGender === 'F' || rawGender === 'female') ? 'female' : 'male';
       name = pp.name || '';
