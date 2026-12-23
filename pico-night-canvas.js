@@ -31,6 +31,7 @@
       var mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
       if (r === 254 && g === 229 && b === 0) out = c;                                  // 카카오 노랑
       else if (r > 100 && r < 200 && g < 70 && b < 60) out = rgba(226, 185, 121, a);   // 붉은 먹 → 금
+      else if (mx <= 100 && r >= g && g >= b && L < 0.3) out = rgba(165, 157, 140, a);   // 12-23 진한 갈색 먹 글자(80,55,30) → 흐린 상아 (밤 바탕에서 안 보이던 것)
       else if (sat > 0.45 && L > 0.2) out = c;                                          // 오행 같은 의미 색
       else if (L > 0.92) out = rgba(18, 21, 31, a);                                     // 흰 종이 → 바탕
       else if (L > 0.72) out = rgba(26, 30, 43, a);                                     // 옅은 종이 → 카드

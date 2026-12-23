@@ -211,7 +211,7 @@
 <script src="analytics.js" defer></script>
 <link rel="stylesheet" href="/pico-calm.css?v=1">
 <link rel="stylesheet" href="/pico-night.css?v=2">
-<script src="/pico-night-canvas.js?v=1"></script>
+<script src="/pico-night-canvas.js?v=2"></script>
 <!-- 12-22: Tailwind 실행용 스크립트(124KB, 화면에서 매번 만듦) 대신 이 쪽이 쓰는 것만 미리 만든 6KB. 다시 만들기: npx tailwindcss@3.4.17 --content saju.html --minify -->
 <link rel="stylesheet" href="/saju-tw.css?v=1">
 <style>/* 12-22 단추 정리: 결과 아래 단추 7개 → 리포트 2개 + 공유 + AI 상담사 통화. 빠진 단추는 지우지 않고 숨김 */
@@ -792,7 +792,17 @@ if (pBirth && parseInt(pYear) > new Date().getFullYear()) {
   document.getElementById('S_load').style.display='flex';
   fetchSaju();
 } else {
-  document.getElementById('S_form').style.display='block';
+  // 12-23: 주소에 생일이 없어도 저장된 내 생일이 있으면 바로 내 사주로 (홈 '내 사주와 함께 보기'가 빈 칸으로 열리던 것)
+  var _pp = null; try { _pp = JSON.parse(localStorage.getItem('pico_profile') || 'null'); } catch (e) {}
+  if (_pp && _pp.year && _pp.month && _pp.day && parseInt(_pp.year) <= new Date().getFullYear()) {
+    var _q = new URLSearchParams({ year: _pp.year, month: _pp.month, day: _pp.day,
+      hour: (_pp.hour === 0 || _pp.hour) && _pp.hour !== 'unknown' ? _pp.hour : 'unknown', minute: _pp.minute || 0,
+      gender: /^(f|female|여)/i.test(String(_pp.gender || '')) ? 'female' : 'male' });
+    if (_pp.name) _q.set('name', _pp.name);
+    location.replace('saju.html?' + _q.toString());
+  } else {
+    document.getElementById('S_form').style.display='block';
+  }
 }
 
 // ═══════════════════════════════════════════════════
