@@ -5,16 +5,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#12151f">
-<title>이름 점수 확인 · FORTUNA</title>
-<meta name="description" content="이름을 넣으면 이름 점수와 풀이를 바로 볼 수 있어요.">
+<title>이름 점수 무료 확인 · 성명학 이름 풀이 · FORTUNA</title>
+<meta name="description" content="이름을 넣으면 수리 4격·소리 오행·음양으로 본 이름 점수가 바로 나와요. 한자를 골라 다시 볼 수도 있어요. 무료.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FORTUNA 포르투나">
-<meta property="og:title" content="이름 점수 확인 · FORTUNA">
-<meta property="og:description" content="이름을 넣으면 이름 점수와 풀이를 바로 볼 수 있어요.">
+<meta property="og:title" content="내 이름은 몇 점일까? · FORTUNA">
+<meta property="og:description" content="이름을 넣으면 수리 4격·소리 오행·음양으로 본 이름 점수가 바로 나와요. 한자를 골라 다시 볼 수도 있어요. 무료.">
 <meta property="og:url" content="https://picolab.kr/name-score.html">
 <meta property="og:image" content="https://picolab.kr/img/goddess/goddess-app.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://picolab.kr/name-score.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "이름 점수는 어떻게 매기나요?", "acceptedAnswer": {"@type": "Answer", "text": "이름 글자의 획수로 수리 4격(인생 전체, 30~50대, 청소년~20대, 인간관계)을 만들고, 네 칸을 대길 100·길 75·반길 50·흉 25·대흉 0으로 바꿔 평균을 낸 점수예요. 소리 오행과 음양은 아래 풀이에 따로 보여 드려요."}}, {"@type": "Question", "name": "한글로 넣을 때와 한자로 넣을 때 점수가 왜 다른가요?", "acceptedAnswer": {"@type": "Answer", "text": "한글 자동은 한글 획수로 계산해요. 성명학은 보통 한자 획수로 보기 때문에, 이름에 쓰는 한자를 '한자 선택'에서 고르면 점수가 달라질 수 있어요."}}, {"@type": "Question", "name": "점수가 낮으면 이름을 바꿔야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니에요. 획수 하나로 사람을 정할 수는 없어요. 재미와 참고로 보시고, 한자를 넣어 다시 보거나 소리·음양 풀이를 함께 보세요."}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Noto+Serif+KR:wght@300;400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -117,6 +118,8 @@ nav {
 }
 .mode-tab:hover { border-color:var(--gold-border); color:var(--ink); }
 .mode-tab.active { background:var(--gold-dim); border-color:var(--gold); color:var(--gold-deep); }
+.mode-tabs .mode-tab { white-space:nowrap; }
+@media (max-width:360px){ .mode-tabs .mode-tab { font-size:11px; padding:10px 1px; letter-spacing:-0.04em; } }
 .input-card {
   background: var(--surface); border:1px solid var(--border-soft);
   border-radius:20px; padding:20px; margin-bottom:14px;
@@ -617,6 +620,12 @@ nav {
       <a href="index.html" style="font-size:13px;color:var(--text-dim);text-decoration:underline;text-underline-offset:3px;padding:6px;">내 생일로 오늘 운세 보기 →</a>
     </div>
   </div>
+  <section style="margin-top:28px;">
+    <div class="section-label">자주 묻는 것</div>
+    <details style="border-top:1px solid var(--border);padding:12px 2px;"><summary style="cursor:pointer;font-size:14px;color:var(--text);">이름 점수는 어떻게 매기나요?</summary><div style="font-size:13px;line-height:1.7;color:var(--text-dim);margin-top:8px;">이름 글자의 획수로 수리 4격(인생 전체, 30~50대, 청소년~20대, 인간관계)을 만들고, 네 칸을 대길 100·길 75·반길 50·흉 25·대흉 0으로 바꿔 평균을 낸 점수예요. 소리 오행과 음양은 아래 풀이에 따로 보여 드려요.</div></details>
+    <details style="border-top:1px solid var(--border);padding:12px 2px;"><summary style="cursor:pointer;font-size:14px;color:var(--text);">한글로 넣을 때와 한자로 넣을 때 점수가 왜 다른가요?</summary><div style="font-size:13px;line-height:1.7;color:var(--text-dim);margin-top:8px;">한글 자동은 한글 획수로 계산해요. 성명학은 보통 한자 획수로 보기 때문에, 이름에 쓰는 한자를 '한자 선택'에서 고르면 점수가 달라질 수 있어요.</div></details>
+    <details style="border-top:1px solid var(--border);padding:12px 2px;"><summary style="cursor:pointer;font-size:14px;color:var(--text);">점수가 낮으면 이름을 바꿔야 하나요?</summary><div style="font-size:13px;line-height:1.7;color:var(--text-dim);margin-top:8px;">아니에요. 획수 하나로 사람을 정할 수는 없어요. 재미와 참고로 보시고, 한자를 넣어 다시 보거나 소리·음양 풀이를 함께 보세요.</div></details>
+  </section>
 </div>
 
 <script>
