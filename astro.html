@@ -738,7 +738,7 @@ function renderAspects(aspects) {
     row.innerHTML =
       '<span class="aspect-type ' + (benefic ? 'asp-好' : 'asp-凶') + '" title="' + _adesc(a.type) + '">' + _an(a.type) + '</span>' +
       '<span class="aspect-planets" title="' + _adesc(a.type) + '">' + _pn(a.planet1) + ' × ' + _pn(a.planet2) + '</span>' +
-      '<span class="aspect-orb">orb ' + a.orb + '°</span>';
+      '<span class="aspect-orb">오차 ' + a.orb + '°</span>';
     list.appendChild(row);
   });
   if (sorted.length === 0) list.innerHTML = '<div style="color:var(--muted);font-size:14px;padding:12px">' + (ASTRO_LANG === 'ja' ? '分析されたアスペクトがありません。' : '분석된 어스펙트가 없습니다.') + '</div>';
@@ -769,7 +769,7 @@ function renderInterpAspects(aspects, planets) {
     return '<div class="interp-asp-row" style="border-color:' + (benefic ? '#00C853' : '#FF6D00') + '">' +
       '<div class="interp-asp-title">' + _an(a.type) + ' — ' +
       _pn(a.planet1) + ' × ' + _pn(a.planet2) +
-      ' (orb ' + a.orb + '°)</div>' +
+      ' (오차 ' + a.orb + '°)</div>' +
       '<div>' + text + '</div></div>';
   });
   panel.innerHTML = '<div class="interp-aspects">' + rows.join('') + '</div>';
