@@ -24,7 +24,57 @@ const D = [
  '활동 범위가 넓어지고 바빠지는 해예요. 기회가 책임을 데리고 오니 고르는 눈이 중요해요.', '큰 금액이 오갈 수 있어요. 들어오기 전의 돈은 없는 것으로 치고 계획하세요.', '만남은 많은데 지치기 쉬워요. 많이 만나기보다 한 사람을 오래 보세요.', '거절을 못 하면 일이 몰려요. "생각해 보고 답할게요"를 먼저 말해 두세요.'],
 ].map(([slug, ko, han, img, ts, bs, line, all, money, love, care]) => ({ slug, ko, han, img, ts, bs, line, all, money, love, care }));
 const MEAN = { 비견: '나와 같은 기운, 스스로 서는 힘', 겁재: '나와 닮았지만 견주게 되는 기운', 식신: '여유 있게 만들고 즐기는 기운', 상관: '재주와 말을 밖으로 드러내는 기운', 편재: '넓게 움직이는 돈의 기운', 정재: '꾸준하고 고정된 돈의 기운', 편관: '나를 밀어붙이는 과제의 기운', 정관: '자리와 책임, 규칙의 기운', 편인: '남다른 생각과 공부의 기운', 정인: '배움과 문서, 보살핌의 기운' };
-export const PATHS = ['/2027/', ...D.map(d => `/2027/${d.slug}.html`)];
+// 2026-12-25 띠별 12장 (사람들이 많이 찾는 '2027 ○○띠 운세'·'84년생 운세'). 띠 × 丁未: 子 원진·丑 충·卯亥 삼합·午 육합·巳 방합·戌 형·未 본띠
+//   亥卯未 는 2025~27 삼재의 마지막 해 — 겁주지 않고 '마무리하는 해'로만 쓴다.
+const T = [
+['rat', '쥐띠', '子', '돈 기회와 책임이 같이 오는 해',
+ '할 일이 늘고 찾는 사람도 많아지는 해예요. 다만 말한 뜻과 받아들인 뜻이 엇갈리기 쉬우니, 중요한 이야기는 글로 한 번 더 남겨 두세요.', '기회가 보이는 해예요. 들어올 돈보다 나갈 돈을 먼저 적어 두면 흐름이 반듯해져요.', '가까운 사이일수록 서운함이 쌓이기 쉬워요. 짐작하지 말고 "이런 뜻이었어?" 하고 물어보세요.', '맡은 일이 몰리면 예민해져요. 거절할 일은 처음에 분명히 해 두세요.',
+ '쥐(子)와 양(未)은 서로 엇갈리기 쉬운 짝(원진)이에요. 해의 글자 丁(불)은 쥐띠의 물에게 돈의 기운, 未(흙)는 책임의 기운이에요.'],
+['ox', '소띠', '丑', '자리가 바뀌며 새 판을 짜는 해',
+ '이사, 이직, 부서 이동처럼 자리가 움직이기 쉬운 해예요. 흔들림이라기보다 오래 미뤄 둔 정리를 하게 되는 흐름이에요.', '묶여 있던 돈을 정리하거나 옮기기 좋아요. 급하게 정한 계약은 하루 묵혀 두고 다시 보세요.', '서로의 생활 방식이 부딪힐 수 있어요. 누가 맞는지보다 어떻게 나눌지를 이야기해 보세요.', '바뀌는 게 많아 몸이 먼저 지쳐요. 잠과 밥 시간을 일정하게 지켜 주세요.',
+ '소(丑)와 양(未)은 서로 마주 보는 자리(충)라 움직임이 많아요. 丁(불)은 소띠의 흙을 데워 주는 도움의 기운이에요.'],
+['tiger', '범띠', '寅', '재주를 보여 주고 그만큼 거두는 해',
+ '하고 싶은 말, 만들고 싶은 것을 밖으로 꺼내기 좋은 해예요. 보여 준 만큼 알아봐 주는 사람이 생겨요.', '일한 만큼 들어오는 흐름이에요. 내 재주에 값을 매기는 연습을 해 두면 좋아요.', '표현이 늘어 분위기가 밝아져요. 농담이 상대에게 가볍게 들리지 않는지만 살펴 주세요.', '힘을 밖으로 많이 쓰는 해라 쉽게 지쳐요. 시작한 일은 끝맺고 다음으로 가세요.',
+ '丁(불)은 범띠의 나무가 키워 내는 기운이라 재주와 표현을, 未(흙)는 나무가 다스리는 기운이라 돈을 뜻해요.'],
+['rabbit', '토끼띠', '卯', '좋은 사람과 손잡고 일이 커지는 해',
+ '양띠 해와 잘 어울리는 띠라 함께할 사람이 자연스럽게 모여요. 혼자보다 같이 할 때 일이 잘 풀려요.', '사람을 통해 들어오는 기회가 많아요. 같이 하는 일은 나누는 기준을 처음에 정해 두세요.', '만남의 자리가 늘고 마음이 잘 통해요. 편안한 사이에서 시작하는 인연이 오래가요.', '좋은 게 좋다며 넘어가다 내 몫을 놓칠 수 있어요. 필요한 말은 웃으면서 해 주세요.',
+ '토끼(卯)와 양(未)은 돼지(亥)와 함께 셋이 한 팀을 이루는 사이(삼합)예요. 丁(불)은 표현, 未(흙)는 돈의 기운이에요.'],
+['dragon', '용띠', '辰', '배우고 다지며 내 편을 늘리는 해',
+ '공부, 자격, 문서와 이어지는 일이 잘 맞는 해예요. 같은 뜻을 가진 사람과 힘을 합치기 좋아요.', '크게 벌리기보다 지키고 쌓는 쪽이 맞아요. 사람 사이로 나가는 돈은 한도를 미리 정해 두세요.', '친구 같은 편안한 관계가 좋아요. 고집을 조금 내려놓으면 더 가까워져요.', '비슷한 사람과 견주며 조급해질 수 있어요. 남의 속도보다 내 계획을 보세요.',
+ '未(흙)는 용띠와 같은 흙이라 동료의 기운이고, 丁(불)은 흙을 데워 주는 도움과 배움의 기운이에요.'],
+['snake', '뱀띠', '巳', '기운이 차올라 하고 싶은 일을 밀고 나가는 해',
+ '여름의 기운이 모이는 해라 힘이 붙어요. 미뤄 둔 일을 시작하거나 내 이름을 걸고 해 보기 좋아요.', '실력으로 버는 흐름이에요. 같이 하자는 제안이 많아지니, 돈이 섞이는 일은 글로 정리하세요.', '솔직하고 적극적으로 다가가게 돼요. 상대의 속도도 한 번씩 확인해 주세요.', '열이 오르면 말이 빨라지고 세져요. 화가 날 때는 답을 한 시간 미뤄 보세요.',
+ '뱀(巳)·말(午)·양(未)은 함께 여름을 이루는 띠예요. 丁(불)은 뱀띠와 같은 불, 未(흙)는 불이 만들어 내는 표현의 기운이에요.'],
+['horse', '말띠', '午', '작년의 바쁨이 짝을 만나 자리를 잡는 해',
+ '말띠 해였던 2026년의 뜨거운 흐름이 짝을 만나 차분하게 자리를 잡아요. 손발이 맞는 사람을 만나기 좋은 해예요.', '꾸준히 해 온 일이 모양을 갖추는 흐름이에요. 새로 벌리기보다 하던 일을 넓히는 편이 나아요.', '말(午)과 양(未)은 서로 끌어당기는 짝이라 인연 이야기가 자주 나와요. 천천히 약속을 쌓아 가세요.', '사람이 좋다고 다 들어주다 보면 내 시간이 없어져요. 쉬는 날을 먼저 정해 두세요.',
+ '말(午)과 양(未)은 서로 합을 이루는 짝(육합)이에요. 丁(불)은 말띠와 같은 불의 기운이에요.'],
+['sheep', '양띠', '未', '내 해를 맞아 나를 다시 세우는 해',
+ '12년 만에 돌아온 내 띠의 해예요. 나를 돌아보고 앞으로 12년을 어떻게 보낼지 정하기 좋은 때예요.', '남의 말보다 내 기준으로 정할 때 돈이 지켜져요. 새로 시작하는 일은 작게 먼저 해 보세요.', '나를 잘 아는 사람과 더 가까워져요. 혼자 있는 시간도 관계만큼 소중하게 챙겨 주세요.', '같은 기운이 겹쳐 고집이 세질 수 있어요. 큰 결정은 믿는 사람에게 먼저 말해 보세요.',
+ '2027년은 양띠 해라 未가 겹쳐요. 丁(불)은 양띠의 흙을 데워 주는 도움의 기운이에요.'],
+['monkey', '원숭이띠', '申', '책임을 맡고 도움을 받아 이름을 올리는 해',
+ '맡는 일, 자리, 직함과 이어지는 해예요. 부담이 되지만 나를 밀어 주는 사람도 함께 나타나요.', '고정 수입과 계약서를 챙길수록 든든해요. 서류는 꼼꼼히 읽고 도장을 찍으세요.', '진지한 관계로 나아가기 좋아요. 바빠도 약속한 연락은 꼭 지켜 주세요.', '다 잘하려다 지칠 수 있어요. 일의 순서를 정하고 하나씩 끝내세요.',
+ '丁(불)은 원숭이띠의 쇠를 다듬는 책임의 기운, 未(흙)는 쇠를 길러 주는 도움의 기운이에요.'],
+['rooster', '닭띠', '酉', '다듬어지고 인정받는 해',
+ '해 온 일이 평가를 받는 해예요. 시험, 승진, 이직처럼 정해진 절차가 있는 일과 잘 맞아요.', '크게 늘리기보다 새는 곳을 막는 쪽이 이득이에요. 매달 나가는 돈을 한 번 정리해 보세요.', '까다롭게 고르기보다 나를 편하게 해 주는 사람을 보세요.', '남의 평가에 마음이 흔들릴 수 있어요. 잘한 것 세 가지를 스스로 적어 보세요.',
+ '丁(불)은 닭띠의 쇠를 다듬어 빛나게 하는 기운, 未(흙)는 쇠를 품어 주는 기운이에요.'],
+['dog', '개띠', '戌', '묵은 일을 정리하고 기준을 다시 세우는 해',
+ '미뤄 둔 일, 엉켜 있던 관계를 정리하게 되는 해예요. 정리하고 나면 한결 가벼워져요.', '서류, 계약, 세금처럼 문서로 남는 돈을 꼼꼼히 보세요. 보증이나 큰돈 빌려주기는 미루는 편이 좋아요.', '사소한 말이 다툼으로 번지기 쉬워요. 옳고 그름보다 서로의 기분을 먼저 물어보세요.', '급하게 처리한 일이 다시 돌아오기 쉬워요. 한 번 더 확인하는 습관을 들여 보세요.',
+ '개(戌)와 양(未)은 소(丑)와 함께 서로 부딪히며 다듬는 사이(형)예요. 丁(불)은 개띠의 흙을 데워 주는 도움의 기운이에요.'],
+['pig', '돼지띠', '亥', '기회와 사람이 함께 들어오는 해',
+ '양띠 해와 잘 어울리는 띠라 도와주는 사람이 늘어요. 혼자 고민하던 일이 사람을 통해 풀려요.', '돈이 들어올 길이 보여요. 기회가 책임을 데리고 오니 할 수 있는 만큼만 받으세요.', '인연 이야기가 자주 나와요. 좋은 사람이 보이면 먼저 연락해 보세요.', '바빠지면서 내 시간이 줄어요. 한 달에 하루는 일정 없는 날로 비워 두세요.',
+ '돼지(亥)와 양(未)은 토끼(卯)와 함께 한 팀을 이루는 사이(삼합)예요. 丁(불)은 돼지띠의 물에게 돈의 기운, 未(흙)는 책임의 기운이에요.'],
+].map(([slug, ko, han, line, all, money, love, care, why], i) => ({ i, slug, ko, han, line, all, money, love, care, why, samjae: [3, 7, 11].includes(i) }));
+const STEM = '갑을병정무기경신임계', BR = '자축인묘진사오미신유술해';
+const YEARS = t => { const r = []; for (let y = 1948; y <= 2026; y++) if ((y - 4) % 12 === t.i) r.push(y); return r; };
+const SAMJAE = '<h2>삼재가 끝나는 해</h2><p>2027년은 돼지띠·토끼띠·양띠 삼재의 마지막 해(날삼재)예요. 삼재는 9년 가운데 3년은 몸과 일을 조심하자는 옛말이에요. 마지막 해는 3년 동안 벌인 일을 정리하고 마무리하는 해로 봐요.</p>';
+// 생일 넣으면 띠(입춘 기준)·일간(날짜 계산, 사주 서버와 대조함)으로 바로 보내 주는 칸
+const FINDER = `<form id="f27" class="f27" onsubmit="return f27go(event)"><label for="f27y">생일로 내 띠·일간 바로 찾기</label><div><select id="f27y" aria-label="태어난 해"></select><select id="f27m" aria-label="태어난 달"></select><select id="f27d" aria-label="태어난 날"></select></div><button type="submit">찾기</button><p id="f27r" aria-live="polite"></p></form>
+<script>(function(){var y=document.getElementById('f27y'),m=document.getElementById('f27m'),d=document.getElementById('f27d'),o=function(s,a,b,t,v){for(var i=a;i<=b;i++){var e=document.createElement('option');e.value=i;e.textContent=i+t;if(i===v)e.selected=true;s.appendChild(e)}};o(y,1940,2026,'년',1990);o(m,1,12,'월',1);o(d,1,31,'일',1)})();
+function f27go(e){e.preventDefault();var g=function(x){return +document.getElementById(x).value},Y=g('f27y'),M=g('f27m'),D=g('f27d'),a=Math.floor((14-M)/12),yy=Y+4800-a,mm=M+12*a-3,j=D+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045,k=((j+49)%60+60)%60,ty=(M<2||(M===2&&D<4))?Y-1:Y,b=((ty-4)%12+12)%12;
+var T=${JSON.stringify(T.map(t => [t.slug, t.ko]))},S=${JSON.stringify(D.map(d => [d.slug, d.ko]))},t=T[b],s=S[k%10];
+document.getElementById('f27r').innerHTML=Y+'년 '+M+'월 '+D+'일생은 <b>'+t[1]+'</b>, 일간은 <b>'+s[1]+'</b>'+((s[1].charCodeAt(s[1].length-1)-44032)%28?'이에요.':'예요.')+(M===2&&D>=3&&D<=5?'<br><small>입춘 무렵 생일이라 태어난 시각에 따라 앞 띠일 수 있어요.</small>':'')+'<a class="go" href="/2027/'+t[0]+'.html">2027 '+t[1]+' 운세</a><a class="go" href="/2027/'+s[0]+'.html">2027 '+s[1]+' 일간 운세</a>';return false}</script>`;
+const FCSS = `<style>.f27{margin:22px 0;padding:16px;border:1px solid rgba(36,26,16,.18);border-radius:12px}.f27 label{display:block;font-weight:700;margin-bottom:8px}.f27 div{display:flex;gap:6px}.f27 select{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 4px;border:1px solid rgba(36,26,16,.25);border-radius:8px;background:transparent;color:inherit}.f27 button{margin-top:10px;font:inherit;font-weight:700;padding:9px 22px;border-radius:10px;border:1px solid rgba(138,42,28,.42);background:rgba(138,42,28,.07);color:#8a2a1c}.f27 p{margin:12px 0 0}.f27 .go{display:block;margin-top:8px;font-weight:700}</style>`;
+export const PATHS = ['/2027/', ...T.map(t => `/2027/${t.slug}.html`), ...D.map(d => `/2027/${d.slug}.html`)];
 export function build2027({ page, out, SITE, SHOP, fs, ROOT }) {
   fs.mkdirSync(new URL('2027/', ROOT), { recursive: true });
   const ask = '<a class="cta" href="/ai-call.html?p=eunchae&from=2027">AI 상담사와 3분 무료 통화</a>';
@@ -35,13 +85,30 @@ export function build2027({ page, out, SITE, SHOP, fs, ROOT }) {
       body: `<nav><a href="/">피코랩</a> · <a href="/2027/">2027 정미년 운세</a></nav><main><h1>2027년 ${d.ko} 일간 운세</h1><p class="lead">${d.ko}(${d.han}) · ${d.img}</p>
 <p><b>${d.line}</b>예요.</p><p>${d.all}</p><h2>돈</h2><p>${d.money}</p><h2>연애와 사람</h2><p>${d.love}</p><h2>조심할 점</h2><p>${d.care}</p>
 <h2>왜 이렇게 보나요</h2><p>2027년은 정미년이에요. ${d.ko}에게 정(丁)은 <b>${d.ts}</b>(${MEAN[d.ts]}), 미(未)는 <b>${d.bs}</b>(${MEAN[d.bs]})이에요. 이 두 가지를 겹쳐서 읽은 풀이예요.</p>
-<p>일간 한 글자만 본 큰 흐름이라, 태어난 달과 시간에 따라 같은 ${d.ko}도 다르게 지나가요.</p>${ask}
-<p>내 일간을 모르면 <a href="/saju.html">무료 사주 보기</a>에서 바로 확인할 수 있어요.</p>
-<div class="pn"><a href="/2027/${a.slug}.html">${a.ko}</a><a href="/2027/${b.slug}.html">${b.ko}</a></div>${SHOP}</main>` }));
+<p>일간 한 글자만 본 큰 흐름이라, 태어난 달과 시간에 따라 같은 ${d.ko}도 다르게 지나가요.</p>${FINDER}${ask}
+<p><a href="/2027/">띠별 운세 12가지 보기</a></p>
+<div class="pn"><a href="/2027/${a.slug}.html">${a.ko}</a><a href="/2027/${b.slug}.html">${b.ko}</a></div>${SHOP}</main>${FCSS}` }));
   }
-  out('/2027/index.html', page({ path: '/2027/', title: '2027년 정미년 운세 · 일간별 신년운세 10가지', desc: '2027 정미년(붉은 양의 해) 운세를 갑목부터 계수까지 일간별로 정리했어요. 재물운, 연애운, 조심할 점을 무료로 읽어 보세요.', ld: crumbs(),
-    body: `<nav><a href="/">피코랩</a></nav><main><h1>2027년 정미년 운세</h1><p class="lead">태어난 날의 글자, 일간을 골라 주세요</p>
-<p>정미년은 붉은 양의 해예요. 촛불 같은 정화(丁)와 따뜻한 흙인 미토(未)가 만나요. 사주에서는 설날이 아니라 <b>2월 4일 입춘</b>부터 정미년으로 봐요.</p>
-<ul style="list-style:none;padding:0;margin:20px 0">${D.map(d => `<li style="border-top:1px solid rgba(36,26,16,.15)"><a style="display:block;padding:13px 0;text-decoration:none;color:#241a10" href="/2027/${d.slug}.html"><b style="color:#8a2a1c">${d.ko} ${d.han}</b><br><span style="font-size:15px">${d.line}</span></a></li>`).join('')}</ul>
-<h2>내 일간 찾는 법</h2><p>사주 여덟 글자 가운데 태어난 날의 윗글자가 일간이에요. <a href="/saju.html">무료 사주 보기</a>에 생일을 넣으면 바로 나와요.</p>${ask}${SHOP}</main>` }));
+  for (const t of T) {
+    const path = `/2027/${t.slug}.html`, ys = YEARS(t), a = T[(t.i + 11) % 12], b = T[(t.i + 1) % 12];
+    const two = ys.filter(y => y >= 1984 && y <= 1999).map(y => String(y).slice(2) + '년생').join(' ');
+    const rows = ys.filter(y => y <= 2012).map(y => { const s = (y - 4) % 10; return `<li><b>${y}년생</b> ${STEM[s]}${BR[t.i]} · ${MEAN[D[s].ts]}이 들어와요</li>`; }).join('');
+    out(path, page({ path, title: `2027년 ${t.ko} 운세 · ${two} 정미년 신년운세`, desc: `2027 정미년 ${t.ko}(${ys.join('·')}년생)는 '${t.line}'예요. 돈, 연애와 사람, 조심할 점, 태어난 해별 한 줄까지 쉬운 말로 정리했어요.`, ld: crumbs(t.ko, path),
+      body: `<nav><a href="/">피코랩</a> · <a href="/2027/">2027 정미년 운세</a></nav><main><h1>2027년 ${t.ko} 운세</h1><p class="lead">${t.han} · ${ys.join(' · ')}년생</p>
+<p><b>${t.line}</b>예요.</p><p>${t.all}</p><h2>돈</h2><p>${t.money}</p><h2>연애와 사람</h2><p>${t.love}</p><h2>조심할 점</h2><p>${t.care}</p>${t.samjae ? SAMJAE : ''}
+<h2>태어난 해별 한 줄</h2><p>같은 ${t.ko}라도 태어난 해의 글자에 따라 2027년에 들어오는 기운이 달라요.</p><ul class="yr">${rows}</ul>
+<h2>왜 이렇게 보나요</h2><p>2027년은 정미년, 붉은 양의 해예요. ${t.why}</p><p>띠는 태어난 해 한 글자만 본 큰 흐름이에요. 사주에서는 설날이 아니라 2월 4일 입춘부터 새 띠로 봐서, 1월이나 2월 초에 태어났다면 앞 띠일 수 있어요.</p>
+${FINDER}${ask}<div class="pn"><a href="/2027/${a.slug}.html">${a.ko}</a><a href="/2027/${b.slug}.html">${b.ko}</a></div>${SHOP}</main>${FCSS}<style>.yr{list-style:none;padding:0;margin:8px 0 0}.yr li{padding:7px 0;border-top:1px solid rgba(36,26,16,.12);font-size:15px}</style>` }));
+  }
+  const FAQ = [['2027년은 언제부터인가요?', '달력으로는 1월 1일, 설날로는 2월 6일이지만 사주와 띠는 2월 4일 입춘부터 정미년으로 봐요. 그래서 1월이나 2월 초에 태어난 사람은 앞 띠일 수 있어요.'],
+    ['2027년 삼재 띠는 무엇인가요?', '돼지띠, 토끼띠, 양띠예요. 2025년부터 이어진 삼재의 마지막 해(날삼재)라 벌인 일을 정리하고 마무리하는 해로 봐요.'],
+    ['띠 운세와 일간 운세는 어떻게 다른가요?', '띠는 태어난 해 한 글자, 일간은 태어난 날 한 글자로 봐요. 띠는 바깥으로 보이는 큰 흐름, 일간은 나 자신에게 오는 흐름이라 둘을 같이 읽으면 더 잘 맞아요.']];
+  out('/2027/index.html', page({ path: '/2027/', title: '2027년 신년운세 무료 · 띠별 운세 · 정미년 일간 운세', desc: '2027 정미년(붉은 양의 해) 신년운세를 띠별 12가지, 일간별 10가지로 무료로 정리했어요. 생일만 넣으면 내 띠와 일간 풀이로 바로 가요.',
+    ld: [crumbs(), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
+    body: `<nav><a href="/">피코랩</a></nav><main><h1>2027년 정미년 신년운세</h1><p class="lead">띠별 운세 12가지 · 일간별 운세 10가지 · 무료</p>
+<p>정미년은 붉은 양의 해예요. 촛불 같은 정화(丁)와 따뜻한 흙인 미토(未)가 만나요. 사주에서는 설날이 아니라 <b>2월 4일 입춘</b>부터 정미년으로 봐요.</p>${FINDER}
+<h2>띠별 운세</h2><ul class="tl">${T.map(t => `<li><a href="/2027/${t.slug}.html"><b>${t.ko}</b><span>${YEARS(t).filter(y => y >= 1960 && y <= 2008).map(y => String(y).slice(2)).join('·')}년생</span><small>${t.line}</small></a></li>`).join('')}</ul>
+<h2>일간별 운세</h2><p>태어난 날의 글자, 일간으로 본 풀이예요. 내 일간은 위 칸에 생일을 넣으면 바로 나와요.</p>
+<ul style="list-style:none;padding:0;margin:12px 0 20px">${D.map(d => `<li style="border-top:1px solid rgba(36,26,16,.15)"><a style="display:block;padding:13px 0;text-decoration:none;color:#241a10" href="/2027/${d.slug}.html"><b style="color:#8a2a1c">${d.ko} ${d.han}</b><br><span style="font-size:15px">${d.line}</span></a></li>`).join('')}</ul>
+<h2>자주 묻는 것</h2><dl>${FAQ.map(([q, a]) => `<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl>${ask}${SHOP}</main>${FCSS}<style>.tl{list-style:none;padding:0;margin:12px 0 0}.tl li{border-top:1px solid rgba(36,26,16,.15)}.tl a{display:block;padding:12px 0;text-decoration:none;color:#241a10}.tl b{color:#8a2a1c;margin-right:8px}.tl span{font-size:14px;color:#6b5a44}.tl small{display:block;font-size:15px}</style>` }));
 }
