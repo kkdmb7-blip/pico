@@ -641,6 +641,7 @@ if (!year || !month || !day) {
 } else {
   var apiUrl = 'https://fortuna.kkdmb7.workers.dev/ziwei?year=' + year +
     '&month=' + month + '&day=' + day + '&hour=' + hour +
+    '&minute=' + (p.get('hour') === 'unknown' ? 0 : (parseInt(p.get('minute')) || 0)) + // 12-25 사주와 같은 30분 경계
     '&gender=' + gender + '&isLunar=false&isLeap=false';
 
   fetch(apiUrl)

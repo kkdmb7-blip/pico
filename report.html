@@ -3877,7 +3877,7 @@ async function loadExtraData(withZiwei, withAstro) {
   const hour = (p.hour != null && p.hour !== 'unknown') ? parseInt(p.hour) : 12;
   const promises = [];
   const flags = [];
-  if (withZiwei) { promises.push(fetch(`${WORKER_BASE}/ziwei?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&gender=${gender}`)); flags.push('ziwei'); }
+  if (withZiwei) { promises.push(fetch(`${WORKER_BASE}/ziwei?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${_hourMissing(p) ? 0 : (parseInt(p.minute) || 0)}&midnightType=${p.yajasi ? 1 : 0}&gender=${gender}`)); flags.push('ziwei'); }
   if (withAstro)  { promises.push(fetch(`${WORKER_BASE}/astro?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${_hourMissing(p) ? 0 : (parseInt(p.minute) || 0)}&lat=37.5665&lng=126.978`)); flags.push('astro'); }
   const results = await Promise.allSettled(promises);
   for (let i = 0; i < flags.length; i++) {
@@ -3918,7 +3918,7 @@ async function loadAllData(withZiwei, withAstro) {
     fetch(`${WORKER_BASE}/saju-report?year=${p.year}&month=${p.month}&day=${p.day}&hour=${(p.hour == null || p.hour === 'unknown') ? 'unknown' : hour}&minute=${minute}&midnightType=${p.yajasi ? 1 : 0}&gender=${gender}&age=${_ageBracket}&current_year=${now.getFullYear()}&current_month=${now.getMonth()+1}&current_day=${now.getDate()}`, {signal:loadCtrl.signal}),
     fetch(`${WORKER_BASE}/vedic?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${_hourMissing(p) ? 0 : (parseInt(p.minute) || 0)}&tz=9`, {signal:loadCtrl.signal})
   ];
-  if (withZiwei) promises.push(fetch(`${WORKER_BASE}/ziwei?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&gender=${gender}`, {signal:loadCtrl.signal}));
+  if (withZiwei) promises.push(fetch(`${WORKER_BASE}/ziwei?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${_hourMissing(p) ? 0 : (parseInt(p.minute) || 0)}&midnightType=${p.yajasi ? 1 : 0}&gender=${gender}`, {signal:loadCtrl.signal}));
   if (withAstro)  promises.push(fetch(`${WORKER_BASE}/astro?year=${p.year}&month=${p.month}&day=${p.day}&hour=${hour}&minute=${_hourMissing(p) ? 0 : (parseInt(p.minute) || 0)}&lat=37.5665&lng=126.978`, {signal:loadCtrl.signal}));
   const results = await Promise.allSettled(promises);
   clearTimeout(loadTid);
