@@ -386,7 +386,7 @@ nav {
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" integrity="sha384-TiCUE00h649CAMonG018J2ujOgDKW/kVWlChEuu4jK2vxfAAD0eZxzCKakxg55G4" crossorigin="anonymous" defer></script>
 <script src="analytics.js" defer></script>
 <link rel="stylesheet" href="/pico-calm.css?v=2">
-<link rel="stylesheet" href="/pico-night.css?v=2">
+<link rel="stylesheet" href="/pico-night.css?v=3">
 <script src="/pico-night-canvas.js?v=2"></script>
 <script>
 // 2026-12-23: Orb 잔액·거래·리포트 표의 공개 읽기를 닫음 → 워커(서버 열쇠)를 거쳐 본인 것만 읽는다
@@ -2090,7 +2090,7 @@ var EN_TO_OH = { wood:'목', fire:'화', earth:'토', metal:'금', water:'수' }
 function normalizeYongsin(raw) {
   if (!raw) return null;
   if (typeof raw === 'string') return raw;
-  var p = raw.primary || raw.pri || '';
+  var p = raw.final || raw.primary || raw.pri || ''; // 12-25 사주 화면·리포트와 같은 최종 용신
   if (!p) return null;
   return EN_TO_OH[String(p).toLowerCase()] || p;
 }
@@ -2104,7 +2104,7 @@ function loadSajuData() {
   if (!profile || !profile.year || !profile.month || !profile.day) return;
   var hour = (profile.hour !== undefined && profile.hour !== null && profile.hour >= 0) ? profile.hour : 0;
   var birthISO = profile.year + '-' + String(profile.month).padStart(2,'0') + '-' + String(profile.day).padStart(2,'0') +
-                 'T' + String(hour).padStart(2,'0') + ':00:00';
+                 'T' + String(hour).padStart(2,'0') + ':' + String((profile.hour >= 0 && parseInt(profile.minute)) || 0).padStart(2,'0') + ':00'; // 12-25 분도 보낸다
   var g = (profile.gender === 'F' || profile.gender === 'female') ? 'F' : 'M';
   fetch('https://fortuna.kkdmb7.workers.dev/saju-test', {
     method: 'POST',

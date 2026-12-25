@@ -289,7 +289,7 @@
 </style>
 <script src="analytics.js" defer></script>
 <link rel="stylesheet" href="/pico-calm.css?v=2">
-<link rel="stylesheet" href="/pico-night.css?v=2">
+<link rel="stylesheet" href="/pico-night.css?v=3">
 <script src="/pico-night-canvas.js?v=2"></script>
 <style>/* 12-22 단추 정리: 결과 아래 단추 7개 → 리포트 1개 + 공유 + AI 상담사 통화. 빠진 단추는 지우지 않고 숨김 */
 #astroReportHook{display:none!important}
@@ -550,8 +550,8 @@ const SIGN_KO = {
   Sagittarius:'사수자리', Capricorn:'염소자리', Aquarius:'물병자리', Pisces:'물고기자리'
 };
 const SIGN_SYM = {
-  Aries:'♈', Taurus:'♉', Gemini:'♊', Cancer:'♋', Leo:'♌', Virgo:'♍',
-  Libra:'♎', Scorpio:'♏', Sagittarius:'♐', Capricorn:'♑', Aquarius:'♒', Pisces:'♓'
+  Aries:'♈︎', Taurus:'♉︎', Gemini:'♊︎', Cancer:'♋︎', Leo:'♌︎', Virgo:'♍︎',
+  Libra:'♎︎', Scorpio:'♏︎', Sagittarius:'♐︎', Capricorn:'♑︎', Aquarius:'♒︎', Pisces:'♓︎'
 };
 const SIGN_EL = {
   Aries:'화', Leo:'화', Sagittarius:'화',
@@ -860,7 +860,7 @@ function _drawAstroCard(cb) {
   var EN2KO = {Aries:'양자리',Taurus:'황소자리',Gemini:'쌍둥이자리',Cancer:'게자리',Leo:'사자자리',Virgo:'처녀자리',Libra:'천칭자리',Scorpio:'전갈자리',Sagittarius:'사수자리',Capricorn:'염소자리',Aquarius:'물병자리',Pisces:'물고기자리'};
   var planets = (d.planets || []).map(function(p){ return Object.assign({}, p, { sign: EN2KO[p.sign] || p.sign }); });
 
-  var SIGN_SYM = {'양자리':'♈','황소자리':'♉','쌍둥이자리':'♊','게자리':'♋','사자자리':'♌','처녀자리':'♍','천칭자리':'♎','전갈자리':'♏','사수자리':'♐','염소자리':'♑','물병자리':'♒','물고기자리':'♓'};
+  var SIGN_SYM = {'양자리':'♈︎','황소자리':'♉︎','쌍둥이자리':'♊︎','게자리':'♋︎','사자자리':'♌︎','처녀자리':'♍︎','천칭자리':'♎︎','전갈자리':'♏︎','사수자리':'♐︎','염소자리':'♑︎','물병자리':'♒︎','물고기자리':'♓︎'};
   var EL_HEX   = {'화':'#FF7B7B','지':'#7BC67A','풍':'#FFE66D','수':'#74B9FF'};
   var EL_RGB   = {'화':'255,123,123','지':'123,198,122','풍':'255,230,109','수':'116,185,255'};
   var SIGN_EL  = {'양자리':'화','사자자리':'화','사수자리':'화','황소자리':'지','처녀자리':'지','염소자리':'지','쌍둥이자리':'풍','천칭자리':'풍','물병자리':'풍','게자리':'수','전갈자리':'수','물고기자리':'수'};

@@ -314,7 +314,7 @@
   <link rel="stylesheet" href="pico-icons.css">
 <script src="analytics.js" defer></script>
 <link rel="stylesheet" href="/pico-calm.css?v=2">
-<link rel="stylesheet" href="/pico-night.css?v=2">
+<link rel="stylesheet" href="/pico-night.css?v=3">
 <script src="/pico-night-canvas.js?v=2"></script>
 <script src="/birth-gate.js?v=2"></script>
 <style>/* 12-22 단추 정리: 결과 아래 단추 7개 → 리포트 1개 + 공유 + AI 상담사 통화. 빠진 단추는 지우지 않고 숨김 */
@@ -492,7 +492,8 @@ var PALACE_JA_BASE = {
   '천이궁':'移動と変化の運。海外·出張·環境変化で新たな機会を得る。'
 };
 var _zPn = function(n) { return ZIWEI_LANG === 'ja' ? (PALACE_JA[n] || n) : n; };
-var _zSn = function(n) { return ZIWEI_LANG === 'ja' ? (STAR_JA[n] || n) : n; };
+var _zSn = function(n) { return ZIWEI_LANG === 'ja' ? (STAR_JA[n] || n) : (STAR_KO[n] || n); };
+var STAR_KO = { '록존':'녹존', '령성':'영성' }; // 화면 표기만 두음법칙
 function applyZiweiI18n() {
   if (ZIWEI_LANG !== 'ja') return;
   document.documentElement.lang = 'ja';
@@ -559,6 +560,8 @@ var SOUL_INTERP = {
 
 // 대한 흐름 해석
 function decadeInterp(palaceName, stars) {
+  // 12-25 서버는 '전택'처럼 궁 없이 보내 늘 기본 문장만 나왔다
+  if (palaceName && !/궁$/.test(palaceName)) palaceName += '궁';
   if (ZIWEI_LANG === 'ja') {
     return PALACE_JA_BASE[palaceName] || '変化と成長の気が満ちる時期です。';
   }
@@ -579,6 +582,8 @@ function decadeInterp(palaceName, stars) {
   return base[palaceName] || '변화와 성장의 기운이 가득한 시기입니다.';
 }
 
+function _zJosa(w) { var k = w.charCodeAt(w.length - 1) - 44032; return w + (k >= 0 && k % 28 > 0 ? '이' : '가'); }
+
 // 궁별 한줄 해석
 function palaceInterp(name, stars) {
   var major = stars[0] || '';
@@ -597,9 +602,9 @@ function palaceInterp(name, stars) {
     return (interpsJa[name] || '') + (baseJa[name] || '');
   }
   var interps = {
-    '재백궁': major ? (major + '이(가) 재백궁을 지키며 재물 흐름을 주도. ') : '' ,
-    '관록궁': major ? (major + '의 기운으로 커리어의 방향이 결정됨. ') : '',
-    '부처궁': major ? ('이성 인연과 파트너십에 ' + major + '의 에너지가 흐름. ') : '',
+    '재백궁': major ? (_zJosa(major) + ' 재백궁을 지키며 재물 흐름을 이끌어요. ') : '' ,
+    '관록궁': major ? (major + '의 기운이 일의 방향을 잡아 줘요. ') : '',
+    '부처궁': major ? ('이성 인연과 파트너십에 ' + major + '의 기운이 흘러요. ') : '',
   };
   var base = {
     '재백궁': '재물 흐름과 수입 구조를 나타냅니다.',
@@ -657,8 +662,8 @@ function render(d) {
   if (hourUnknown && window.PicoBirthGate) PicoBirthGate.hourNote(document.querySelector('#content .hero'), '자미두수는 태어난 시간에 따라 열두 칸의 자리가 바뀌어요. 시간을 몰라 낮 12시로 계산했으니 참고로만 봐 주세요.');
 
   // 핵심 정보
-  document.getElementById('destinyMaster').textContent = d.destinyMaster || '—';
-  document.getElementById('bodyMaster').textContent    = d.bodyMaster    || '—';
+  document.getElementById('destinyMaster').textContent = _zSn(d.destinyMaster) || '—';
+  document.getElementById('bodyMaster').textContent    = _zSn(d.bodyMaster) || '—';
   document.getElementById('element').textContent       = d.element       || '—';
 
   // 12궁 그리드
@@ -721,7 +726,7 @@ function render(d) {
   var soulText = soulStar
     ? (ZIWEI_LANG === 'ja'
         ? (SOUL_INTERP_JA[soulStar] || _zSn(soulStar) + 'が命宮に位置。強い個性と運命の星。')
-        : (SOUL_INTERP[soulStar] || soulStar + '이(가) 명궁에 위치. 강한 개성과 운명의 별.'))
+        : (SOUL_INTERP[soulStar] || _zJosa(soulStar) + ' 명궁에 있어요. 개성이 뚜렷한 별이에요.'))
     : (ZIWEI_LANG === 'ja' ? '命宮情報を確認中です。' : '명궁 정보를 확인 중입니다.');
   addInterp(interps, '<i class="pi pi-sun"></i>',
     ZIWEI_LANG === 'ja' ? ('命宮 · ' + (_zSn(soulStar) || '主星')) : ('명궁 · ' + (soulStar || '주성')),
@@ -776,13 +781,13 @@ function renderZiweiPatternBadges(d) {
   if (!patterns.length && !sihuaCross.length) return;
 
   var section = document.createElement('div');
-  section.style.cssText = 'margin:20px 0;padding:18px 16px;background:linear-gradient(135deg,rgba(123,94,167,0.07),rgba(154,122,38,0.05));border:1px solid rgba(123,94,167,0.22);border-radius:14px;';
+  section.style.cssText = 'margin:20px 0;padding:18px 16px;background:linear-gradient(135deg,rgba(201,164,92,0.06),rgba(201,164,92,0.04));border:1px solid rgba(201,164,92,0.25);border-radius:14px;';
 
   function escAttr(s) { return String(s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 
-  var html = '<div style="font-family:\'PicoSerif\',\'Noto Serif KR\',serif;font-size:14px;font-weight:700;color:#5a3f87;margin-bottom:10px;display:flex;align-items:center;gap:6px;">'
-    + '<i class="pi pi-sparkle" style="font-size:14px;"></i> ' + (ZIWEI_LANG === 'ja' ? '検出された格局・四化パターン' : '검출된 격국 · 사화 패턴')
-    + '<span style="font-size:10px;font-weight:500;color:rgba(90,63,135,0.55);margin-left:auto;">' + (ZIWEI_LANG === 'ja' ? '紫微斗数全書 標準' : '자미두수전서 표준') + '</span>'
+  var html = '<div style="font-family:\'PicoSerif\',\'Noto Serif KR\',serif;font-size:14px;font-weight:700;color:#e2c07a;margin-bottom:10px;display:flex;align-items:center;gap:6px;">'
+    + '<i class="pi pi-sparkle" style="font-size:14px;"></i> ' + (ZIWEI_LANG === 'ja' ? '検出された格局・四化パターン' : '내 명반에 있는 특별한 짜임')
+    + '<span style="font-size:10px;font-weight:500;color:rgba(90,63,135,0.55);margin-left:auto;">' + (ZIWEI_LANG === 'ja' ? '紫微斗数全書 標準' : '') + '</span>'
     + '</div>';
 
   if (patterns.length) {
@@ -791,9 +796,9 @@ function renderZiweiPatternBadges(d) {
       var name = p.name || '';
       var note = [p.desc || p.description, p.doc].filter(Boolean).join('\n\n');   // 12-23 서버는 description·doc 로 보냄
       var isAuspicious = (p.type === 'auspicious');
-      var bg = isAuspicious ? 'rgba(123,94,167,0.13)' : (p.type === 'inauspicious' ? 'rgba(169,74,58,0.10)' : 'rgba(110,110,140,0.10)');
-      var bd = isAuspicious ? 'rgba(123,94,167,0.35)' : (p.type === 'inauspicious' ? 'rgba(169,74,58,0.30)' : 'rgba(110,110,140,0.30)');
-      var fg = isAuspicious ? '#4a3173' : (p.type === 'inauspicious' ? '#8a3a2a' : '#4a4a5a');
+      var bg = isAuspicious ? 'rgba(201,164,92,0.12)' : (p.type === 'inauspicious' ? 'rgba(169,74,58,0.10)' : 'rgba(110,110,140,0.10)');
+      var bd = isAuspicious ? 'rgba(201,164,92,0.4)' : (p.type === 'inauspicious' ? 'rgba(169,74,58,0.30)' : 'rgba(110,110,140,0.30)');
+      var fg = isAuspicious ? '#e2c07a' : (p.type === 'inauspicious' ? '#e8a07a' : '#c9c0ae');
       html += '<span class="zw-gk" role="button" tabindex="0" title="' + escAttr(note) + '" data-note="' + escAttr(name + ' — ' + note) + '" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:5px 11px;background:' + bg + ';border:1px solid ' + bd + ';border-radius:14px;font-size:11.5px;font-weight:700;color:' + fg + ';cursor:default;">'
         + name + '</span>';
     });
@@ -808,14 +813,14 @@ function renderZiweiPatternBadges(d) {
       var isAuspicious = (c.type === 'auspicious');
       var bg = isAuspicious ? 'rgba(154,122,38,0.10)' : 'rgba(169,74,58,0.10)';
       var bd = isAuspicious ? 'rgba(154,122,38,0.32)' : 'rgba(169,74,58,0.30)';
-      var fg = isAuspicious ? '#7a5e1c' : '#8a3a2a';
+      var fg = isAuspicious ? '#e2c07a' : '#e8a07a';
       html += '<span class="zw-gk" role="button" tabindex="0" title="' + escAttr(note) + '" data-note="' + escAttr(name + ' — ' + note) + '" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:5px 11px;background:' + bg + ';border:1px solid ' + bd + ';border-radius:14px;font-size:11.5px;font-weight:700;color:' + fg + ';cursor:default;">'
         + '<i class="pi pi-bolt" style="font-size:9px;"></i> ' + name + '</span>';
     });
     html += '</div>';
   }
 
-  html += '<div style="margin-top:10px;font-size:10.5px;color:rgba(74,49,115,0.55);line-height:1.5;">' + (ZIWEI_LANG === 'ja' ? '吉格は紫/金 · 凶格は赤 · 押すと原文' : '길격은 보라/금 · 흉격은 빨강 · 누르면 자미두수전서 본문') + '</div>';
+  html += '<div style="margin-top:10px;font-size:10.5px;color:#a59d8c;line-height:1.5;">' + (ZIWEI_LANG === 'ja' ? '吉格は紫/金 · 凶格は赤 · 押すと原文' : '좋은 짜임은 금색 · 조심할 짜임은 붉은색 · 누르면 자미두수전서 본문') + '</div>';
 
   html += '<div class="zw-gk-note" hidden style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(123,94,167,0.08);font-size:12.5px;line-height:1.65;color:var(--text);white-space:pre-line;"></div>';
   section.innerHTML = html;
@@ -837,7 +842,7 @@ async function renderSajuZiweiCross(d) {
 
   // 사주 격국 조회 (POST /saju-test)
   var birth = year + '-' + String(month).padStart(2,'0') + '-' + String(day).padStart(2,'0')
-    + 'T' + String(hour).padStart(2,'0') + ':00:00';
+    + 'T' + String(hour).padStart(2,'0') + ':' + String(hourUnknown ? 0 : (parseInt(p.get('minute')) || 0)).padStart(2,'0') + ':00'; // 12-25 분을 버리면 사주 시주가 바뀐다
   var sajuG = (gender === 'female' || gender === 'F') ? 'F' : 'M';
   var sajuResp;
   try {
@@ -863,14 +868,14 @@ async function renderSajuZiweiCross(d) {
 
   // 매핑: 사주 격국 → 합치 가능한 자미두수 패턴 + 합치 메시지
   var MAP = [
-    { saju: ['칠살격','편관격'],         ziwei: ['칠살조두','살파랑'],          theme: '권력·역동', signal: '두 학파가 모두 추진력·결단의 격을 가리킵니다' },
-    { saju: ['정관격'],                 ziwei: ['자미독좌','군신경회'],        theme: '권위·관료', signal: '두 학파가 모두 권위·체계의 격을 가리킵니다' },
-    { saju: ['정재격','편재격','잡기정재격','잡기편재격'], ziwei: ['부상조원','일월동궁'], theme: '재물 흐름', signal: '두 학파가 모두 재물 통로의 격을 가리킵니다' },
-    { saju: ['식신격','상관격'],         ziwei: ['일월동궁','기월동량'],        theme: '총명·표현', signal: '두 학파가 모두 총명·문장의 격을 가리킵니다' },
-    { saju: ['정인격','편인격'],         ziwei: ['양양창록','과입명궁'],        theme: '학문·명예', signal: '두 학파가 모두 학문·명예의 격을 가리킵니다' },
-    { saju: ['비견격','겁재격','양인격'], ziwei: ['살파랑','칠살조두'],          theme: '자수·역동', signal: '두 학파가 모두 자수성가·강한 추진의 격을 가리킵니다' },
-    { saju: ['종왕격','종강격'],         ziwei: ['자미독좌','군신경회'],        theme: '군왕·집중', signal: '두 학파가 모두 강한 집중·군왕의 격을 가리킵니다' },
-    { saju: ['양신성상격','종재격','종살격','종아격','화기격'], ziwei: ['록기상충','사화제회','록기동궁'], theme: '극단·전환', signal: '두 학파가 모두 극단·전환의 특수격을 가리킵니다' },
+    { saju: ['칠살격','편관격'],         ziwei: ['칠살조두','살파랑'],          theme: '권력·역동', signal: '사주도 자미두수도 추진력·결단 쪽을 가리켜요' },
+    { saju: ['정관격'],                 ziwei: ['자미독좌','군신경회'],        theme: '권위·관료', signal: '사주도 자미두수도 권위·체계 쪽을 가리켜요' },
+    { saju: ['정재격','편재격','잡기정재격','잡기편재격'], ziwei: ['부상조원','일월동궁'], theme: '재물 흐름', signal: '사주도 자미두수도 재물 통로 쪽을 가리켜요' },
+    { saju: ['식신격','상관격'],         ziwei: ['일월동궁','기월동량'],        theme: '총명·표현', signal: '사주도 자미두수도 총명·문장 쪽을 가리켜요' },
+    { saju: ['정인격','편인격'],         ziwei: ['양양창록','과입명궁'],        theme: '학문·명예', signal: '사주도 자미두수도 학문·명예 쪽을 가리켜요' },
+    { saju: ['비견격','겁재격','양인격'], ziwei: ['살파랑','칠살조두'],          theme: '자수·역동', signal: '사주도 자미두수도 자수성가·강한 추진 쪽을 가리켜요' },
+    { saju: ['종왕격','종강격'],         ziwei: ['자미독좌','군신경회'],        theme: '군왕·집중', signal: '사주도 자미두수도 강한 집중·군왕 쪽을 가리켜요' },
+    { saju: ['양신성상격','종재격','종살격','종아격','화기격'], ziwei: ['록기상충','사화제회','록기동궁'], theme: '극단·전환', signal: '사주도 자미두수도 극단·전환 쪽을 가리켜요' },
   ];
 
   var hits = [];
@@ -891,18 +896,18 @@ async function renderSajuZiweiCross(d) {
   var section = document.createElement('div');
   section.style.cssText = 'margin:18px 0 0;padding:16px 18px;background:linear-gradient(135deg,rgba(154,122,38,0.10),rgba(123,94,167,0.08));border:1.5px solid rgba(154,122,38,0.42);border-radius:14px;';
 
-  var html = '<div style="font-family:\'PicoSerif\',\'Noto Serif KR\',serif;font-size:14px;font-weight:700;color:#7a5e1c;margin-bottom:6px;display:flex;align-items:center;gap:6px;">'
-    + '<i class="pi pi-check-circle" style="font-size:14px;"></i> ' + (ZIWEI_LANG === 'ja' ? '四柱 ↔ 紫微斗数 両学派一致' : '사주 ↔ 자미두수 양학파 합치')
-    + '<span style="font-size:10px;font-weight:500;color:rgba(122,94,28,0.55);margin-left:auto;">' + (ZIWEI_LANG === 'ja' ? '信頼度補強' : '신뢰도 보강') + '</span>'
+  var html = '<div style="font-family:\'PicoSerif\',\'Noto Serif KR\',serif;font-size:14px;font-weight:700;color:#e2c07a;margin-bottom:6px;display:flex;align-items:center;gap:6px;">'
+    + '<i class="pi pi-check-circle" style="font-size:14px;"></i> ' + (ZIWEI_LANG === 'ja' ? '四柱 ↔ 紫微斗数 両学派一致' : '사주와 자미두수가 같은 말을 해요')
+    + '<span style="font-size:10px;font-weight:500;color:rgba(122,94,28,0.55);margin-left:auto;">' + (ZIWEI_LANG === 'ja' ? '信頼度補強' : '') + '</span>'
     + '</div>';
-  html += '<div style="font-size:11.5px;color:rgba(74,49,12,0.78);line-height:1.6;margin-bottom:10px;">' + (ZIWEI_LANG === 'ja' ? '四柱の <b>' + geokKor + '</b> と紫微斗数パターンが同じ方向を示しています。両学派が一致すると、その傾向は注目する価値があります。' : '사주의 <b>' + geokKor + '</b>과 자미두수 패턴이 같은 방향을 가리켜요. 두 학파가 합치하면 그 결은 한 번 들여다볼 만해요.') + '</div>';
+  html += '<div style="font-size:11.5px;color:rgba(74,49,12,0.78);line-height:1.6;margin-bottom:10px;">' + (ZIWEI_LANG === 'ja' ? '四柱の <b>' + geokKor + '</b> と紫微斗数パターンが同じ方向を示しています。両学派が一致すると、その傾向は注目する価値があります。' : '사주의 <b>' + geokKor + '</b>과 자미두수 패턴이 같은 방향을 가리켜요. 둘이 같은 말을 할 때는 한 번 눈여겨볼 만해요.') + '</div>';
   hits.forEach(function(h) {
     html += '<div style="margin-bottom:8px;padding:9px 12px;background:rgba(255,255,255,0.5);border:1px solid rgba(154,122,38,0.25);border-radius:10px;">'
-      + '<div style="font-size:12px;font-weight:700;color:#5a3f87;margin-bottom:3px;">' + h.theme + '</div>'
+      + '<div style="font-size:12px;font-weight:700;color:#e2c07a;margin-bottom:3px;">' + h.theme + '</div>'
       + '<div style="font-size:11px;color:rgba(60,40,8,0.75);line-height:1.55;">' + h.signal + ' <span style="color:rgba(60,40,8,0.55);">(' + (ZIWEI_LANG === 'ja' ? '紫微: ' : '자미: ') + h.ziwei.join(' · ') + ')</span></div>'
       + '</div>';
   });
-  html += '<div style="margin-top:6px;font-size:10.5px;color:rgba(74,49,12,0.55);line-height:1.5;">' + (ZIWEI_LANG === 'ja' ? '一致は占いの答えではなく、傾向の方向を知るシグナルです。決断はゆっくり、従わなくても大丈夫です。' : '합치는 점치는 답이 아니라, 결의 방향을 알아두는 신호예요. 결정은 천천히, 안 따라도 괜찮아요.') + '</div>';
+  html += '<div style="margin-top:6px;font-size:10.5px;color:rgba(74,49,12,0.55);line-height:1.5;">' + (ZIWEI_LANG === 'ja' ? '一致は占いの答えではなく、傾向の方向を知るシグナルです。決断はゆっくり、従わなくても大丈夫です。' : '정해진 답이 아니라 내 성향을 알아보는 참고예요.') + '</div>';
 
   section.innerHTML = html;
   container.parentNode.insertBefore(section, container.nextSibling);
@@ -973,7 +978,7 @@ function _drawZiweiCard(cb) {
   drawLine(y,220,0.5);y+=44;
 
   // ── 명주성 히어로 카드 (SOUL_INTERP 포함)
-  var destStar=d.destinyMaster||'—';
+  var destStar=_zSn(d.destinyMaster)||'—';
   var soulText=SOUL_INTERP[destStar]||'';
   var destCardH=soulText?320:180;
   var goldGrad=ctx.createLinearGradient(PAD,y,PAD,y+destCardH);
@@ -990,7 +995,7 @@ function _drawZiweiCard(cb) {
 
   // ── 신주성 + 오행국 2열
   var rowH=160,colW=(W-PAD*2-20)/2;
-  [{label:'◎ 신주성 (身主星)',val:d.bodyMaster||'—'},{label:'오행국 (五行局)',val:d.element||'—'}].forEach(function(b,i){
+  [{label:'◎ 신주성 (身主星)',val:_zSn(d.bodyMaster)||'—'},{label:'오행국 (五行局)',val:d.element||'—'}].forEach(function(b,i){
     var bx=PAD+i*(colW+20);
     ctx.fillStyle='rgba(252,247,234,0.7)';fRR(bx,y,colW,rowH,16);
     ctx.strokeStyle='rgba(154,122,38,0.35)';ctx.lineWidth=1.5;sRR(bx,y,colW,rowH,16);

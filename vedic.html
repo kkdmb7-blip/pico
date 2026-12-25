@@ -193,8 +193,8 @@
   /* ATMAKARAKA / KARAKAMSHA */
   .ak-hero{display:flex;gap:14px;align-items:center;padding:18px 20px;border-radius:14px;background:linear-gradient(135deg,rgba(138,42,28,0.10),rgba(180,130,50,0.08));border:1.5px solid rgba(138,42,28,0.35);margin-bottom:12px;}
   .ak-symbol{font-size:34px;line-height:1;color:var(--gold-deep);flex-shrink:0;}
-  .ak-title-row{display:flex;align-items:baseline;gap:8px;margin-bottom:4px;}
-  .ak-planet{font-family:'PicoSerif','Noto Serif KR',serif;font-size:22px;font-weight:700;color:var(--gold-deep);}
+  .ak-title-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:4px;}
+  .ak-planet{white-space:nowrap;font-family:'PicoSerif','Noto Serif KR',serif;font-size:22px;font-weight:700;color:var(--gold-deep);}
   .ak-role{font-size:11.5px;font-weight:700;color:#4a3280;letter-spacing:.3px;padding:3px 8px;border-radius:6px;background:rgba(138,42,28,0.14);border:1px solid rgba(138,42,28,0.30);}
   .ak-meta{font-size:12.5px;color:var(--muted);line-height:1.55;}
   .ak-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
@@ -278,7 +278,7 @@
   <link rel="stylesheet" href="pico-icons.css">
 <script src="analytics.js" defer></script>
 <link rel="stylesheet" href="/pico-calm.css?v=2">
-<link rel="stylesheet" href="/pico-night.css?v=2">
+<link rel="stylesheet" href="/pico-night.css?v=3">
 <script src="/pico-night-canvas.js?v=2"></script>
 <style>/* 12-22 단추 정리: 결과 아래 단추 7개 → 리포트 1개 + 공유 + AI 상담사 통화. 빠진 단추는 지우지 않고 숨김 */
 #vedicReportHook{display:none!important}
@@ -361,7 +361,7 @@
     <div class="interp-tabs">
       <button class="interp-tab active" onclick="showTab('moon')"><i class="pi pi-moon"></i> 달 라시</button>
       <button class="interp-tab" onclick="showTab('nak')"><i class="pi pi-star"></i> 낙샤트라</button>
-      <button class="interp-tab" onclick="showTab('dasha')">⏳ 다샤</button>
+      <button class="interp-tab" onclick="showTab('dasha')"><i class="pi pi-clock"></i> 다샤</button>
     </div>
     <div id="panel-moon"  class="interp-panel active"></div>
     <div id="panel-nak"   class="interp-panel"></div>
@@ -640,7 +640,7 @@ function applyVedicI18n() {
     if (!tabJa[i]) return;
     if (i === 0) t.innerHTML = '<i class="pi pi-moon"></i> ' + tabJa[i];
     else if (i === 1) t.innerHTML = '<i class="pi pi-star"></i> ' + tabJa[i];
-    else t.innerHTML = '⏳ ' + tabJa[i];
+    else t.innerHTML = '<i class="pi pi-clock"></i> ' + tabJa[i];
   });
   const ths = _qsa('.planet-table th');
   const thJa = ['惑星', 'ラーシ', 'ハウス', 'D9', 'アシュタカヴァルガ'];
@@ -650,9 +650,9 @@ function applyVedicI18n() {
 }
 // ── 데이터 ────────────────────────────────────────────────
 const RASHI_SYM = {
-  '양자리':'♈','황소자리':'♉','쌍둥이자리':'♊','게자리':'♋',
-  '사자자리':'♌','처녀자리':'♍','천칭자리':'♎','전갈자리':'♏',
-  '사수자리':'♐','염소자리':'♑','물병자리':'♒','물고기자리':'♓'
+  '양자리':'♈︎','황소자리':'♉︎','쌍둥이자리':'♊︎','게자리':'♋︎',
+  '사자자리':'♌︎','처녀자리':'♍︎','천칭자리':'♎︎','전갈자리':'♏︎',
+  '사수자리':'♐︎','염소자리':'♑︎','물병자리':'♒︎','물고기자리':'♓︎'
 };
 const RASHI_EL = {
   '양자리':'화','사자자리':'화','사수자리':'화',
@@ -774,7 +774,7 @@ function renderRasiChart(d) {
   };
   const EL_COLOR = {
     '화': { fill:'rgba(255,107,107,0.10)', stroke:'rgba(255,107,107,0.45)', text:'#FF6B6B' },
-    '지': { fill:'rgba(168,213,162,0.10)', stroke:'rgba(168,213,162,0.45)', text:'#2d8659' },
+    '지': { fill:'rgba(168,213,162,0.10)', stroke:'rgba(168,213,162,0.45)', text:'#8fcf86' },
     '풍': { fill:'rgba(255,230,109,0.10)', stroke:'rgba(255,230,109,0.45)', text:'#FFE66D' },
     '수': { fill:'rgba(116,185,255,0.10)', stroke:'rgba(116,185,255,0.45)', text:'#74B9FF' }
   };
@@ -830,7 +830,7 @@ function renderRasiChart(d) {
     ].join(' ');
 
     const strokeW = isAsc ? 2.5 : 1;
-    const strokeC = isAsc ? '#b08de0' : ec.stroke;
+    const strokeC = isAsc ? '#e2c07a' : ec.stroke;
     paths += `<path d="${pathD}" fill="${ec.fill}" stroke="${strokeC}" stroke-width="${strokeW}"/>`;
 
     // 별자리 심볼
@@ -841,7 +841,7 @@ function renderRasiChart(d) {
 
     // 상승궁 표시
     if (isAsc) {
-      texts += `<text x="${sx}" y="${sy + 20}" text-anchor="middle" dominant-baseline="middle" font-size="7.5" fill="#b08de0" font-weight="bold">ASC</text>`;
+      texts += `<text x="${sx}" y="${sy + 20}" text-anchor="middle" dominant-baseline="middle" font-size="7.5" fill="#e2c07a" font-weight="bold">ASC</text>`;
     }
 
     // 행성 표시
@@ -862,11 +862,11 @@ function renderRasiChart(d) {
   const moonColor = EL_COLOR[moonEl].text;
   const nakText = (d.nakshatra || '').replace(/[가-힣]{3,}파다/,'').trim();
 
-  const centerCircle = `<circle cx="${cx}" cy="${cy}" r="${R_inner - 2}" fill="#fcf7ea" stroke="rgba(155,127,212,0.25)" stroke-width="1"/>`;
+  const centerCircle = `<circle cx="${cx}" cy="${cy}" r="${R_inner - 2}" fill="#1a1e2b" stroke="rgba(201,164,92,0.4)" stroke-width="1"/>`;
   const centerContent =
     `<text x="${cx}" y="${cy - 16}" text-anchor="middle" dominant-baseline="middle" font-size="22" fill="${moonColor}">${RASHI_SYM[moonSign]||'☽'}</text>` +
     `<text x="${cx}" y="${cy + 4}" text-anchor="middle" dominant-baseline="middle" font-size="9.5" fill="${moonColor}" font-family="'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif">${RASHI_NAME_SHORT[moonSign]||moonSign}</text>` +
-    `<text x="${cx}" y="${cy + 18}" text-anchor="middle" dominant-baseline="middle" font-size="8" fill="rgba(155,127,212,0.7)" font-family="'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif">${d.nakshatra||''}</text>`;
+    `<text x="${cx}" y="${cy + 18}" text-anchor="middle" dominant-baseline="middle" font-size="9.5" fill="#c9c0ae" font-family="'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif">${d.nakshatra||''}</text>`;
 
   wrap.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="max-width:100%;display:block;">
     ${paths}
@@ -1243,7 +1243,7 @@ function renderAtmakaraka(d) {
   var kkI = kk ? (KK_INTERP[kk.sign] || '해당 라시의 영적 방향을 탐구하세요.') : '';
   var html = '';
   html += '<div class="ak-hero">' +
-    '<div class="ak-symbol"><i class="pi pi-sun"></i></div>' +
+    '<div class="ak-symbol">' + ({'태양':'☉','달':'☽','화성':'♂\uFE0E','수성':'☿','목성':'♃','금성':'♀\uFE0E','토성':'♄'}[ak.name] || '') + '</div>' +
     '<div style="flex:1;min-width:0;">' +
       '<div class="ak-title-row">' +
         '<div class="ak-planet">' + ak.name + '</div>' +
@@ -1768,7 +1768,7 @@ async function loadVedic(year, month, day, hour, gender, minute) {
 
   document.getElementById('page-sub').textContent = VEDIC_LANG === 'ja'
     ? year + '年 ' + month + '月 ' + day + '日 ' + (hRaw && hRaw !== 'unknown' ? String(hour).padStart(2,'0') + '時' : '時間不明') + ' · サイドリアル計算'
-    : year + '년 ' + month + '월 ' + day + '일 ' + (hRaw && hRaw !== 'unknown' ? String(hour).padStart(2,'0') + '시' : '시간 미상') + ' · 사이드리얼 계산';
+    : year + '년 ' + month + '월 ' + day + '일 ' + (hRaw && hRaw !== 'unknown' ? hour + '시' + (parseInt(p.get('minute')) ? ' ' + parseInt(p.get('minute')) + '분' : '') : '시간 미상') + ' · 사이드리얼 계산';
 
   document.getElementById('status').innerHTML = '<span class="spinner"></span>' + (VEDIC_LANG === 'ja' ? 'ヴェーダチャート計算中…' : '베딕 차트 계산 중…');
 
@@ -1795,7 +1795,7 @@ function _drawVedicCard(cb) {
 
   var today = new Date(Date.now() + 9*3600000);
   var dateStr = today.getUTCFullYear()+'년 '+(today.getUTCMonth()+1)+'월 '+today.getUTCDate()+'일';
-  var RASHI_SYM2 = {'양자리':'♈','황소자리':'♉','쌍둥이자리':'♊','게자리':'♋','사자자리':'♌','처녀자리':'♍','천칭자리':'♎','전갈자리':'♏','사수자리':'♐','염소자리':'♑','물병자리':'♒','물고기자리':'♓'};
+  var RASHI_SYM2 = {'양자리':'♈︎','황소자리':'♉︎','쌍둥이자리':'♊︎','게자리':'♋︎','사자자리':'♌︎','처녀자리':'♍︎','천칭자리':'♎︎','전갈자리':'♏︎','사수자리':'♐︎','염소자리':'♑︎','물병자리':'♒︎','물고기자리':'♓︎'};
   var RASHI_EL2 = {'양자리':'화','사자자리':'화','사수자리':'화','황소자리':'지','처녀자리':'지','염소자리':'지','쌍둥이자리':'풍','천칭자리':'풍','물병자리':'풍','게자리':'수','전갈자리':'수','물고기자리':'수'};
   var EL_C2 = {'화':'#FF6B6B','지':'#2d8659','풍':'#FFE66D','수':'#74B9FF'};
   var PLANET_KO_MAP2 = {'Sun':'태양','Moon':'달','Mercury':'수성','Venus':'금성','Mars':'화성','Jupiter':'목성','Saturn':'토성','Rahu':'라후','Ketu':'케투'};

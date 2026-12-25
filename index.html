@@ -1146,7 +1146,7 @@
   <link rel="stylesheet" href="pico-icons.css">
 <script src="analytics.js" defer></script>
 <link rel="stylesheet" href="/pico-calm.css?v=2">
-<link rel="stylesheet" href="/pico-night.css?v=2">
+<link rel="stylesheet" href="/pico-night.css?v=3">
 <script src="/pico-night-canvas.js?v=2"></script>
 <script>
 // 2026-12-23: Orb 잔액·거래·리포트 표의 공개 읽기를 닫음 → 워커(서버 열쇠)를 거쳐 본인 것만 읽는다
@@ -1615,7 +1615,7 @@ html body #tabReport .orb-chip{color:#e9d9b0 !important;background:rgba(201,164,
       if (!p || !p.year || !p.month || !p.day) return;
       var hour = (p.hour === 'unknown' || p.hour == null) ? 12 : p.hour;
       var iso = p.year + '-' + String(p.month).padStart(2,'0') + '-' + String(p.day).padStart(2,'0')
-              + 'T' + String(hour).padStart(2,'0') + ':00:00';
+              + 'T' + String(hour).padStart(2,'0') + ':' + String((p.hour === 'unknown' || p.hour == null) ? 0 : (parseInt(p.minute) || 0)).padStart(2,'0') + ':00'; // 12-25 분을 버리면 시주가 바뀐다(9:40→9:00)
       fetch('https://fortuna.kkdmb7.workers.dev/saju-test', {
         method: 'POST', headers: {'Content-Type':'application/json'},
         body: JSON.stringify({ birth: iso, gender: (p.gender==='F'?'female':'male'), calendar: 'solar', hourUnknown: p.hour === 'unknown' || p.hour == null })
@@ -2770,7 +2770,7 @@ async function submitGunghap() {
   var EL_KOR = {fire:'화',water:'수',wood:'목',metal:'금',earth:'토'};
   try {
     var [srvA, srvB] = await Promise.all([
-      fetch('https://fortuna.kkdmb7.workers.dev/saju-test?year='+_ghMyProfile.year+'&month='+_ghMyProfile.month+'&day='+_ghMyProfile.day+'&hour='+((_ghMyProfile.hour !== 'unknown' && _ghMyProfile.hour != null) ? myH : 'unknown')+'&minute=0&gender=male').then(function(r){return r.json()}).catch(function(){return{}}),
+      fetch('https://fortuna.kkdmb7.workers.dev/saju-test?year='+_ghMyProfile.year+'&month='+_ghMyProfile.month+'&day='+_ghMyProfile.day+'&hour='+((_ghMyProfile.hour !== 'unknown' && _ghMyProfile.hour != null) ? myH : 'unknown')+'&minute='+(parseInt(_ghMyProfile.minute)||0)+'&gender=male').then(function(r){return r.json()}).catch(function(){return{}}),
       fetch('https://fortuna.kkdmb7.workers.dev/saju-test?year='+pY+'&month='+pM+'&day='+pD+'&hour='+(phVal !== '' ? pH : 'unknown')+'&minute=0&gender=male').then(function(r){return r.json()}).catch(function(){return{}})
     ]);
     _applyServerSaju(mySaju, srvA); _applyServerSaju(pSaju, srvB);
@@ -6070,7 +6070,7 @@ window.togglePushSubscription = async function() {
       var prof = JSON.parse(localStorage.getItem('pico_profile') || 'null');
       if (prof && prof.year) {
         var hour = (prof.hour != null && prof.hour !== 'unknown') ? parseInt(prof.hour) : 12;
-        var birth = prof.year + '-' + String(prof.month).padStart(2,'0') + '-' + String(prof.day).padStart(2,'0') + 'T' + String(hour).padStart(2,'0') + ':00:00';
+        var birth = prof.year + '-' + String(prof.month).padStart(2,'0') + '-' + String(prof.day).padStart(2,'0') + 'T' + String(hour).padStart(2,'0') + ':' + String((prof.hour != null && prof.hour !== 'unknown') ? (parseInt(prof.minute) || 0) : 0).padStart(2,'0') + ':00';
         var sdRes = await fetch('https://fortuna.kkdmb7.workers.dev/saju-test', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({birth, gender: prof.gender==='F'?'female':'male', calendar:'solar', hourUnknown: prof.hour == null || prof.hour === 'unknown'}) });
         if (sdRes.ok) { var sd = await sdRes.json(); var dayS = sd?.summary?.pillars?.day||''; ilgan=dayS?dayS[0]:''; geokguk=sd?.geokguk?.geok_kor||''; yongshin=sd?.yongshin?.primary||''; }
       }

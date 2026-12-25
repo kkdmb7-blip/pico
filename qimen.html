@@ -550,7 +550,7 @@
   <link rel="stylesheet" href="pico-icons.css">
 <script src="analytics.js" defer></script>
 <link rel="stylesheet" href="/pico-calm.css?v=2">
-<link rel="stylesheet" href="/pico-night.css?v=2">
+<link rel="stylesheet" href="/pico-night.css?v=3">
 <script src="/pico-night-canvas.js?v=2"></script>
 </head>
 <body>
@@ -826,7 +826,7 @@ const DOOR_COLOR = {
 
 // 오행별 글자 색상·배경
 // 라이트 베이지 배경(--bg #f4ede0) 가독성 우선 — 토·금 색 진하게 보정
-const EL_COLOR = {목:'#1d8a3e',화:'#c8302e',토:'#8a6a1c',금:'#5a6470',수:'#1f6ba8'};
+const EL_COLOR = {목:'#8fcf86',화:'#e8826f',토:'#e2c07a',금:'#c9c0ae',수:'#8fb8e8'};
 const EL_BG    = {목:'rgba(29,138,62,0.10)',화:'rgba(200,48,46,0.10)',토:'rgba(138,106,28,0.12)',금:'rgba(90,100,112,0.10)',수:'rgba(31,107,168,0.10)'};
 // 구성·팔신·팔문 오행
 const STAR_EL = {'天蓬':'수','天芮':'토','天衝':'목','天冲':'목','天輔':'목','天禽':'토','天心':'금','天柱':'금','天任':'토','天英':'화'};
@@ -1022,7 +1022,7 @@ async function doFetch(scrollUp) {
   // 지금을 볼 때는 주소에 시각을 남기지 않는다 — 나중에 새로고침하면 그때의 '지금'이 나오게
   const keep = new URLSearchParams(), who = window._qmPerson;
   if (!_qmShowingNow) Object.entries({year, month, day, hour, minute, type: currentType}).forEach(([k, v]) => keep.set(k, v));
-  if (who) Object.entries({byear: who.year, bmonth: who.month, bday: who.day, bhour: who.hour, bgender: /^f/i.test(who.gender) ? 'female' : 'male'}).forEach(([k, v]) => { if (v != null) keep.set(k, v); });
+  if (who) Object.entries({byear: who.year, bmonth: who.month, bday: who.day, bhour: who.hour, bminute: who.minute, bgender: /^f/i.test(who.gender) ? 'female' : 'male'}).forEach(([k, v]) => { if (v != null) keep.set(k, v); });
   history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep : ''));
   if (currentType === 'siga') renderQnow(_qmShowingNow ? null : at);
   const apiSp = new URLSearchParams({year, month, day, hour, minute, type: apiType});
@@ -1888,7 +1888,7 @@ function renderBestDir(data) {
         const chip = document.createElement('div');
         chip.className = 'bestdir-chip bad';
         chip.innerHTML = '<span class="bestdir-dir">' + _qGD(parseInt(n)) + '</span>'
-          + '<span class="bestdir-info" style="color:#b55400;">' + door + '門</span>';
+          + '<span class="bestdir-info" style="color:#e8a07a;">' + door + '門</span>';
         rows.appendChild(chip);
       }
     });
@@ -1999,7 +1999,7 @@ applyQimenI18n();
   const num = k => { const v = parseInt(p.get(k)); return isNaN(v) ? null : v; };
   const birthUrl = !!(year && month && day && p.get('gender'));
   if (num('byear') > 1900) {
-    window._qmPerson = { year: num('byear'), month: num('bmonth') || 1, day: num('bday') || 1, hour: num('bhour'), minute: 0,
+    window._qmPerson = { year: num('byear'), month: num('bmonth') || 1, day: num('bday') || 1, hour: num('bhour'), minute: num('bminute') || 0,
       gender: (p.get('bgender') || p.get('gender')) === 'female' ? 'F' : 'M' };
   } else if (birthUrl) {
     window._qmPerson = { year: num('year'), month: num('month'), day: num('day'), hour: num('hour'), minute: num('minute') || 0,
