@@ -15,6 +15,7 @@
 <link rel="canonical" href="https://picolab.kr/full-report.html">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<script src="/login-key.js?v=1"></script>
 <script src="analytics.js" defer></script>
 <style>
 :root{--bg:#12151f;--card:#1a1e2b;--line:rgba(201,164,92,.24);--gold:#c9a45c;--pale:#e9d9b0;--text:#ece4d2;--soft:#b5ad9b;--serif:'PicoSerif','Noto Serif KR',serif}
@@ -209,7 +210,7 @@ article p{margin:0 0 17px;font-size:16.5px;line-height:1.9}
     try {
       if (!window.PortOne) throw new Error('결제창을 아직 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');
       var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'order', user_id: u.id, who: p }) }), o = await r.json();
-      if (!o.order_id) throw new Error(o.error || '주문을 만들지 못했어요.');
+      if (!o.order_id) throw new Error(o.message || o.error || '주문을 만들지 못했어요.');
       store('pico_total_order', { order: o.order_id, at: Date.now() });
       var x = await PortOne.requestPayment({
         storeId: 'store-1139f195-d75f-44ca-bed6-c2c89c59e913', channelKey: 'channel-key-c7608d6b-f758-4bbb-a0ad-252c5141c50c',

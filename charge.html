@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#12151f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="/login-key.js?v=1"></script>
 <script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -889,6 +890,7 @@ function showChargeError(opts) {
 }
 
 async function doPay(pack) {
+  if (!picoLoginKey.token()) { toast('결제 전에 로그인을 한 번 확인할게요.'); setTimeout(picoLoginKey.login, 1200); return; }
   if (typeof PortOne === 'undefined') { toast('결제 모듈 로드 중이에요. 잠시 후 다시 시도해주세요.'); return; }
 
   var totalOrb = pack.orb + (pack.firstOnly && isFirstCharge ? (pack.bonus || 0) : 0);

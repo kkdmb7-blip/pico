@@ -1,6 +1,7 @@
 ﻿<!DOCTYPE html>
 <html lang="ko">
 <head>
+<script src="/login-key.js?v=1"></script>
 <script src="/orb-ticket.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="google-site-verification" content="e5vOz2SHa4gNYyUucfzLaLykzbF4VKp8FvdAfgOoyXc" />
@@ -4357,7 +4358,7 @@ function handleKakaoCallback(code) {
   .then(function(r) { return r.json(); })
   .then(function(data) {
     if (!data.access_token) throw new Error('no token');
-    window._kakaoAccessToken = data.access_token;   // 상담(돈이 오가는 기능)용 세션 토큰을 받는 데 쓴다 — 저장하지 않는다
+    window._kakaoProof = data.proof;   // 서버가 카카오에 직접 확인하고 준 증표(10분). 이걸로만 계정을 찾고 로그인한다
     return fetch('https://kapi.kakao.com/v2/user/me', {
       headers: { Authorization: 'Bearer ' + data.access_token }
     });
@@ -4367,7 +4368,6 @@ function handleKakaoCallback(code) {
     var name   = (profile.kakao_account && profile.kakao_account.profile && profile.kakao_account.profile.nickname) || '사용자';
     var avatar = ((profile.kakao_account && profile.kakao_account.profile && profile.kakao_account.profile.profile_image_url) || '').replace(/^http:\/\//,'https://');
     var email  = (profile.kakao_account && profile.kakao_account.email) || '';
-    var kakaoFallbackId = 'kakao_' + profile.id;
 
     // 이메일 동의 안 된 경우 → 재동의 유도
     if (!email) {
@@ -4391,25 +4391,29 @@ function handleKakaoCallback(code) {
     return fetch('https://fortuna-silk.vercel.app/api/resolve-user', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, name: name, kakao_id: profile.id, source: _utmSource })
+      body: JSON.stringify({ proof: window._kakaoProof, name: name, source: _utmSource })
     })
     .then(function(r) { return r.json(); })
     .then(function(resolved) {
-      var userId = (resolved && resolved.id) ? resolved.id : kakaoFallbackId;
-      var resolved_v = (resolved && resolved.id) ? 6 : undefined;
+      if (!resolved || !resolved.id) throw new Error('resolve ' + (resolved && resolved.error));
+      return picoLoginKey.start(window._kakaoProof).then(function(ses) { resolved.id = ses.uid; return resolved; });
+    })
+    .then(function(resolved) {
+      var userId = resolved.id;
+      var resolved_v = 6;
       currentUser = { id: userId, name: name, avatar: avatar, email: email, _v: resolved_v };
       localStorage.setItem('pico_user', JSON.stringify(currentUser));
       updateAuthUI();
-      // 상담 세션 토큰 (2026-12-09) — 워커가 카카오에 직접 확인하고 서명해 준다. 실패해도 로그인은 그대로
-      try {
-        fetch(WORKER_BASE + '/auth/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ access_token: window._kakaoAccessToken }) })
-          .then(function(r) { return r.json(); })
-          .then(function(j) {
-            if (j && j.token) localStorage.setItem('pico_session', JSON.stringify({ token: j.token, uid: j.uid, at: Date.now() }));
-            var back = localStorage.getItem('pico_after_login');
-            if (back && /^\/[a-z0-9\-]+\.html(\?[\w%=&.\-+,:]*)?$/i.test(back)) { localStorage.removeItem('pico_after_login'); location.href = back; }
-          }).catch(function() {});
-      } catch (e) {}
+      // 로그인하러 온 화면으로 돌려보낸다
+      var back = localStorage.getItem('pico_after_login');
+      if (back && /^\/[a-z0-9\-]+\.html(\?[\w%=&.\-+,:]*)?$/i.test(back)) {
+        localStorage.removeItem('pico_after_login');
+        if (resolved.signup_bonus) try { _picoProcessReferral(userId); } catch(e) {}
+        // 저장해 둔 생일 정보를 먼저 받아 놓고 돌아간다(늦으면 2.5초까지만)
+        Promise.race([Promise.all([syncProfilesFromServer(userId), new Promise(function(r) { setTimeout(r, resolved.signup_bonus ? 700 : 0); })]), new Promise(function(r) { setTimeout(r, 2500); })])
+          .then(function() { location.href = back; }, function() { location.href = back; });
+        return;
+      }
       if (resolved && resolved.signup_bonus) {
         try { showSignupBonusModal(resolved.signup_bonus); } catch(e) {}
         // 신규 가입 + 초대 링크 ref 있으면 referral 처리 → 양쪽 50 Orb
@@ -4417,17 +4421,6 @@ function handleKakaoCallback(code) {
       }
       // 매일 첫 진입 시 출석 체크 — 7일 연속 시 +50 Orb 자동 지급
       try { _picoAttendanceCheck(userId); } catch(e) {}
-      syncProfilesFromServer(currentUser.id).then(function() {
-        var existing = localStorage.getItem('pico_profile');
-        if (!existing) openProfileModal();
-        else loadMiniScore();
-      });
-    })
-    .catch(function() {
-      // resolve-user 실패 시 kakao_ 접두어 fallback
-      currentUser = { id: kakaoFallbackId, name: name, avatar: avatar };
-      localStorage.setItem('pico_user', JSON.stringify(currentUser));
-      updateAuthUI();
       syncProfilesFromServer(currentUser.id).then(function() {
         var existing = localStorage.getItem('pico_profile');
         if (!existing) openProfileModal();
@@ -4441,6 +4434,7 @@ function handleKakaoCallback(code) {
 function logout() {
   currentUser = null;
   localStorage.removeItem('pico_user');
+  try { picoLoginKey.clear(); } catch(e) {}
   updateAuthUI();
 }
 
