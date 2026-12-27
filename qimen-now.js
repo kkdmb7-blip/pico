@@ -42,9 +42,10 @@
   }
   function range(i) { var s = (i * 2 + 23) % 24, a = clock(s), b = clock(s + 2); var same = a.slice(0, 2) === b.slice(0, 2); return a + '~' + (same ? b.replace(/^(오전 |오후 |午前|午後)/, '') : b); }
 
-  // 본명궁: 남 11-합, 여 4+합 (연도 숫자를 한 자리까지 더한 값). 입춘(2/4) 전 생일은 전년도로 본다
-  function gua(year, gender, month, day) {
-    var y = parseInt(year); if (month && (+month < 2 || (+month === 2 && +day < 4))) y--;
+  // 본명궁: 남 11-합, 여 4+합 (연도 숫자를 한 자리까지 더한 값). 입춘 전 생일은 전년도로 본다
+  // yp: 서버가 준 년주(입춘 시각까지 따진 값). 전년 간지면 전년도다
+  function gua(year, gender, yp) {
+    var y = parseInt(year); if (yp === '갑을병정무기경신임계'[(y + 5) % 10] + '자축인묘진사오미신유술해'[(y + 7) % 12]) y--;
     while (y > 9) y = String(y).split('').reduce(function (a, c) { return a + +c; }, 0);
     var f = /^(f|여)/i.test(gender || ''), g = ((f ? y + 4 : 11 - y) - 1 + 9) % 9 + 1;
     return g === 5 ? (f ? 8 : 2) : g;
@@ -52,7 +53,7 @@
   function myProfile() {
     try { var p = JSON.parse(localStorage.getItem('pico_profile')); return p && p.year && p.month && p.day ? p : null; } catch (e) { return null; }
   }
-  // 생일 → { dayPillar, el, gong }. 일주는 날짜로 정해지므로 한 번 받으면 저장해 둔다
+  // 생일 → { dayPillar, el, gong }. 일주·년주는 바뀌지 않으므로 한 번 받으면 '일주년주'로 저장해 둔다
   var _personP = {};   // 12-23: 같은 생일을 동시에 3번 묻던 것 → 한 번만
   function person(p) {
     if (!p) return Promise.resolve(null);
@@ -63,13 +64,14 @@
   async function person0(p) {
     var hour = p.hour == null || p.hour === '' || p.hour === 'unknown' ? 12 : p.hour;
     var key = 'pico_qmday_' + [p.year, p.month, p.day, hour, p.minute || 0].join('_'), dp = localStorage.getItem(key);
-    if (!dp) {
+    if (!dp || dp.length < 4) {
       var r = await fetch(API + '/saju-test?' + new URLSearchParams({ year: p.year, month: p.month, day: p.day, hour: hour, minute: p.minute || 0, gender: /^(f|여)/i.test(p.gender || '') ? 'female' : 'male' }));
-      var d = await r.json(); dp = d.summary && d.summary.pillars && d.summary.pillars.day;
-      if (!dp) return null;
+      var d = await r.json(); var ps = d.summary && d.summary.pillars;
+      if (!ps || !ps.day || !ps.year) return null;
+      dp = ps.day + ps.year;
       try { localStorage.setItem(key, dp); } catch (e) {}
     }
-    return { dayPillar: dp, el: STEM_EL[dp[0]], gong: gua(p.year, p.gender, p.month, p.day) };
+    return { dayPillar: dp.slice(0, 2), el: STEM_EL[dp[0]], gong: gua(p.year, p.gender, dp.slice(2)) };
   }
   async function day(date) {
     var r = await fetch(API + '/qimen?' + new URLSearchParams({ year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate(), day12: 1 }));

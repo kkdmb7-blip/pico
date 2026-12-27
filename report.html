@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
 <script src="/login-key.js?v=1"></script>
-<script>/* 12-22: '올해' 리포트 연도를 글자로 박지 않고 한국 날짜로 — 1월 1일에 저절로 바뀐다 (워커 세운 '년도'도 같은 기준) */var _RY=new Date(Date.now()+9*3600e3).getUTCFullYear(),_RYG='갑을병정무기경신임계'[((_RY-4)%10+10)%10]+'자축인묘진사오미신유술해'[((_RY-4)%12+12)%12];</script>
+<script>/* 12-22: '올해' 리포트 연도를 글자로 박지 않고 한국 날짜로 — 1월 1일에 저절로 바뀐다 (워커 세운 '년도'도 같은 기준) */var _RY=new Date(Date.now()+9*3600e3).getUTCFullYear(),_RYG='갑을병정무기경신임계'[((_RY-4)%10+10)%10]+'자축인묘진사오미신유술해'[((_RY-4)%12+12)%12];
+/* 사주의 해(세운): 입춘 시각에 바뀐다. 표 = 2026~2050 입춘, 한국시각 2월 3일 0시부터 몇 분 */function _sajuYear(){var k=new Date(Date.now()+9*3600e3),y=k.getUTCFullYear(),m=[1742,2086,2431,1340,1688,2038,2389,1301,1661,2011,2359,1271,1623,1972,2319,1225,1572,1918,2264,1176,1530,1877,2224,1133,1483][y-2026];return k.getTime()<Date.UTC(y,1,3)+(m==null?1800:m)*6e4?y-1:y}</script>
 <script src="/orb-ticket.js?v=1"></script>
 <meta charset="UTF-8">
 <script>/* 12-23 일본어 모드 숨김(사장님): 예전에 일본어로 바꿔 둔 사람도 한국어로 */try{if(localStorage.getItem('pico_lang')==='ja')localStorage.setItem('pico_lang','ko');}catch(e){}</script>
@@ -28,7 +29,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" integrity="sha384-TiCUE00h649CAMonG018J2ujOgDKW/kVWlChEuu4jK2vxfAAD0eZxzCKakxg55G4" crossorigin="anonymous"></script>
 <script src="saju-formula.js"></script>
-<script src="/qimen-now.js?v=6"></script>
+<script src="/qimen-now.js?v=7"></script>
 <style>
 :root {
   --bg: #f4ede0;
@@ -4854,9 +4855,8 @@ function buildLuckFactsBlock() {
     const bl = (_sdFull && _sdFull.big_luck_analysis) || [];
     const cur = bl.find(function (d) { const r = String(d.year_range || '').split(/[–~-]/); return nowY >= parseInt(r[0]) && nowY <= parseInt(r[1]); });
     const daeun = cur ? String(cur.pillar_kor || cur.ganjee || '').replace(/[^가-힣]/g, '').slice(0, 2) : '';
-    // 세운: 입춘(2/4) 전이면 전년 간지
-    const now = new Date();
-    const sy = (now.getMonth() === 0 || (now.getMonth() === 1 && now.getDate() < 4)) ? nowY - 1 : nowY;
+    // 세운: 입춘 시각 전이면 전년 간지
+    const sy = _sajuYear();
     const sewun = STEMS[((sy - 4) % 10 + 10) % 10] + BRANCHES[((sy - 4) % 12 + 12) % 12];
     const curIdx = cur ? bl.indexOf(cur) : -1;
     const nxt = curIdx >= 0 ? bl[curIdx + 1] : null;
@@ -5063,8 +5063,7 @@ function renderFreeTeaser() {
     }
     // 2) 올해 세운과 원국 지지의 충·파·합 (계산값)
     var BR = '자축인묘진사오미신유술해', ST = '갑을병정무기경신임계';
-    var now = new Date(), y = now.getFullYear();
-    if (now.getMonth() === 0 || (now.getMonth() === 1 && now.getDate() < 4)) y -= 1;
+    var y = _sajuYear();
     var sw = ST[((y - 4) % 10 + 10) % 10] + BR[((y - 4) % 12 + 12) % 12], swb = sw[1];
     var CHUNG = { 자:'오', 오:'자', 축:'미', 미:'축', 인:'신', 신:'인', 묘:'유', 유:'묘', 진:'술', 술:'진', 사:'해', 해:'사' };
     var PA = { 자:'유', 유:'자', 오:'묘', 묘:'오', 축:'진', 진:'축', 미:'술', 술:'미', 인:'해', 해:'인', 사:'신', 신:'사' };
