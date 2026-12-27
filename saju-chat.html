@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/img/goddess/apple-touch-180.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>챗GPT 사주 챗봇이 안 열릴 때, 지난 풀이 이어서 물어보기 · FORTUNA</title>
+<meta name="description" content="챗GPT에서 쓰던 사주 챗봇이 12월 11일에 끝났어요. 지난 풀이를 찾는 방법과, 그 풀이를 붙여 넣고 이어서 물어보는 곳을 안내합니다.">
+<link rel="canonical" href="https://picolab.kr/saju-chat.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="FORTUNA">
+<meta property="og:title" content="쓰던 사주 챗봇이 안 열린다면">
+<meta property="og:description" content="지난 풀이를 붙여 넣고 이어서 물어보세요.">
+<meta property="og:url" content="https://picolab.kr/saju-chat.html"><meta property="og:image" content="https://picolab.kr/img/me-og3.jpg">
+<!--
+  saju-chat.html (2026-12-28 사장님 "사주 챗봇 안내화면 만들어줘", 마케팅 문서 포-1)
+  챗GPT '맞춤 챗봇(GPTs)'이 2026-12-11 에 끝나 쓰던 사주 챗봇을 잃은 분을 AI 채팅(memox)으로 잇는다.
+  - 근거: 오픈AI 도움말(8554397) "종료 뒤에도 기존 대화는 볼 수 있다"
+  - 붙여 넣은 글은 주소의 # 뒤에 담아 넘긴다 → 서버로 가지 않는다. 받는 쪽은 memox index.html 맨 위 handoff
+  - 카톡·스레드 안에서 열면 크롬으로 넘어가며 글이 끊길 수 있어 복사도 같이 해 둔다
+  - 다른 서비스를 깎아내리지 않는다. 잘 맞는다는 말도 쓰지 않는다. AI 가 답한다는 말은 꼭 남긴다
+  - '질문 25번' = 가입 500 Orb ÷ 채팅 20 Orb. 둘 중 하나가 바뀌면 같이 고친다
+-->
+<style>
+:root{--line:rgba(201,164,92,.24);--ink:#ece4d2;--sub:#a9a18f;--gold:#c9a45c;--gold2:#e9d9b0}
+*{box-sizing:border-box;margin:0}html{color-scheme:dark}
+body{background:#12151f url('img/consult/night-bg.svg') top center/100% auto no-repeat;color:var(--ink);font:16px/1.7 'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.01em;word-break:keep-all;-webkit-text-size-adjust:100%}
+.wrap{max-width:480px;margin:0 auto;padding:14px 18px calc(56px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;height:44px;margin-bottom:24px}
+.top a{color:var(--sub);text-decoration:none;font-size:14px;padding:10px 0}.top a.lg{font:700 15px 'PicoSerif',serif;letter-spacing:2px;color:var(--gold2);display:inline-flex;align-items:center}
+.top img{height:30px;margin-right:8px;filter:brightness(.78)}
+h1,h2{font-family:'PicoSerif','Noto Serif KR',serif;font-weight:700;letter-spacing:-.03em;line-height:1.35;text-wrap:balance}
+h1{font-size:29px;color:var(--gold2)}h2{font-size:21px;margin-bottom:12px}
+.lead{margin:12px 0 26px;color:#cfc7b5}
+label{display:block;font-weight:600;margin-bottom:6px}label small{font-weight:400;font-size:14px;color:var(--sub);margin-left:4px}
+textarea{display:block;width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0e1119;color:var(--ink);font-family:inherit;font-size:16px;line-height:1.6;resize:vertical}
+textarea::placeholder{color:#8c8574}#old{height:128px;margin-bottom:18px}#ask{height:78px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:54px;margin-top:16px;border-radius:14px;border:1px solid rgba(201,164,92,.7);background:rgba(201,164,92,.18);color:#f1e4c0;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:active{background:rgba(201,164,92,.28)}
+:is(.btn,textarea,a,summary):focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.note{font-size:14px;color:var(--sub);margin-top:12px}
+section{border-top:1px solid var(--line);margin-top:34px;padding-top:26px}
+ol{padding-left:1.3em}ol li{margin-bottom:10px;padding-left:4px}ol li::marker{color:var(--gold);font-weight:700}
+details{border-bottom:1px solid rgba(201,164,92,.14)}summary{cursor:pointer;padding:14px 0;font-weight:600}details p{padding-bottom:16px;color:#cfc7b5}
+section a{color:var(--gold2);text-underline-offset:4px}
+@media(max-width:345px){h1{font-size:25px}.wrap{padding-left:14px;padding-right:14px}.btn{font-size:16px}}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="/fonts/picoserif.css?v=1">
+<script src="analytics.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="lg" href="index.html"><img src="img/goddess/goddess-logo.webp" alt="">FORTUNA</a><a href="index.html">처음으로</a></div>
+  <main>
+    <h1>쓰던 사주 챗봇이 안 열린다면</h1>
+    <p class="lead">챗GPT의 맞춤 챗봇이 12월 11일에 끝났어요. 지난 대화는 그대로 남아 있으니, 마지막 풀이를 가져와 여기서 이어서 물어보세요.</p>
+
+    <form id="f">
+      <label for="old">지난 풀이 <small>없으면 비워 두세요</small></label>
+      <textarea id="old" maxlength="4000" placeholder="챗봇이 마지막으로 해 준 풀이를 붙여 넣어 주세요"></textarea>
+      <label for="ask">이어서 궁금한 것</label>
+      <textarea id="ask" maxlength="400" placeholder="예: 내년에 이직해도 괜찮을까요?"></textarea>
+      <button class="btn" type="submit" data-event="handoff_go">이어서 물어보기</button>
+    </form>
+    <p class="note">카카오로 로그인하고 생일을 넣으면 채팅이 열립니다. 처음 가입하시면 질문 25번까지 무료예요. 답은 AI가 합니다. 재미와 참고로 봐 주세요.</p>
+
+    <section>
+      <h2>지난 풀이 찾는 법</h2>
+      <ol>
+        <li>챗GPT를 열고 왼쪽 위 메뉴에서 대화 목록을 봅니다.</li>
+        <li>대화 검색에 ‘사주’나 ‘운세’를 넣어 봅니다.</li>
+        <li>마지막 풀이를 복사해 위 칸에 붙여 넣습니다.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>자주 묻는 것</h2>
+      <details><summary>전에 받은 풀이와 다르면요?</summary><p>생일로 만세력부터 다시 계산하고 이야기를 시작해요. 챗봇마다 계산과 보는 법이 달라 풀이가 다를 수 있습니다. 다른 곳이 있으면 왜 다른지 물어보셔도 됩니다.</p></details>
+      <details><summary>붙여 넣은 글은 어디로 가나요?</summary><p>채팅 입력칸에 넣어 드리기만 하고, 전송을 누르기 전에는 보내지 않아요. 전화번호 같은 개인정보가 있으면 지우고 보내 주세요.</p></details>
+      <details><summary>무료 질문을 다 쓰면요?</summary><p>5,500원부터 충전해 이어 쓰실 수 있어요. 저절로 결제되는 일은 없습니다.</p></details>
+    </section>
+
+    <section>
+      <h2>2027년이 궁금하시면</h2>
+      <p>가입 없이 보실 수 있는 <a href="/2027/" data-event="handoff_2027">띠별 2027년 운세</a>도 적어 두었어요.</p>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  var f = document.getElementById('f'), old = document.getElementById('old'), ask = document.getElementById('ask');
+  function text() {
+    var o = old.value.trim(), q = ask.value.trim();
+    if (!o) return q;
+    return '[다른 챗봇에서 받은 풀이]\n' + o + '\n\n이 풀이는 참고만 하고, 내 사주로 다시 보고 답해 주세요.\n\n[이어서 궁금한 것]\n' + q;
+  }
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = text(), url = 'https://kkdmb7-blip.github.io/memox/?from=chatbot&utm_source=picolab&utm_medium=saju_chat';
+    if (t) {
+      url += '#handoff=' + btoa(Array.from(new TextEncoder().encode(t), function (c) { return String.fromCharCode(c); }).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      try { navigator.clipboard.writeText(t).catch(function () {}); } catch (x) {}
+    }
+    try { if (window.picoTrack) picoTrack('handoff_start', { old: old.value.trim().length, ask: ask.value.trim().length }); } catch (x) {}
+    setTimeout(function () { location.href = url; }, 150);
+  });
+})();
+</script>
+</body>
+</html>
