@@ -89,6 +89,15 @@
 
   var ADMIN_IDS = ['99f9f77a-2f2a-4055-ab44-421d1c070341'];
 
+  // 주소 뒤에 실린 이름·생일·태어난 시간은 기록하지 않는다 (2026-12-27). 통계에 쓰는 것만 남긴다. 서버도 같은 규칙.
+  var KEEP_Q = ['tab','type','view','utm_source','utm_medium','utm_campaign','utm_content','utm_term','src','r'];
+  function cleanUrl(u) {
+    u = String(u || '').split('#')[0];
+    var qi = u.indexOf('?'); if (qi < 0) return u;
+    var kept = u.slice(qi + 1).split('&').filter(function(kv){ return KEEP_Q.indexOf(kv.split('=')[0]) >= 0; });
+    return u.slice(0, qi) + (kept.length ? '?' + kept.join('&') : '');
+  }
+
   function send(eventType, extra) {
     var uid = getUserId();
     if (uid && ADMIN_IDS.indexOf(uid) >= 0) return;
@@ -97,8 +106,8 @@
       user_id: getUserId(),
       event_type: eventType,
       page: pageKey(),
-      path: (location.pathname || '') + (location.search || ''),
-      referrer: document.referrer || null,
+      path: cleanUrl((location.pathname || '') + (location.search || '')),
+      referrer: document.referrer ? document.referrer.split(/[?#]/)[0] : null,
       user_agent: (navigator.userAgent || '').slice(0, 240),
       device_type: DEV.device_type,
       screen_width: DEV.screen_width,
@@ -210,7 +219,7 @@
       var text = ((el.textContent || el.innerText || '') + '').replace(/\s+/g, ' ').trim().slice(0, 80);
       var meta = { name: explicit ? explicit.slice(0,48) : 'click', text: text };
       if (el.tagName === 'A') {
-        var href = (el.getAttribute('href') || '').slice(0, 140);
+        var href = cleanUrl(el.getAttribute('href') || '').slice(0, 140);
         meta.href = href;
         meta.external = /^https?:\/\//i.test(href) && href.indexOf(location.host) < 0;
       } else {
