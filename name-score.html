@@ -590,6 +590,7 @@ nav {
     <div class="score-grid" id="scoreGrid"></div>
     <div class="total-score-card" id="totalScoreCard"></div>
     <div class="summary-card" id="summaryCard"></div>
+    <div class="analysis-card" id="groupCard"></div>
 
     <div class="analysis-card">
       <div class="analysis-title">음오행 · 발음 흐름</div>
@@ -2279,6 +2280,7 @@ function renderResult(gyek, allChars, allStrokes, allJawon, allHanja) {
   var scores = grades.map(function(g){ return GRADE_SCORE[g] || 0; });
   var totalScore = Math.round(scores.reduce(function(a,b){return a+b;},0) / 4);
   window._nsLast = { name: allChars.join(''), score: totalScore };
+  _nsGroupAdd(document.getElementById('inputSur').value.trim(), document.getElementById('inputName').value.trim(), totalScore);
   document.getElementById('totalScoreCard').innerHTML =
     '<div class="total-score-label">이름 종합 점수</div>' +
     '<div class="total-score-num">' + totalScore + '</div>' +
@@ -2377,6 +2379,7 @@ function renderResult(gyek, allChars, allStrokes, allJawon, allHanja) {
   document.getElementById('aiAnalysisWrap').style.display = 'block';
   document.getElementById('aiAnalysisResult').style.display = 'none';
   document.getElementById('aiAnalysisResult').textContent = '';
+  document.getElementById('resultArea').style.display = '';   // '다른 이름 확인하기'가 숨겨 둔 것을 다시 보인다
   document.getElementById('resultArea').classList.add('show');
 }
 
@@ -2685,6 +2688,72 @@ function shareNameScore() {
 }
 function _nsCopy(text, url) {
   if (navigator.clipboard) navigator.clipboard.writeText(text + '\n' + url).then(function(){ showToast('링크가 복사됐어요'); }).catch(function(){ showToast('복사에 실패했어요', true); });
+}
+
+/* 넣어 본 이름을 모아 단톡방에 붙일 글 한 덩이로 (2026-12-29 순서표 포-5)
+   낮은 점수가 놀림이 되지 않게 숫자 대신 동그라미(가장 낮아도 두 개), 성은 빼고 이름만. 이름은 이 탭에만 두고 어디로도 보내지 않는다 */
+var _nsGroup = [];
+try { _nsGroup = JSON.parse(sessionStorage.getItem('ns_group') || '[]'); } catch (e) { _nsGroup = []; }
+function _nsDots(score) { var n = score >= 75 ? 5 : score >= 60 ? 4 : score >= 40 ? 3 : 2; return '●●●●●'.slice(0, n) + '○○○○○'.slice(0, 5 - n); }
+function _nsGroupSave() { try { sessionStorage.setItem('ns_group', JSON.stringify(_nsGroup)); } catch (e) {} }
+function _nsGroupAdd(sur, name, score) {
+  var old = _nsGroup.filter(function(x){ return x.sur === sur && x.name === name; })[0];
+  if (old) old.score = score;
+  else {
+    _nsGroup.push({ sur: sur, name: name, score: score, on: true });
+    if (_nsGroup.length > 10) _nsGroup.shift();
+    if (_nsGroup.length === 2 && window.picoTrack) picoTrack('name_group_two');
+  }
+  _nsGroupSave(); _nsGroupDraw();
+}
+function _nsGroupText() {
+  return '우리 이름 점수\n' + _nsGroup.filter(function(x){ return x.on; }).map(function(x){ return x.name + ' ' + _nsDots(x.score); }).join('\n') +
+    '\n\n너희 이름은 어때? 넣으면 바로 나와\nhttps://picolab.kr/name-score.html?utm_source=share&utm_medium=group';
+}
+function _nsGroupDraw() {
+  var el = document.getElementById('groupCard'), on = _nsGroup.filter(function(x){ return x.on; }).length;
+  var btn = 'width:auto;padding:11px 16px;font-size:14px;white-space:nowrap;';
+  if (_nsGroup.length < 2) {
+    el.innerHTML = '<div class="analysis-title">가족·친구 이름도 넣어 보세요</div>' +
+      '<div style="font-size:13px;line-height:1.6;color:var(--text-dim);margin-bottom:12px;">넣어 본 이름을 모아 단톡방에 붙일 글로 만들어 드려요.</div>' +
+      '<button type="button" class="mode-tab" style="' + btn + '" onclick="_nsGroupMore()">이름 더 넣기</button>';
+    return;
+  }
+  el.innerHTML = '<div class="analysis-title">넣어 본 이름</div>' +
+    _nsGroup.map(function(x, i) {
+      return '<label style="display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;color:var(--text);cursor:pointer;' + (x.on ? '' : 'opacity:.45;') + '">' +
+        '<input type="checkbox" ' + (x.on ? 'checked ' : '') + 'onchange="_nsGroupPick(' + i + ',this.checked)" style="width:18px;height:18px;flex:none;accent-color:#7a5e1c;">' +
+        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(x.sur + x.name) + '</span>' +
+        '<span style="color:#7a5e1c;letter-spacing:2px;white-space:nowrap;">' + _nsDots(x.score) + '</span></label>';
+    }).join('') +
+    '<div style="font-size:12px;line-height:1.6;color:var(--text-dim);margin:8px 0 12px;word-break:keep-all;">글에는 점수 숫자 대신 동그라미만, 성은 빼고 이름만 들어가요.</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+      '<button type="button" class="btn-gold" style="' + btn + 'margin:0;"' + (on ? '' : ' disabled') + ' onclick="_nsGroupCopy()">단톡방 글 복사</button>' +
+      (navigator.share ? '<button type="button" class="mode-tab" style="' + btn + '"' + (on ? '' : ' disabled') + ' onclick="_nsGroupShare()">바로 보내기</button>' : '') +
+      '<button type="button" class="mode-tab" style="' + btn + '" onclick="_nsGroupMore()">이름 더 넣기</button></div>';
+}
+function _nsGroupPick(i, v) { _nsGroup[i].on = v; _nsGroupSave(); _nsGroupDraw(); }
+function _nsGroupMore() {
+  var card = document.getElementById('inputCardMain'), nm = document.getElementById('inputName');
+  card.style.display = ''; nm.value = ''; onNameInput();
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  nm.focus({ preventScroll: true });
+}
+function _nsGroupShare() {
+  if (window.picoTrack) picoTrack('name_group_share', { n: _nsGroup.filter(function(x){ return x.on; }).length });
+  navigator.share({ text: _nsGroupText() }).catch(function(){});
+}
+function _nsGroupCopy() {
+  var t = _nsGroupText();
+  var ok = function() { showToast('복사됐어요. 단톡방에 붙여 넣어 보세요'); if (window.picoTrack) picoTrack('name_group_copy', { n: _nsGroup.filter(function(x){ return x.on; }).length }); };
+  var old = function() {   // 복사 기능이 막힌 앱 안 화면용. 이 화면은 글 긁기를 막아 두어서 그 막이보다 먼저 받는다
+    var done = false, h = function(e) { e.clipboardData.setData('text/plain', t); e.preventDefault(); e.stopImmediatePropagation(); done = true; };
+    window.addEventListener('copy', h, true);
+    try { document.execCommand('copy'); } catch (e) {}
+    window.removeEventListener('copy', h, true);
+    if (done) ok(); else showToast('복사가 안 됐어요. [바로 보내기]를 눌러 보세요', true);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, old); else old();
 }
 
 var toastTimer = null;
