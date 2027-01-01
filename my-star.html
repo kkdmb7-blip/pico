@@ -176,6 +176,7 @@ article p{margin:0 0 17px;font-size:16.5px;line-height:1.9}
     var who = { name: $('fn').value.trim(), year: y, month: m, day: d, gender: $('fg').value, hour: $('fh').value === '' ? 'unknown' : +$('fh').value, minute: $('fh').value === '' ? 0 : +$('fi').value };
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'free', who: who }) }).then(function (r) { return r.json(); }).then(function (o) {
       if (o.error === 'closed') return closed();
+      if (o.error === 'used') return say('이미 받으셨어요', '무료 리포트는 한 사람에 한 번만 받을 수 있어요.', '다른 무료 운세 보기', function () { location.href = '/index.html'; });
       if (!o.id) throw new Error(o.error);
       t0 = Date.now(); scrollTo(0, 0); wait(o.id);
     }).catch(function (x) { $('err').textContent = /[가-힣]/.test(x.message || '') ? x.message : '잠시 뒤 다시 눌러 주세요.'; $('go').disabled = false; $('go').textContent = '무료로 받기'; });
