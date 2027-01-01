@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/img/goddess/apple-touch-180.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무료 점성술 리포트 · 포르투나</title>
+<meta name="description" content="태어난 순간의 별자리로 읽는 내 성격, 사랑, 그리고 올해. 선착순 300명 무료">
+<meta property="og:title" content="무료 점성술 리포트 · 포르투나">
+<meta property="og:description" content="태어난 순간의 별자리로 읽는 내 성격, 사랑, 그리고 올해">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FORTUNA 포르투나">
+<meta property="og:url" content="https://picolab.kr/my-star.html">
+<meta property="og:image" content="https://picolab.kr/img/goddess/goddess-app.png?v=2">
+<link rel="canonical" href="https://picolab.kr/my-star.html">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<script src="analytics.js" defer></script>
+<style>
+:root{--bg:#12151f;--card:#1a1e2b;--line:rgba(201,164,92,.24);--gold:#c9a45c;--pale:#e9d9b0;--text:#ece4d2;--soft:#b5ad9b;--serif:'PicoSerif','Noto Serif KR',serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Pretendard Variable',Pretendard,-apple-system,'Noto Sans KR',sans-serif;font-size:16px;line-height:1.7;word-break:keep-all}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+header a{color:var(--pale);text-decoration:none;font-family:var(--serif);letter-spacing:.14em;font-size:15px}
+header a.back{font-family:inherit;letter-spacing:0;color:var(--soft);font-size:14px}
+main{max-width:620px;margin:0 auto;padding:30px 20px 120px}
+h1{font-family:var(--serif);font-size:30px;line-height:1.35;color:var(--pale);margin:0 0 12px;font-weight:700}
+h2{font-family:var(--serif);font-size:20px;line-height:1.45;color:var(--pale);margin:0 0 14px;font-weight:700}
+.lead{color:var(--soft);margin:0 0 26px}
+.sec{margin-top:38px}
+.me{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.me b{display:block;color:var(--text);font-size:16px}
+.me span{color:var(--soft);font-size:14px}
+.txt{background:none;border:0;color:var(--gold);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0;white-space:nowrap}
+.pil{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.pil div{background:var(--card);border:1px solid var(--line);border-radius:12px;text-align:center;padding:10px 0 12px}
+.pil small{display:block;color:var(--soft);font-size:12.5px}
+.pil b{font-family:var(--serif);font-size:22px;color:var(--pale);line-height:1.4}
+.five i{display:grid;grid-template-columns:22px 1fr 44px;gap:10px;align-items:center;font-style:normal;font-size:14px;color:var(--soft);margin:7px 0}
+.five u{height:7px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden;text-decoration:none}
+.five u s{display:block;height:7px;border-radius:7px}
+.free{position:relative;margin-top:20px;max-height:300px;overflow:hidden}
+.free p{margin:0 0 15px}
+.free:after{content:'';position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(rgba(18,21,31,0),#12151f)}
+ol.toc{list-style:none;margin:0;padding:0}
+ol.toc li{display:flex;gap:14px;align-items:baseline;padding:11px 0;border-bottom:1px solid rgba(201,164,92,.13)}
+ol.toc li:last-child{border:0}
+ol.toc em{font-style:normal;color:var(--gold);font-size:13.5px;min-width:20px}
+ol.toc a{color:var(--text);text-decoration:none;flex:1}
+ol.toc .wait{color:#8b8475}
+ol.toc small{color:var(--soft);font-size:13px}
+.note{color:var(--soft);font-size:14px;margin:14px 0 0}
+.btn{display:block;width:100%;min-height:54px;padding:14px 16px;border-radius:14px;border:1px solid rgba(201,164,92,.6);background:rgba(201,164,92,.16);color:var(--pale);font:inherit;font-weight:700;font-size:17px;cursor:pointer;text-align:center;text-decoration:none}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.sub{font-size:15px;font-weight:600;border-color:var(--line);background:none;min-height:48px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(18,21,31,.96);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.bar>div{max-width:580px;margin:0 auto}
+.err{color:#eb9a8a;font-size:14.5px;margin:0 0 10px;display:none}
+form label{display:block;font-size:14px;color:var(--soft);margin:14px 0 6px}
+form input,form select{width:100%;height:50px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;padding:0 12px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.prog{padding:18px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 30px}
+.prog b{color:var(--pale)}
+.prog u{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin:12px 0 10px;overflow:hidden;text-decoration:none}
+.prog s{display:block;height:6px;background:var(--gold);width:0;transition:width .8s}
+.prog p{margin:0;font-size:14px;color:var(--soft)}
+article{padding-top:52px;margin-top:52px;border-top:1px solid var(--line)}
+article .no{color:var(--gold);font-size:14px;margin-bottom:6px}
+article h2{font-size:26px;margin-bottom:20px}
+article .key{font-family:var(--serif);font-size:18.5px;line-height:1.75;color:var(--pale);margin:0 0 26px;padding-bottom:24px;border-bottom:1px solid rgba(201,164,92,.18)}
+article h3{font-family:var(--serif);font-size:18.5px;color:var(--pale);margin:34px 0 10px;line-height:1.5}
+article p{margin:0 0 17px;font-size:16.5px;line-height:1.9}
+.price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0 0 16px}
+.price b{font-family:var(--serif);font-size:27px;color:var(--pale)}
+.price span{color:var(--soft);font-size:14.5px}.price s{color:var(--soft);font-size:18px}
+.peek{background:#f6efdf;color:#33291a;border-radius:14px;padding:22px 20px 20px;margin:0 0 14px}
+.peek small{display:block;color:#8a6a15;font-size:13.5px;margin-bottom:6px}
+.peek b{display:block;font-family:var(--serif);font-size:18px;line-height:1.55;margin-bottom:10px;color:#2a2013}
+.peek p{margin:0 0 10px;font-size:15.5px;line-height:1.8}.peek p:last-child{margin:0}
+.biz{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;line-height:1.8;color:var(--soft)}.biz a{color:var(--soft)}
+[hidden]{display:none!important}
+@media print{header,.bar,.prog,#acts{display:none}}
+</style>
+</head>
+<body>
+<header><a href="/">FORTUNA</a><a class="back" href="/index.html">홈으로</a></header>
+
+<main id="ask" hidden style="padding-bottom:50px">
+  <h1>별자리로 읽는 나,<br>무료 점성술 리포트</h1>
+  <p class="lead">성격, 사랑, 그리고 <span data-year></span>년. 선착순 300명</p>
+  <form id="form">
+    <label for="fn">이름</label><input id="fn" maxlength="20" autocomplete="name" placeholder="리포트에 쓸 이름">
+    <label>생년월일 (양력)</label><div class="row"><select id="fy" aria-label="년"></select><select id="fm" aria-label="월"></select><select id="fd" aria-label="일"></select></div>
+    <label>태어난 시간</label><div class="row"><select id="fh" aria-label="시"></select><select id="fi" aria-label="분"></select></div>
+    <label for="fg">성별</label><select id="fg"><option value="">골라 주세요</option><option value="F">여성</option><option value="M">남성</option></select>
+    <p style="min-height:27px;margin:12px 0 6px;color:#eb9a8a;font-size:14.5px" id="err" role="alert"></p>
+    <button class="btn" id="go">무료로 받기</button>
+  </form>
+  <footer class="biz">포르투나 · 대표 윤은채 · <span style="white-space:nowrap">사업자등록번호 260-14-01952</span><br>서울특별시 강서구 강서로 174, 지하2층 B206호 <span style="white-space:nowrap">(화곡동)</span><br>문의 <a href="http://pf.kakao.com/_krjxjn" target="_blank" rel="noopener">카카오 채널</a> · kkdmb7@gmail.com<br><a href="/terms.html">이용약관</a> · <a href="/privacy.html">개인정보처리방침</a></footer>
+</main>
+
+<main id="msg" hidden><h1 id="mTitle"></h1><p class="lead" id="mText"></p><button class="btn sub" id="mBtn" hidden></button></main>
+
+<main id="read" hidden style="padding-bottom:50px">
+  <h1 id="rTitle"></h1>
+  <p class="lead" id="signs"></p>
+  <div id="parts"></div>
+  <article>
+    <h2>열두 달 전체가 궁금하다면</h2>
+    <p>사주와 별자리를 함께 읽어 1월부터 12월까지, 일과 돈까지 열두 장으로 써 드려요.</p>
+    <div class="price"><b id="won"></b></div>
+    <a class="btn" id="full" href="/full-report.html?utm_source=threads_free">열두 달 전체 보기</a>
+  </article>
+  <p class="note" style="margin-top:34px">별자리 값을 바탕으로 인공지능(AI)이 쓴 글이에요.</p>
+  <footer class="biz">포르투나 · 대표 윤은채 · <span style="white-space:nowrap">사업자등록번호 260-14-01952</span><br>서울특별시 강서구 강서로 174, 지하2층 B206호 <span style="white-space:nowrap">(화곡동)</span><br>문의 <a href="http://pf.kakao.com/_krjxjn" target="_blank" rel="noopener">카카오 채널</a> · kkdmb7@gmail.com<br><a href="/terms.html">이용약관</a> · <a href="/privacy.html">개인정보처리방침</a></footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://fortuna-silk.vercel.app/api/report', KEY = 'pico_free_star', YEAR = new Date().getFullYear();
+  var $ = function (id) { return document.getElementById(id); }, t0 = 0, timer = null;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function log(n) { try { window.picoTrack && window.picoTrack(n); } catch (e) {} }
+  function show(id) { ['ask', 'msg', 'read'].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function say(t, s, btn, fn) { show('msg'); $('mTitle').innerHTML = t; $('mText').textContent = s; $('mBtn').hidden = !btn; $('mBtn').textContent = btn || ''; $('mBtn').onclick = fn || null; }
+  function body(t) {
+    return String(t).split(/\n+/).map(function (l) {
+      l = l.trim(); if (!l) return '';
+      if (l[0] === '#') return '<h3>' + esc(l.replace(/^#+\s*/, '')) + '</h3>';
+      if (l[0] === '>') return '<div class="key">' + esc(l.replace(/^>\s*/, '')) + '</div>';
+      return '<p>' + esc(l) + '</p>';
+    }).join('');
+  }
+  function draw(d) {
+    show('read'); scrollTo(0, 0);
+    $('rTitle').innerHTML = esc(d.name) + ' 님의<br>점성술 리포트';
+    var s = d.signs || {};
+    $('signs').textContent = '태양은 ' + s.sun + ', 달은 ' + s.moon + (s.asc ? ', 상승궁은 ' + s.asc : '') + '에 있어요.';
+    $('parts').innerHTML = d.parts.map(function (p, i) { return '<article><div class="no">' + (i + 1) + '</div><h2>' + esc(p.title) + '</h2>' + body(p.text) + '</article>'; }).join('');
+    $('won').textContent = Date.now() < Date.parse('2027-02-01T00:00:00+09:00') ? '19,800원' : '29,000원'; // full-report.html 과 같은 날짜
+    $('full').onclick = function () { set('pico_total_who', d.who); log('free_to_full'); };
+    if (t0) log('free_done'); // 방금 받은 사람만 센다
+  }
+  function wait(id) {
+    clearTimeout(timer); set(KEY, id);
+    history.replaceState(null, '', '/my-star.html?r=' + id);
+    fetch(API + '?free=' + id).then(function (r) { return r.status === 404 || r.status === 400 ? { gone: 1 } : r.json(); }).then(function (d) {
+      if (d.gone) { set(KEY, null); ask(); return; }
+      if (d.status === 'done') { draw(d); return; }
+      if (d.status === 'failed') { set(KEY, null); say('글을 쓰지 못했어요', '잠시 뒤 다시 받아 주세요.', '다시 받기', ask); return; }
+      if (!t0) t0 = Date.now();
+      say('당신의 별을<br>읽고 있어요', '1분쯤 걸려요.');
+      timer = setTimeout(function () { wait(id); }, d.status ? 3000 : 6000);
+    }).catch(function () { timer = setTimeout(function () { wait(id); }, 6000); });
+  }
+  function closed() { say('300명이 모두<br>받아 가셨어요', '다음 이벤트에서 만나요.', '다른 무료 운세 보기', function () { location.href = '/index.html'; }); }
+  function opts(el, a, b, unit, first) { var h = first ? '<option value="">' + first + '</option>' : ''; for (var i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) h += '<option value="' + i + '">' + i + unit + '</option>'; el.innerHTML = h; }
+  function ask() {
+    history.replaceState(null, '', '/my-star.html'); show('ask'); $('go').disabled = false; $('go').textContent = '무료로 받기';
+    fetch(API + '?free=left').then(function (r) { return r.json(); }).then(function (d) { if (d.left === 0) closed(); }).catch(function () {});
+  }
+  [].forEach.call(document.querySelectorAll('[data-year]'), function (x) { x.textContent = YEAR; });
+  opts($('fy'), YEAR, 1930, '년', '년'); opts($('fm'), 1, 12, '월', '월'); opts($('fd'), 1, 31, '일', '일'); opts($('fh'), 0, 23, '시', '시간 모름'); opts($('fi'), 0, 59, '분');
+  $('form').onsubmit = function (e) {
+    e.preventDefault();
+    var y = +$('fy').value, m = +$('fm').value, d = +$('fd').value, er = '';
+    if (!$('fn').value.trim()) er = '이름을 적어 주세요.';
+    else if (!y || !m || !d) er = '생년월일을 모두 골라 주세요.';
+    else if (new Date(y, m, 0).getDate() < d) er = '없는 날짜예요. 다시 확인해 주세요.';
+    else if (!$('fg').value) er = '성별을 골라 주세요.';
+    $('err').textContent = er; if (er) return;
+    $('go').disabled = true; $('go').textContent = '보내는 중이에요'; log('free_ask');
+    var who = { name: $('fn').value.trim(), year: y, month: m, day: d, gender: $('fg').value, hour: $('fh').value === '' ? 'unknown' : +$('fh').value, minute: $('fh').value === '' ? 0 : +$('fi').value };
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'free', who: who }) }).then(function (r) { return r.json(); }).then(function (o) {
+      if (o.error === 'closed') return closed();
+      if (!o.id) throw new Error(o.error);
+      t0 = Date.now(); scrollTo(0, 0); wait(o.id);
+    }).catch(function (x) { $('err').textContent = /[가-힣]/.test(x.message || '') ? x.message : '잠시 뒤 다시 눌러 주세요.'; $('go').disabled = false; $('go').textContent = '무료로 받기'; });
+  };
+  var q = new URLSearchParams(location.search).get('r'), mine = q || get(KEY), start = function () { /^[0-9a-f-]{36}$/i.test(mine || '') ? wait(mine) : ask(); };
+  // 방문 기록(analytics.js)이 주소의 유입 표시를 읽은 다음에 주소를 바꾼다
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
+})();
+</script>
+</body>
+</html>
