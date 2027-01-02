@@ -52,7 +52,9 @@ const page = ({ path, title, desc, img, ld, body }) => `<!DOCTYPE html>
 <meta name="theme-color" content="#f4ede0"><link rel="icon" href="/img/icon-512.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"><style>${css}</style><link rel="stylesheet" href="/pico-calm.css">
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}<script src="/analytics.js" defer></script></head><body>${body}</body></html>\n`;
-const SHOP = `<footer>직접 만나 상담받고 싶으시면 화곡역 1번 출구 앞 <a href="/hwagok-tarot.html">포르투나타로샵</a>에서 타로와 사주 상담을 하고 있어요.</footer>`;
+// 다른 화면으로 가는 길 (2027-01-02) — 이름 점수·사주 등은 다른 화면에서 이어지는 연결이 없어 검색 로봇이 찾지 못했다
+const MORE = [['saju', '사주'], ['gunghap2', '궁합'], ['name-score', '이름 점수'], ['astro', '서양 점성술'], ['vedic', '베딕 점성술'], ['ziwei', '자미두수'], ['qimen', '기문둔갑'], ['saju-chat', '사주 이어서 묻기']].map(([p, n]) => `<a style="white-space:nowrap" href="/${p}.html">${n}</a>`).concat('<a style="white-space:nowrap" href="/2027/">2027 띠별 운세</a>', '<a style="white-space:nowrap" href="/tarot-card/">타로카드 뜻</a>').join(' · ');
+const SHOP = `<footer>직접 만나 상담받고 싶으시면 화곡역 1번 출구 앞 <a href="/hwagok-tarot.html">포르투나타로샵</a>에서 타로와 사주 상담을 하고 있어요.<p style="margin:16px 0 0;font-size:16px;line-height:2.1"><b>다른 운세도 보기</b><br>${MORE}</p></footer>`;
 const out = (p, s) => fs.writeFileSync(new URL('.' + p, ROOT), s);
 const pic = c => `/img/tarot/m${String(c.n).padStart(2, '0')}.webp`;
 const link = c => c ? `<a href="/tarot-card/${c.slug}.html">${c.n}번 ${c.ko}</a>` : '<span></span>';
